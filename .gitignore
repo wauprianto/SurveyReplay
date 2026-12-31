@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env*
+.coverage
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+out/
+local/
+*.local.*
+.DS_Store
+.idea/
+.vscode/
+~$*
+# Keep field data and generated reports out of commits by default.
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.pdf
+*.zip
+*.json
+!examples/*.json

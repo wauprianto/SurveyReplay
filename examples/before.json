@@ -1,0 +1,38 @@
+{
+  "settings": {
+    "form_id": "youth_work",
+    "version": "1"
+  },
+  "survey": [
+    {
+      "type": "integer",
+      "name": "age",
+      "label::English (en)": "Age in years",
+      "label::Bahasa Indonesia (id)": "Usia dalam tahun",
+      "required": "yes",
+      "constraint": ". >= 0 and . <= 120"
+    },
+    {
+      "type": "select_one yn",
+      "name": "working",
+      "label::English (en)": "Did you work last week?",
+      "label::Bahasa Indonesia (id)": "Apakah Anda bekerja minggu lalu?",
+      "required": "yes",
+      "relevant": "${age} >= 15 and ${age} <= 24"
+    }
+  ],
+  "choices": [
+    {
+      "list_name": "yn",
+      "name": "yes",
+      "label::English (en)": "Yes",
+      "label::Bahasa Indonesia (id)": "Ya"
+    },
+    {
+      "list_name": "yn",
+      "name": "no",
+      "label::English (en)": "No",
+      "label::Bahasa Indonesia (id)": "Tidak"
+    }
+  ]
+}

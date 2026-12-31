@@ -1,0 +1,58 @@
+name: Verify SurveyReplay
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ".[studio,test]"
+      - run: python -m unittest discover -s tests -v
+      - run: python examples/verify.py
+      - run: surveyreplay demo --lang id --format pdf -o out/report.pdf
+      - run: surveyreplay demo --areas --weighted --format html -o out/report.html
+
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build ruff==0.17.8
+      - run: ruff check src tests
+      - run: ruff format --check src tests
+      - run: python -m build
+      - name: Smoke-test both package formats
+        run: |
+          for pkg in dist/*.whl dist/*.tar.gz; do
+            python -m venv --clear /tmp/survey-env
+            /tmp/survey-env/bin/python -m pip install "$pkg"
+            /tmp/survey-env/bin/surveyreplay demo --format html > /tmp/preview.html
+            grep -q '45%' /tmp/preview.html
+            /tmp/survey-env/bin/surveyreplay diff examples/before.json examples/after.json
+          done

@@ -1,0 +1,64 @@
+{% macro table(headers, rows, with_risk=False) -%}
+<div class="scroll" tabindex="0">
+<table><thead><tr>{% for cell in headers %}<th scope="col">{{cell}}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in rows %}{% set idx = loop.index0 %}<tr>
+{% for cell in row %}
+<td>{% if with_risk and loop.last %}<span class="tag {{report.changes[idx].risk}}">{{cell}}</span>
+{% else %}{{cell}}{% endif %}</td>
+{% endfor %}</tr>{% endfor %}</tbody></table>
+</div>
+{%- endmacro %}
+{% if warnings %}
+<section class="panel caution"><h3>{{t.notes}}</h3><ul>{% for note in warnings %}<li>{{note}}</li>{% endfor %}</ul></section>
+{% endif %}
+{% if r %}
+<section class="panel hero">
+  <div class="head"><h2>{{t.summary}}</h2><span class="pill">{{fmt(r.n)}} {{t.rows}}</span></div>
+  <p class="params">{{settings}}</p>
+  <div class="metrics">
+    {% for side in ['before','after'] %}
+    <div class="number"><div class="cap"><i class="{{side}}"></i>{{t[side]}}</div>
+    <strong>{{metric(r[side].estimate)}}</strong>
+    <small>{% if binary %}{{fmt(r[side].positive)}} / {% endif %}{{fmt(r[side].valid)}} {{t.observed}}</small></div>
+    {% endfor %}
+    <div class="number shift"><div class="cap">Δ &nbsp; {{t.difference}}</div>
+    <strong>{{fmt(r.delta, signed=True)}}</strong><small>{{units}}</small></div>
+  </div>
+</section>
+<section class="panel movement">
+  <div class="head"><h3>{{t.movement}}</h3><small>n = {{fmt(r.n)}}</small></div>
+  <div class="stream">
+    <svg viewBox="0 -16 380 132" preserveAspectRatio="none" aria-hidden="true">
+      {% for band in bands %}
+      <g class="{{band.key}}"><path d="{{band.path}}" opacity=".48"/>
+      <rect x="374" width="6" y="{{band.y}}" height="{{band.height}}" rx="2"/></g>
+      {% endfor %}
+      <rect x="0" y="7" width="6" height="88" rx="2" fill="var(--purple)"/>
+    </svg>
+    <div class="legend">
+      {% for key,n in r.flow.items() %}
+      <div><i class="{{key}}"></i><span>{{t[key]}}</span><b>{{fmt(n)}}</b></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+<section class="panel changes">
+  <div class="head"><h3>{{t.changed}} <span class="pill">{{diff|length}}</span></h3></div>
+  <div class="pair">{% for form in report.forms %}
+  <span>{{form.id or t[['before','after'][loop.index0]]}}{% if form.version %} · v{{form.version}}{% endif %} · {{form.fields}} {{t.fields}}</span>
+  {% if loop.first %} <b>→</b> {% endif %}{% endfor %}</div>
+  {% if diff %}{{table(dh, diff, True)}}{% else %}<p>{{t.none}}</p>{% endif %}
+  <p class="fine">{{t.diffnote}}</p>
+</section>
+{% if r %}
+{% if groups %}<section class="panel"><h3>{{t.by}}</h3>{{table(gh,groups)}}</section>{% endif %}
+<section class="panel">
+  <h3>{{t.quality}}</h3>{{table(qh,quality)}}
+  <p class="fine">{{t.method}}{% if binary %} {{t.limits}}{% endif %}</p>
+</section>
+{% endif %}
+<details class="panel proof"><summary>{{t.hash}} · SHA-256</summary>
+{% for name, digest in report.sha256.items() %}<p>{{t[name]}} <code>{{digest}}</code></p>{% endfor %}
+</details>
+<footer>SurveyReplay {{report.version}} &nbsp; / &nbsp; MIT</footer>

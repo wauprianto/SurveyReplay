@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SurveyReplay · {{t.studio}}</title>
+<link rel="stylesheet" href="/style.css"><script src="/studio.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <header class="bar">
+    <div class="brand">{% include 'mark.html' %}SurveyReplay</div>
+    <nav><span class="local"><i class="kept"></i>{{t.local}}</span>
+      <div class="tabs" aria-label="Language">
+        {% for l in ['en','id'] %}<button type="button" data-lang="{{l}}" aria-pressed="{{'true' if lang==l else 'false'}}">{{l|upper}}</button>{% endfor %}
+      </div>
+      <button id="theme" type="button" title="{{t.day}}" aria-label="{{t.day}}">◐</button>
+    </nav>
+  </header>
+  <div class="mast"><div><div class="eyebrow">{{t.studio}}</div><h1>{{t.intro}}</h1></div>
+    <div class="exports">{% for f in ['json','html','pdf'] %}<button type="button" data-format="{{f}}"><span aria-hidden="true">↓</span> {{f|upper}}</button>{% endfor %}</div>
+  </div>
+  <main class="workspace">
+    <aside>
+      <form id="study" class="panel" autocomplete="off">
+        <h3>{{t.setup}}</h3>
+        <div class="tabs mode">{% for mode in ['example','files'] %}<button type="button" data-mode="{{mode}}" aria-pressed="{{'true' if loop.first else 'false'}}">{{t[mode]}}</button>{% endfor %}</div>
+        <fieldset id="example">
+          <div class="sample">
+            <div class="cap">{{t.synthetic}}</div>
+            <h3>{{t.scenario}}</h3>
+            <p>{{t.question}}</p>
+          </div>
+          <label class="head" for="age">{{t.age}} <output for="age" id="age-output">18</output></label>
+          <input type="range" id="age" name="age" min="15" max="24" value="18">
+          <small>{{t.age_note}}</small>
+          <label class="tick"><input type="checkbox" name="weighted">{{t.weighted}}</label>
+          <label class="tick"><input type="checkbox" name="areas">{{t.areas}}</label>
+        </fieldset>
+        <fieldset id="files" hidden disabled>
+          {% for key in ['before','after','data'] %}
+          <label class="file"><b>{{t[key]}}</b> <small>{{'CSV / TSV / XLSX' if key=='data' else 'XLSX / JSON'}}</small>
+            <span>{{t.drop}}</span>
+            <input type="file" name="{{key}}" accept="{{'.csv,.tsv,.xlsx' if key=='data' else '.xlsx,.json'}}" {% if key!='data' %}required{% endif %}>
+          </label>{% endfor %}
+          <small>{{t.nodata}}</small>
+          <div class="fields">
+          {% for name,placeholder in [('target','working'),('positive','yes'),('weight','weight'),('group','area')] %}
+          <label>{{t[name]}}<input type="text" name="{{name}}" placeholder="{{placeholder}}" maxlength="128"></label>
+          {% endfor %}</div>
+          <small>{{t.mean_hint}}</small>
+        </fieldset>
+        <button class="primary" type="submit" data-busy="{{t.running}}" data-label="{{t.run}}">{{t.run}}</button>
+        <p class="hint" id="pending" hidden>{{t.dirty}}</p>
+        <div id="error" role="alert" hidden data-label="{{t.error}}"></div>
+        <a class="example-link" href="/examples.zip" download>↓ &nbsp;{{t.download}}</a>
+      </form>
+      <p class="private">{{t.privacy}}</p>
+    </aside>
+    <article id="results" aria-live="polite">{% include 'report.html' %}</article>
+  </main>
+</div>
+</body>
+</html>

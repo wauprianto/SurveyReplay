@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "surveyreplay"
+version = "0.1.0a1"
+description = "Compare two XLSForms and measure eligibility and indicator changes on the same historical responses."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Prianto Sanema Wau"}]
+requires-python = ">=3.11"
+dependencies = ["openpyxl>=3.1.5,<4", "defusedxml>=0.7.1,<1", "jinja2>=3.1.6,<4"]
+keywords = ["xlsform", "odk", "kobotoolbox", "survey", "reproducibility"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Natural Language :: English",
+  "Natural Language :: Indonesian",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Information Analysis"
+]
+
+[project.optional-dependencies]
+pdf = ["reportlab>=4.2,<5"]
+studio = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "python-multipart>=0.0.20,<1", "reportlab>=4.2,<5"]
+test = ["httpx>=0.27,<1", "pypdf>=5,<7"]
+
+[project.urls]
+Repository = "https://github.com/wauprianto/SurveyReplay"
+Documentation = "https://github.com/wauprianto/SurveyReplay/tree/main/docs"
+Issues = "https://github.com/wauprianto/SurveyReplay/issues"
+Funding = "https://github.com/sponsors/wauprianto"
+
+[project.scripts]
+surveyreplay = "surveyreplay.cli:main"
+
+[tool.setuptools.package-data]
+surveyreplay = ["web/*", "py.typed"]
