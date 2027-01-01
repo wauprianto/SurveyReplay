@@ -1,6 +1,6 @@
 """SurveyReplay public API."""
 
-__version__ = "0.1.0a1"
+__version__ = "0.1.0a2"
 
 from .engine import audit
 from .forms import compare, load_form

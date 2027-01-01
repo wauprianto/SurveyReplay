@@ -19,3 +19,30 @@ Gunakan hanya ekspor yang diizinkan. Hilangkan identitas dan teks bebas yang tid
 Masukkan kredensial konektor melalui variabel lingkungan dan pastikan alamat server HTTPS benar. Gunakan akun baca saja bila tersedia. Unduhan bisa memuat jawaban sensitif. Hapus salinan lokal dan bersihkan variabel token sesuai kebijakan retensi.
 
 Gunakan [pelaporan privat GitHub](https://github.com/wauprianto/SurveyReplay/security/advisories/new) bila aktif. Jika belum tersedia, buka isu untuk meminta jalur komunikasi privat tanpa memuat rincian masalah. Cantumkan commit `main` yang diperiksa dan gunakan hanya data sintetis.
+
+## 0.1.0a2 dependency review
+
+The optional PDF/Studio dependency graph includes Pillow through ReportLab.
+[GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940)](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
+affects Pillow 13.0.0 ImageMath integer division/modulo on image pixels. No
+fixed PyPI release was confirmed in this review. SurveyReplay generates text
+and table PDFs, never evaluates image expressions or accepts image uploads;
+XLSX is preflighted and read using read-only mode, without rendering embedded
+media. This narrows reachability, not the vulnerability itself. Keep Studio
+local and use core/HTML reports for a runtime without the optional image
+dependency. The unfiltered optional audit is retained; CI accepts only this
+specific reviewed advisory at the tested version without a released fix.
+Any other finding, incomplete audit, or a listed fix fails the gate; remove
+the temporary exception once a compatible fixed release is reviewed.
+
+CodeQL is configured with a local SARIF findings gate and scoped dashboard
+upload; actual hosted scanning, mandatory branch rules, and private reporting
+must be verified/enabled separately by the repository owner.
+
+**Bahasa Indonesia:** Pillow pada PDF/Studio memiliki advisory yang masih
+terbuka. Aplikasi tidak menggunakan ImageMath atau mengolah unggahan gambar;
+ini hanya membatasi jalur yang terdampak, bukan memperbaiki pustaka. Gunakan
+core/HTML jika ingin menghindari dependensi opsional, dan gunakan Studio hanya
+di perangkat lokal. CI hanya menerima pengecualian yang terdokumentasi ini,
+bukan advisory baru. Pengaktifan dashboard CodeQL dan proteksi branch perlu
+diverifikasi oleh pemilik.

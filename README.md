@@ -4,7 +4,7 @@
 
 [![Verify SurveyReplay](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)
-![Alpha](https://img.shields.io/badge/alpha-0.1.0a1-6754dc)
+![Alpha](https://img.shields.io/badge/alpha-0.1.0a2-6754dc)
 [![MIT](https://img.shields.io/badge/license-MIT-087962)](LICENSE)
 
 **How much can a survey estimate move when only the questionnaire changes?**

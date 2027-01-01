@@ -106,7 +106,7 @@ class ConnectorTests(unittest.TestCase):
         client = connection.return_value
         response = client.getresponse.return_value
         response.status = 200
-        response.read.return_value = sample()
+        response.read1.side_effect = [sample(), b"", sample(), b"", sample(), b""]
         host = "https://survey.example.org"
         self.assertEqual(connectors.kobo(host, "abc", "s01"), sample())
         client.request.assert_called_with(

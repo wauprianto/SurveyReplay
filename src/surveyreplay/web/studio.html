@@ -47,6 +47,7 @@
           {% for name,placeholder in [('target','working'),('positive','yes'),('weight','weight'),('group','area')] %}
           <label>{{t[name]}}<input type="text" name="{{name}}" placeholder="{{placeholder}}" maxlength="128"></label>
           {% endfor %}</div>
+          <label>{{t.min_group_size}}<input type="number" name="min_group_size" min="2" max="100000"></label>
           <small>{{t.mean_hint}}</small>
         </fieldset>
         <button class="primary" type="submit" data-busy="{{t.running}}" data-label="{{t.run}}">{{t.run}}</button>

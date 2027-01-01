@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import ipaddress
 import zipfile
 from importlib.resources import files
 
@@ -21,20 +22,89 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
 
+class ContentLimitMiddleware:
+    """Check actual receive bytes, not just the declared Content-Length."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "POST":
+            await self.app(scope, receive, send)
+            return
+        headers = dict(scope["headers"])
+        declared = headers.get(b"content-length", b"")
+        # The outer guard rejects invalid or absent lengths.
+        limit = (
+            min(int(declared), 3 * MAX_FILE + 65536)
+            if declared.isdigit() and len(declared) <= 10
+            else 0
+        )
+        received = 0
+
+        async def bounded_receive():
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > limit:
+                    raise HTTPException(
+                        413, detail="Request exceeds the declared size limit"
+                    )
+                if not message.get("more_body", False) and received != limit:
+                    raise HTTPException(
+                        400, detail="Request body size does not match Content-Length"
+                    )
+            return message
+
+        await self.app(scope, bounded_receive, send)
+
+
+app.add_middleware(ContentLimitMiddleware)
+
+
 @app.middleware("http")
 async def guard(request: Request, call_next):
+    def secured(status):
+        return Response(
+            status_code=status,
+            headers={
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+                "X-Frame-Options": "DENY",
+            },
+        )
+
+    try:
+        if (
+            request.client is None
+            or not ipaddress.ip_address(request.client.host).is_loopback
+        ):
+            return secured(403)
+    except ValueError:
+        return secured(403)
     if request.method == "POST":
         size = request.headers.get("content-length", "")
         if (
-            request.headers.get("x-replay") != "studio"
+            request.headers.getlist("x-replay") != ["studio"]
             or request.headers.get("sec-fetch-site", "same-origin") != "same-origin"
+            or request.headers.getlist("origin")
+            not in ([], [f"{request.url.scheme}://{request.headers.get('host', '')}"])
         ):
-            return Response(status_code=403)
-        if not size.isdigit() or len(size) > 10 or int(size) > 3 * MAX_FILE + 65536:
-            return Response(status_code=413)
+            return secured(403)
+        if (
+            len(request.headers.getlist("content-length")) != 1
+            or not size.isascii()
+            or not size.isdigit()
+            or len(size) > 10
+            or int(size) > 3 * MAX_FILE + 65536
+        ):
+            return secured(413)
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; frame-ancestors 'none'; object-src 'none'; "
         "base-uri 'none'; form-action 'self'"
@@ -99,6 +169,12 @@ def process(params, uploads):
             key: params.get(key, "").strip() or None
             for key in ("target", "positive", "weight", "group")
         }
+        minimum = params.get("min_group_size", "").strip()
+        if minimum:
+            try:
+                options["min_group_size"] = int(minimum)
+            except ValueError:
+                raise ReplayError("Minimum group size must be an integer") from None
         result = audit(**uploads, **options)
     fmt = params.get("fmt", "fragment")
     lang = params.get("lang", "en")
@@ -116,7 +192,10 @@ def process(params, uploads):
 @app.post("/run")
 async def run(request: Request):
     async with request.form(max_files=3, max_fields=14) as body:
-        fields = {k: v for k, v in body.items() if isinstance(v, str)}
+        entries = body.multi_items()
+        if len({key for key, _ in entries}) != len(entries):
+            raise HTTPException(422, detail="Duplicate upload or form field")
+        fields = {k: v for k, v in entries if isinstance(v, str)}
         uploads = {
             k: await v.read(MAX_FILE + 1)
             for k, v in body.items()

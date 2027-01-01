@@ -8,14 +8,17 @@ import json
 import re
 import zipfile
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+from defusedxml.ElementTree import iterparse
 from openpyxl import load_workbook
 
-from .logic import ReplayError
+from .logic import ReplayError, number
 
 MAX_FILE = 16 * 1024**2
 MAX_ROWS = 100_000
+MAX_CELLS = 1_000_000
 NAME = re.compile(r"[A-Za-z_][\w.-]*")
 LEVEL = {
     "type": "critical",
@@ -50,9 +53,9 @@ def cell(value) -> str:
     return "" if value is None else str(value).strip()
 
 
-def mappings(rows, *, max_rows, sheet):
+def mappings(rows, *, max_rows, sheet, rectangular=False):
     headers = [cell(v) for v in next(rows, [])]
-    while headers and not headers[-1]:
+    while not rectangular and headers and not headers[-1]:
         headers.pop()
     if not headers or "" in headers or len(headers) != len(set(headers)):
         raise ReplayError(f"{sheet}: need unique, nonempty column names")
@@ -61,12 +64,111 @@ def mappings(rows, *, max_rows, sheet):
     for i, line in enumerate(rows, 2):
         if i - 1 > max_rows:
             raise ReplayError(f"{sheet}: too many rows (limit {max_rows})")
+        if i * len(headers) > MAX_CELLS:
+            raise ReplayError(f"{sheet}: exceeds the cell budget")
         values = [cell(v) for v in line]
+        if rectangular and values and len(values) != len(headers):
+            raise ReplayError(f"{sheet} row {i}: inconsistent column count")
         if not any(values):
             continue
         if any(values[len(headers) :]):
             raise ReplayError(f"{sheet} row {i}: values without headers")
         yield dict(zip(headers, values + [""] * (len(headers) - len(values))))
+
+
+def _xml_preflight(archive):
+    """Check OOXML coordinates, duplicate names and lossy numeric tokens."""
+    names, normalized_sheets = set(), set()
+    cells = grid = 0
+    for item in archive.infolist():
+        name = item.filename
+        if name.casefold() in names:
+            raise ReplayError("Duplicate workbook ZIP member")
+        names.add(name.casefold())
+        if not name.lower().endswith((".xml", ".rels")):
+            continue
+        root = None
+        max_row = max_col = last_row = last_col = 0
+        with archive.open(item) as stream:
+            for event, element in iterparse(
+                stream,
+                events=("start", "end"),
+                forbid_dtd=True,
+                forbid_entities=True,
+                forbid_external=True,
+            ):
+                tag = element.tag.rsplit("}", 1)[-1]
+                if event == "start":
+                    if root is None:
+                        root = tag
+                    if root == "workbook" and tag == "sheet":
+                        label = element.get("name", "").strip().casefold()
+                        if not label or label in normalized_sheets:
+                            raise ReplayError(
+                                "Duplicate normalized workbook sheet title"
+                            )
+                        normalized_sheets.add(label)
+                    if root == "worksheet" and tag == "row":
+                        raw = element.get("r", "")
+                        if not raw.isascii() or not raw.isdigit() or len(raw) > 6:
+                            raise ReplayError("Invalid worksheet row coordinate")
+                        row = int(raw)
+                        if not last_row < row <= MAX_ROWS + 1:
+                            raise ReplayError(
+                                "Invalid or duplicate worksheet row coordinate"
+                            )
+                        last_row, last_col = row, 0
+                        max_row = row
+                    continue
+                if root == "worksheet" and tag == "c":
+                    cells += 1
+                    match = re.fullmatch(
+                        r"([A-Z]{1,3})([0-9]{1,6})", element.get("r", "")
+                    )
+                    if cells > MAX_CELLS or match is None:
+                        raise ReplayError(
+                            "Workbook exceeds cell budget or has invalid coordinates"
+                        )
+                    col = 0
+                    for char in match[1]:
+                        col = col * 26 + ord(char) - ord("A") + 1
+                    if not last_col < col <= 512 or int(match[2]) != last_row:
+                        raise ReplayError(
+                            "Invalid or duplicate worksheet cell coordinate"
+                        )
+                    last_col = col
+                    max_col = max(max_col, col)
+                    if element.get("t", "n") == "n":
+                        raw = next(
+                            (
+                                v.text
+                                for v in element
+                                if v.tag.rsplit("}", 1)[-1] == "v"
+                            ),
+                            None,
+                        )
+                        if raw is not None:
+                            if number(raw) is None:
+                                raise ReplayError(
+                                    "Workbook numeric value exceeds the supported range"
+                                )
+                            if any(c in raw for c in ".eE"):
+                                try:
+                                    if Decimal(str(float(raw))) != Decimal(raw):
+                                        raise ReplayError(
+                                            "Workbook numeric precision loss; export the value as literal text"
+                                        )
+                                except (InvalidOperation, OverflowError):
+                                    raise ReplayError(
+                                        "Invalid workbook numeric value"
+                                    ) from None
+                    element.clear()
+                elif root != "worksheet" or tag not in {"v", "f", "is", "t"}:
+                    element.clear()
+        if root == "worksheet":
+            grid += max_row * max_col
+            if grid > MAX_CELLS:
+                raise ReplayError("Workbook exceeds the cell budget")
 
 
 def workbook(data: bytes, *, forms: bool) -> dict[str, list]:
@@ -77,11 +179,15 @@ def workbook(data: bytes, *, forms: bool) -> dict[str, list]:
                 raise ReplayError("Workbook expands beyond the XLSX limits")
             if any(m.filename.lower().endswith("vbaproject.bin") for m in parts):
                 raise ReplayError("Macro-enabled files are not supported")
+            _xml_preflight(archive)
         book = load_workbook(
             io.BytesIO(data), read_only=True, data_only=False, keep_links=False
         )
         output = {}
         try:
+            sheet_names = [s.title.strip().casefold() for s in book.worksheets]
+            if len(sheet_names) != len(set(sheet_names)):
+                raise ReplayError("Duplicate normalized workbook sheet title")
             for sheet in book.worksheets:
                 key = sheet.title.lower().strip() if forms else "data"
                 if forms and key not in {"survey", "choices", "settings"}:
@@ -90,6 +196,7 @@ def workbook(data: bytes, *, forms: bool) -> dict[str, list]:
                     raise ReplayError("Workbook sheet exceeds the row or column limit")
 
                 def lines(sheet=sheet):
+                    sheet.reset_dimensions()
                     for row in sheet.iter_rows():
                         if any(c.data_type in {"f", "e"} for c in row):
                             raise ReplayError(
@@ -119,6 +226,32 @@ def workbook(data: bytes, *, forms: bool) -> dict[str, list]:
         ) from exc
 
 
+def _check_csv_header(text, sep):
+    # csv.reader(strict=True) accepts a bare quote in an unquoted token.
+    # Refuse that ambiguous spelling in a column identifier.
+    state = "start"
+    for ch in text:
+        if state == "quoted":
+            if ch == '"':
+                state = "closed"
+        elif state == "closed" and ch == '"':
+            state = "quoted"
+        elif ch in "\r\n":
+            return
+        elif ch == sep:
+            state = "start"
+        elif ch == '"':
+            if state != "start":
+                raise ReplayError("Malformed quoted CSV header")
+            state = "quoted"
+        elif state == "closed":
+            raise ReplayError("Malformed quoted CSV header")
+        else:
+            state = "plain"
+    if state == "quoted":
+        raise ReplayError("Unterminated quoted CSV header")
+
+
 def responses(source: str | Path | bytes) -> list[dict[str, str]]:
     data = read(source)
     if data.startswith(b"PK"):
@@ -128,8 +261,27 @@ def responses(source: str | Path | bytes) -> list[dict[str, str]]:
             text = data.decode("utf-8-sig")
             if "\0" in text:
                 raise ReplayError("Invalid CSV encoding")
-            header = text.splitlines()[0] if text else ""
-            sep = max(",;\t", key=header.count)
+            candidates = []
+            for delimiter in ",;\t":
+                try:
+                    first = next(
+                        csv.reader(
+                            io.StringIO(text, newline=""),
+                            delimiter=delimiter,
+                            strict=True,
+                        ),
+                        [],
+                    )
+                except csv.Error:
+                    continue
+                if len(first) > 1:
+                    candidates.append(delimiter)
+            if len(candidates) > 1:
+                raise ReplayError(
+                    "Ambiguous CSV delimiter; quote embedded delimiters or export consistent CSV/TSV"
+                )
+            sep = candidates[0] if candidates else ","
+            _check_csv_header(text, sep)
             rows = list(
                 mappings(
                     csv.reader(
@@ -137,6 +289,7 @@ def responses(source: str | Path | bytes) -> list[dict[str, str]]:
                     ),
                     max_rows=MAX_ROWS,
                     sheet="CSV",
+                    rectangular=True,
                 )
             )
         except (UnicodeError, csv.Error) as exc:
@@ -168,12 +321,18 @@ def _clean(items, key):
             for k, v in item.items()
         ):
             raise ReplayError(f"{key} row {i}: expected a flat object")
+        keys = [k.strip() for k in item]
+        if "" in keys or len(keys) != len(set(keys)):
+            raise ReplayError(f"{key} row {i}: duplicate or empty normalized keys")
         yield {k.strip(): cell(v) for k, v in item.items()}
 
 
 def parse_form(obj: dict) -> Form:
     if not isinstance(obj, dict):
         raise ReplayError("Expected a form object")
+    keys = [k.strip() for k in obj if isinstance(k, str)]
+    if len(keys) != len(obj) or "" in keys or len(set(keys)) != len(keys):
+        raise ReplayError("Duplicate or invalid normalized form keys")
     lists = {}
     for row in _clean(obj.get("choices", []), "choices"):
         key = row.get("list_name") or row.get("list name")
@@ -236,6 +395,17 @@ def parse_form(obj: dict) -> Form:
     return Form(meta.get("form_id", ""), meta.get("version", ""), fields)
 
 
+def _unique_json_fields(pairs):
+    keys = [key.strip() for key, _ in pairs]
+    if "" in keys or len(set(keys)) != len(keys):
+        raise ReplayError("Duplicate or empty normalized JSON keys")
+    return dict(pairs)
+
+
+def _json_constant(value):
+    raise ReplayError("Nonfinite JSON number")
+
+
 def load_form(source: str | Path | bytes | dict) -> Form:
     if isinstance(source, dict):
         return parse_form(source)
@@ -243,8 +413,17 @@ def load_form(source: str | Path | bytes | dict) -> Form:
     if data.startswith(b"PK"):
         return parse_form(workbook(data, forms=True))
     try:
-        return parse_form(json.loads(data.decode("utf-8-sig")))
-    except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+        return parse_form(
+            json.loads(
+                data.decode("utf-8-sig"),
+                object_pairs_hook=_unique_json_fields,
+                parse_float=Decimal,
+                parse_constant=_json_constant,
+            )
+        )
+    except ReplayError:
+        raise
+    except (UnicodeError, ValueError, RecursionError, InvalidOperation) as exc:
         raise ReplayError("Expected an XLSForm (.xlsx) or a JSON form") from exc
 
 

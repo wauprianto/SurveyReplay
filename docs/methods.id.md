@@ -35,7 +35,7 @@ Misalkan E adalah baris yang diketahui memenuhi syarat dan V adalah anggota E de
 - Batas proporsi pada E adalah L = 100 × Σ(V, w × y) / Σ(E, w) dan U = L + 100 × [1 − Σ(V, w) / Σ(E, w)]. Kelayakan yang belum diketahui dikeluarkan dari E. Batas tidak tersedia jika E kosong. Rentang ini menggambarkan sensitivitas terhadap jawaban yang belum diketahui dan tidak mengukur galat sampling.
 - Perluasan cakupan bisa memasukkan orang yang belum pernah menjawab. Jika satu orang menjawab tidak dan satu orang baru memenuhi syarat tanpa jawaban, proporsi teramati 0% dengan batas 0–50%. Periksa batas dan penyebut sebelum mengutip perubahan.
 - Jumlah pada diagram cakupan tidak berbobot dan saling lepas. `kept` memenuhi syarat pada kedua versi, `entered` baru masuk, `left` keluar, `outside` di luar keduanya, dan `unknown` berarti setidaknya satu status belum pasti. Jumlahnya sama dengan banyak baris awal.
-- Belum mencakup varians berbasis desain survei, imputasi, kalibrasi, klaster, atau uji signifikansi. Bobot harus berhingga, lebih dari nol, dan maksimal 10¹⁰⁰. Perhitungan memakai bilangan titik mengambang biner. Hindari skala ekstrem.
+- Belum mencakup varians berbasis desain survei, imputasi, kalibrasi, klaster, atau uji signifikansi. Bobot harus berhingga, lebih dari nol, dan maksimal 10¹⁰⁰. Perhitungan memakai rasional eksak terbatas; tampilan angka JSON dapat dibulatkan. Hindari skala ekstrem.
 
 ## Sintaks yang didukung
 
@@ -55,3 +55,5 @@ Versi ini memakai sebagian aturan XLSForm untuk memeriksa data historis. Perband
 `forms` menjelaskan sumber. `changes` mencatat variabel, atribut, nilai lama dan baru, serta tingkat tinjauan. `options` menyimpan indikator dan kolom opsional. `result` berisi n, cakupan, jumlah per versi, jumlah bobot, estimasi, batas jika tersedia, dan selisih. `groups` merinci hasil menurut kelompok. `warnings`, `blocked_by`, dan `unavailable` menunjukkan hal yang perlu diperiksa. `sha256` mengidentifikasi isi berkas secara persis. Menyimpan ulang XLSX di Excel bisa mengubah sidik berkas. `result` bernilai null untuk perbandingan tanpa jawaban.
 
 Simpan berkas masukan, perintah, laporan JSON, dan ID commit secara privat agar pemeriksaan dapat diulang.
+
+Versi 0.1.0a2 menghitung literal desimal, bobot, hasil, dan selisih dengan rasional eksak terbatas (128 digit, eksponen ≤500, magnitudo ≤10³⁰⁰, pembilang/penyebut ≤4096 bit). Tampilan JSON dibulatkan ke float kecuali integer aman; underflow nonnol dan integer agregat di luar ±(2⁵³−1) ditolak. ID formulir berbeda menahan selisih. Opsi `min_group_size` (CLI `--min-group-size`, 2–100000) menahan seluruh rincian kelompok jika satu sel atau denominator kecil; tidak menganonimkan keseluruhan laporan.

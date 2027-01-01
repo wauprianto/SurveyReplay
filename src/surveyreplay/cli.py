@@ -38,6 +38,11 @@ def parser():
             q.add_argument(
                 "--group", help="Column for subgroup estimates. Exposes group labels"
             )
+            q.add_argument(
+                "--min-group-size",
+                type=int,
+                help="Withhold all subgroup results when any subgroup cell is too small",
+            )
         if cmd == "demo":
             q.add_argument("--weighted", action="store_true")
             q.add_argument("--areas", action="store_true")
@@ -88,7 +93,13 @@ def main(argv=None):
                     'Install Studio with pip install ".[studio]"'
                 ) from exc
             print(f"http://127.0.0.1:{args.port}/?lang=id", flush=True)
-            uvicorn.run(app, host="127.0.0.1", port=args.port, access_log=False)
+            uvicorn.run(
+                app,
+                host="127.0.0.1",
+                port=args.port,
+                access_log=False,
+                proxy_headers=False,
+            )
             return 0
         if args.command == "examples":
             examples(args.directory)
@@ -117,6 +128,7 @@ def main(argv=None):
                 positive=args.positive,
                 weight=args.weight,
                 group=args.group,
+                min_group_size=args.min_group_size,
             )
         if args.format == "pdf" and not args.output:
             raise ReplayError("Specify --output report.pdf")
