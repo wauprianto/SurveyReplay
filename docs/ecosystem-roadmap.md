@@ -1,6 +1,6 @@
 # SurveyReplay ecosystem integration roadmap
 
-Local candidate: Python **1.0.0 Stable core** (unpublished). RC1 GitHub pre-release is based on `f70adaf2bc002b55453371f21a522232123cb5f9`.
+Published: Python **1.0.0 Stable core**. Local 1.1.0 additive innovation candidate is not released. RC1 GitHub pre-release is based on `f70adaf2bc002b55453371f21a522232123cb5f9`.
 The last published Python distribution is 0.1.0a3 Alpha. Neither Beta nor
 RC is a Stable release. No new account, paid service, registry submission,
 deployment or public archival deposit follows from this preparation.
@@ -10,7 +10,7 @@ deployment or public archival deposit follows from this preparation.
 | Alpha (security) | Input limits, exact arithmetic, local-only Studio and protected publishing already implemented | Preserve previous versions; keep security review current |
 | Beta (methods) | 60 previous regression tests and validated Beta CI; independent descriptive estimates and bounds | Verify source/semantic limitations; no claim of full XLSForm/XPath or design-based inference |
 | RC (compatibility) | 0.2.0rc1 with numerical display, CSV quoting, supported type corrections; 65 local tests | Exact PR/main CI, real desktop/mobile automated browser and advisory review |
-| Stable Python SDK | Unpublished local 1.0.0 candidate, offline core contract and final integrity hardening | Reviewed schema/API, security, tests and owner-approved release chain |
+| Stable Python SDK | Published 1.0.0 core; local 1.1.0 innovation modules remain experimental | Reviewed schema/API, security, tests and owner-approved release chain |
 | conda-forge / Zenodo | [Draft recipes and citation metadata](expansion/README.md) | Stable exact archive/hash; real conda build/install; separate owner approval for recipe submission and archive DOI |
 | R SDK / CRAN | Separate R package source and compatibility checks, with its own version | Explicit compatible Python versions, independent R tests/check and CRAN policies; no automatic package setup/network in check or ordinary calls |
 | Docker / Homebrew | [Local Docker preparation](../packaging/docker/README.md), [Homebrew draft](../packaging/homebrew/README.md) | Stable source/lock review, actual Docker multiarch runtime and OS scan, actual macOS/Linux Brew validation; owner approval |

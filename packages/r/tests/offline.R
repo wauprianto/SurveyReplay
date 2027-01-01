@@ -116,6 +116,19 @@ expect_error(surveyreplayr:::.invoke("run", before, after, data, options,
 stopifnot(!dir.exists(log$dir))
 
 
+innovation_runner <- function(python, args, wd, timeout, probe = FALSE) {
+    rc_runner(python, args, wd, timeout, probe, version = "1.1.0")
+}
+r <- surveyreplayr:::.invoke("run", before, after, data, options, python = mock_python,
+                           timeout = 1, runner = innovation_runner)
+stopifnot(identical(r$version, "1.1.0"), close(r$result$delta, 20/3))
+innovation_mismatch <- function(python, args, wd, timeout, probe = FALSE) {
+    rc_runner(python, args, wd, timeout, probe, mismatch = TRUE, version = "1.1.0")
+}
+expect_error(surveyreplayr:::.invoke("run", before, after, data, options,
+    python = mock_python, timeout = 1, runner = innovation_mismatch), "invalid report schema")
+stopifnot(!dir.exists(log$dir))
+
 # Wrong engine version, failed/timeout subprocess and malformed output fail closed.
 bad_version <- function(python, args, wd, timeout, probe = FALSE) {
     log$dir <- wd
@@ -129,7 +142,7 @@ stopifnot(!dir.exists(log$dir))
 future_version <- function(python, args, wd, timeout, probe = FALSE) {
     log$dir <- wd
     stopifnot(probe)
-    list(status = 0L, timeout = FALSE, stdout = "surveyreplay 1.0.1\n")
+    list(status = 0L, timeout = FALSE, stdout = "surveyreplay 1.1.1\n")
 }
 expect_error(surveyreplayr:::.invoke("diff", before, after, python = mock_python,
     timeout = 1, runner = future_version), "Other engine versions")

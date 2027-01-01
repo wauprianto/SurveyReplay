@@ -1,2 +1,4 @@
 export(replay_audit)
 export(replay_diff)
+export(replay_estimate)
+export(replay_poststratify)

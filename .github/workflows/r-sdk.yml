@@ -23,7 +23,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
-      SURVEYREPLAY_TEST_ENGINE_VERSION: "1.0.0"
+      SURVEYREPLAY_TEST_ENGINE_VERSION: "1.1.0"
       _R_CHECK_CRAN_INCOMING_: "false"
       _R_CHECK_CRAN_INCOMING_REMOTE_: "false"
     steps:
@@ -75,7 +75,7 @@ jobs:
       - name: Build and check R SDK with actual Python integration
         run: |
           R CMD build --no-build-vignettes packages/r
-          R CMD check --no-manual --no-build-vignettes surveyreplayr_0.1.0.tar.gz
+          R CMD check --no-manual --no-build-vignettes surveyreplayr_0.2.0.tar.gz
           # Warnings or notes are not silently accepted; explicitly require
           # the actual integration test (not the offline-only skip).
           python - <<'PY'
@@ -83,8 +83,10 @@ jobs:
 
           for file, expected in (
               ("00check.log", "Status: OK"),
-              ("tests/integration.Rout", "Actual Python CLI integration passed: 1.0.0"),
+              ("tests/integration.Rout", "Actual Python CLI integration passed: 1.1.0"),
               ("tests/offline.Rout", "Offline R SDK tests passed."),
+              ("tests/design.Rout", "Actual Python experimental design integration passed: 1.1.0"),
+              ("tests/design.Rout", "Offline design input, result, version and temporary cleanup checks passed."),
           ):
               lines = Path("surveyreplayr.Rcheck", file).read_text(
                   encoding="utf-8", errors="replace"

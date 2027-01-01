@@ -1,5 +1,13 @@
 # Change log / Riwayat perubahan
 
+## 1.1.0 — Local innovation candidate (not released)
+
+- Experimental bounded logic validation, multi-version comparisons and explicit normalized child-unit replay.
+- Explicit stratified/clustered design estimator and joint-cell poststratification experiments; no general raking or complex nested repeats.
+- Local aggregate review snapshots, hash-linked timeline and review exports; not signatures or cloud collaboration.
+- Redesigned experimental Studio with synthetic playback, aggregate-only upload analysis and minimized review export.
+- R adapter remains Alpha 0.2.0; current Stable 1.0.0 public core contract preserved.
+
 ## 0.1.0a1 · 2026-12-31
 
 ### English
@@ -24,7 +32,7 @@ Pratinjau awal kode sumber. Bandingkan XLSForm atau JSON, simulasikan aturan pad
 - Validate tag, commit, build contents, installation and SHA-256 manifest before any approved publishing job.
 - No new analysis engine functionality or registry publication in this candidate.
 
-## 1.0.0 — Local Stable core candidate (unpublished)
+## 1.0.0 — Published Stable offline core
 
 - Reject incompatible numeric positive codes for numeric calculated outcomes.
 - Reject conflicting choice metadata and unsafe control/Unicode characters before rendering.

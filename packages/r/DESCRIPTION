@@ -1,6 +1,6 @@
 Package: surveyreplayr
 Title: Local R Interface to SurveyReplay
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("Prianto Sanema", "Wau", role = c("aut", "cre", "cph"),
     email = "63186322+wauprianto@users.noreply.github.com")
 Description: An experimental local interface to the SurveyReplay Python
@@ -8,11 +8,13 @@ Description: An experimental local interface to the SurveyReplay Python
     It transfers local file paths to an explicitly configured Python
     interpreter and returns the engine's structured JSON report without
     implementing independent statistical calculations or downloading software.
+    Experimental design-aware estimation and calibration use a fixed local
+    bridge to an explicitly supported Python engine version.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1)
 Imports: jsonlite (>= 1.8.0), processx (>= 3.8.0)
-SystemRequirements: Python (>= 3.11), SurveyReplay Python engine (0.2.0b1, 0.2.0rc1 or 1.0.0)
+SystemRequirements: Python (>= 3.11), SurveyReplay Python engine (0.2.0b1, 0.2.0rc1, 1.0.0 or 1.1.0; design APIs require 1.1.0)
 URL: https://github.com/wauprianto/SurveyReplay
 BugReports: https://github.com/wauprianto/SurveyReplay/issues
 NeedsCompilation: no
