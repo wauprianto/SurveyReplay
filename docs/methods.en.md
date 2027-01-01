@@ -59,3 +59,5 @@ Archive the input snapshots, command, JSON report and commit ID privately to sup
 Optional `min_group_size` (CLI `--min-group-size`, 2–100000) suppresses the entire group breakdown if any group count, eligible/valid denominator, nonzero missing/invalid/unchecked or nonzero binary outcome count falls below the threshold. This prevents simple subtraction from displayed subgroup totals, not all disclosure. The overall report is still sensitive.
 
 An explicit rectangular CSV record of empty fields counts as a missing record; physical blank separator lines are ignored. XLSX blank rows without values remain indistinguishable from layout gaps and are ignored; preserve a non-identifying row key when exporting fully missing records. These choices affect denominators.
+
+RC1 rejects malformed quote characters in any CSV field (quote a field and double embedded quote characters); non-list types must use the exact supported spelling. Ordinary report display rounds for readability, but retains the JSON number when that rounding would falsely show an integer such as 100%. JSON remains the precise report representation.

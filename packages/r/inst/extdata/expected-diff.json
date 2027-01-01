@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "version": "0.2.0b1",
+  "changes": [
+    {
+      "field": "working",
+      "change": "relevant",
+      "risk": "impact",
+      "before": "${age} >= 15",
+      "after": "${age} >= 18"
+    }
+  ],
+  "forms": [
+    {
+      "id": "work_demo",
+      "version": "1",
+      "fields": 2
+    },
+    {
+      "id": "work_demo",
+      "version": "2",
+      "fields": 2
+    }
+  ],
+  "warnings": [],
+  "blocked_by": [],
+  "groups": [],
+  "result": null,
+  "sha256": {
+    "before": "0b7332e76ea02f7191ba069884612d72e0c6359378d0293544b33f312eafbe3d",
+    "after": "34185b4dd0135138eb43e6ff11340642d71967b5f23c7e265a40c33f9774c97f"
+  }
+}

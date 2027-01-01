@@ -7,26 +7,28 @@ validated stable release. These draft files deliberately do not trigger a servic
 
 ## conda-forge
 
-- Draft v1 `conda-recipe.yaml.draft`: noarch core only, CLI and import smoke checks,
+- Draft v1 `conda-recipe.yaml.draft`: gated stable placeholders, noarch core only, CLI and import smoke checks,
   MIT license. Optional Studio/PDF dependencies are excluded until reviewed
   and tested. Owner reviews the maintainer identity and maintenance obligation.
+- Separate `conda-alpha-dry-run.yaml.draft` uses the already-published Alpha 0.1.0a3 sdist and its independently checked SHA-256. It tests recipe structure and upstream metadata, not a solver or package build. Do not submit Alpha.
 - After stable: verify source artifact provenance, download actual sdist, fill
   exact version and SHA-256, check dependency availability for Python versions,
   review snake-case/normalized package naming and solver compatibility; build
   in rattler-build and verify package on Linux/Windows/macOS before submitting
   the staged-recipes PR. No name reservation or approval is asserted.
 - Official guide: https://conda-forge.org/docs/maintainer/example_recipes/pure-python/
+- [Local validation results and instructions](validation.md). No conda/rattler-build executable was available in the test environment.
 
 ## Zenodo citation / archival
 
-- `zenodo.json.draft` is software metadata only. Creator matches the existing
+- `zenodo.json.draft` and `CITATION.cff.draft` are metadata only. Both passed offline validation using their official schemas. Creator matches the existing
   package author; confirm name ordering and any ORCID/affiliation with the owner.
   No fabricated ORCID, DOI, release date or version.
 - After stable, review exact GitHub release/tag, license, citation text and files.
   Add reviewed metadata as `.zenodo.json` only if the owner approves integration.
-  Use stable revision URL and exclude private data; verify actual deposited
+  If both active files exist, Zenodo uses its JSON for release archiving, so review metadata consistency. Use stable revision URL and exclude private data; verify actual deposited
   version and DOI before citing. Do not submit a DOI for this candidate.
-- Official docs: https://developers.zenodo.org/
+- Official docs: https://help.zenodo.org/docs/vcs/describe-software/ and https://developers.zenodo.org/
 
 ## R / CRAN wrapper — design only
 
@@ -48,8 +50,7 @@ questionnaire types (not merely the demo), validation against documented
 reference behavior, clear unsupported XPath/repeats/causal inference limits,
 open licensing, tests, documentation and a sustainable maintenance/contribution
 process. Prioritize scientific validation and verified stable archival citation.
-Review current submission and review requirements before applying:
-https://joss.readthedocs.io/en/latest/submitting.html
+Current [review criteria](https://joss.readthedocs.io/en/latest/review_criteria.html) require evidence of meaningful research contribution and, for a recent public repository, generally at least six months of documented public development. A solo project must also establish authentic engagement or external research use. No 30-day submission promise. See the [JOSS readiness outline](joss-outline.md) and [independent synthetic research materials](../../research/README.md).
 
 ## Decision
 

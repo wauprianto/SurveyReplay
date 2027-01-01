@@ -80,7 +80,14 @@ class Plan:
             item = form.fields[name]
             kind = item["type"].split()[0]
             parent = item["group"].split("/")[-1]
-            if kind not in SUPPORTED or item["choice_filter"]:
+            if (
+                kind not in SUPPORTED
+                or item["choice_filter"]
+                or (
+                    kind not in {"select_one", "select_multiple"}
+                    and item["type"] != kind
+                )
+            ):
                 raise ReplayError(
                     f"{name}: unsupported field type or dynamic choice filter"
                 )

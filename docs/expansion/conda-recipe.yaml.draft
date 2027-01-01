@@ -1,6 +1,9 @@
 # DRAFT ONLY — not a buildable or submitted conda-forge recipe.
 # Replace the version/hash using the verified, separately approved stable sdist.
+schema_version: 1
+
 context:
+  python_min: "3.11"
   version: "__APPROVED_STABLE_VERSION__"
 
 package:
@@ -8,25 +11,25 @@ package:
   version: ${{ version }}
 
 source:
-  url: https://pypi.org/packages/source/s/surveyreplay/surveyreplay-${{ version }}.tar.gz
+  url: https://files.pythonhosted.org/packages/source/s/surveyreplay/surveyreplay-${{ version }}.tar.gz
   sha256: "__VERIFIED_STABLE_SDIST_SHA256__"
 
 build:
   number: 0
   noarch: python
-  script: python -m pip install . --no-deps --no-build-isolation -vv
+  script: ${{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
   python:
     entry_points:
       - surveyreplay = surveyreplay.cli:main
 
 requirements:
   host:
-    - python >=3.11
+    - python ${{ python_min }}.*
     - pip
     - setuptools >=77
     - wheel
   run:
-    - python >=3.11
+    - python >=${{ python_min }}
     - openpyxl >=3.1.5,<4
     - defusedxml >=0.7.1,<1
     - jinja2 >=3.1.6,<4
@@ -35,6 +38,9 @@ tests:
   - python:
       imports:
         - surveyreplay
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
       pip_check: true
   - script:
       - surveyreplay --help
@@ -50,4 +56,4 @@ about:
 
 extra:
   recipe-maintainers:
-    - wauprianto
+    - wauprianto  # confirm maintenance commitment before submitting

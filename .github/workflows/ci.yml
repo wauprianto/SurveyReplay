@@ -54,6 +54,16 @@ jobs:
           python -m pip install ".[studio]" playwright==1.62.0
           python -m playwright install --with-deps chromium
           python tools/verify_studio.py
+      - name: Verify reproducible research with installed wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/research-env"
+          "$RUNNER_TEMP/research-env/bin/python" -m pip install dist/*.whl
+          "$RUNNER_TEMP/research-env/bin/python" -m pip check
+          "$RUNNER_TEMP/research-env/bin/python" -m surveyreplay --version
+          "$RUNNER_TEMP/research-env/bin/python" research/reproduce.py "$RUNNER_TEMP/research-first"
+          "$RUNNER_TEMP/research-env/bin/python" research/reproduce.py "$RUNNER_TEMP/research-second"
+          diff -qr "$RUNNER_TEMP/research-first" "$RUNNER_TEMP/research-second"
+          echo "Independent synthetic research cases and byte-identical repeated outputs passed"
       - name: Smoke-test both package formats
         run: |
           for pkg in dist/*.whl dist/*.tar.gz; do

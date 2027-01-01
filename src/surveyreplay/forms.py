@@ -234,9 +234,9 @@ def workbook(data: bytes, *, forms: bool) -> dict[str, list]:
         ) from exc
 
 
-def _check_csv_header(text, sep):
+def _check_csv_quoting(text, sep):
     # csv.reader(strict=True) accepts a bare quote in an unquoted token.
-    # Refuse that ambiguous spelling in a column identifier.
+    # Refuse ambiguous quotes in both identifiers and response values.
     state = "start"
     for ch in text:
         if state == "quoted":
@@ -244,20 +244,18 @@ def _check_csv_header(text, sep):
                 state = "closed"
         elif state == "closed" and ch == '"':
             state = "quoted"
-        elif ch in "\r\n":
-            return
-        elif ch == sep:
+        elif ch in "\r\n" or ch == sep:
             state = "start"
         elif ch == '"':
             if state != "start":
-                raise ReplayError("Malformed quoted CSV header")
+                raise ReplayError("Malformed quoted CSV field")
             state = "quoted"
         elif state == "closed":
-            raise ReplayError("Malformed quoted CSV header")
+            raise ReplayError("Malformed quoted CSV field")
         else:
             state = "plain"
     if state == "quoted":
-        raise ReplayError("Unterminated quoted CSV header")
+        raise ReplayError("Unterminated quoted CSV field")
 
 
 def responses(source: str | Path | bytes) -> list[dict[str, str]]:
@@ -289,7 +287,7 @@ def responses(source: str | Path | bytes) -> list[dict[str, str]]:
                     "Ambiguous CSV delimiter; quote embedded delimiters or export consistent CSV/TSV"
                 )
             sep = candidates[0] if candidates else ","
-            _check_csv_header(text, sep)
+            _check_csv_quoting(text, sep)
             rows = list(
                 mappings(
                     csv.reader(

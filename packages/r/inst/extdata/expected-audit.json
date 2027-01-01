@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "version": "0.2.0b1",
+  "changes": [
+    {
+      "field": "working",
+      "change": "relevant",
+      "risk": "impact",
+      "before": "${age} >= 15",
+      "after": "${age} >= 18"
+    }
+  ],
+  "forms": [
+    {
+      "id": "work_demo",
+      "version": "1",
+      "fields": 2
+    },
+    {
+      "id": "work_demo",
+      "version": "2",
+      "fields": 2
+    }
+  ],
+  "warnings": [],
+  "blocked_by": [],
+  "groups": [],
+  "result": {
+    "n": 4,
+    "before": {
+      "eligible": 4,
+      "outside": 0,
+      "unknown": 0,
+      "valid": 4,
+      "missing": 0,
+      "required_missing": 0,
+      "invalid": 0,
+      "unchecked": 0,
+      "positive": 2,
+      "weight_eligible": 5,
+      "weight_valid": 5,
+      "weighted_sum": 3,
+      "estimate": 60,
+      "bounds": [
+        60,
+        60
+      ]
+    },
+    "after": {
+      "eligible": 2,
+      "outside": 2,
+      "unknown": 0,
+      "valid": 2,
+      "missing": 0,
+      "required_missing": 0,
+      "invalid": 0,
+      "unchecked": 0,
+      "positive": 1,
+      "weight_eligible": 3,
+      "weight_valid": 3,
+      "weighted_sum": 2,
+      "estimate": 66.66666666666667,
+      "bounds": [
+        66.66666666666667,
+        66.66666666666667
+      ]
+    },
+    "delta": 6.666666666666667,
+    "flow": {
+      "kept": 2,
+      "entered": 0,
+      "left": 2,
+      "outside": 0,
+      "unknown": 0
+    }
+  },
+  "sha256": {
+    "before": "0b7332e76ea02f7191ba069884612d72e0c6359378d0293544b33f312eafbe3d",
+    "after": "34185b4dd0135138eb43e6ff11340642d71967b5f23c7e265a40c33f9774c97f",
+    "data": "417f794d28c7e5e0693525c576eb26481011f305c59c5f720a94401598c1fe1d"
+  },
+  "options": {
+    "target": "working",
+    "positive": "yes",
+    "weight": "weight",
+    "group": null,
+    "metric": "proportion"
+  },
+  "numeric_policy": "bounded_exact_rational_then_json_number",
+  "unavailable": []
+}

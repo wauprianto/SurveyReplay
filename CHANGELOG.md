@@ -24,6 +24,12 @@ Pratinjau awal kode sumber. Bandingkan XLSForm atau JSON, simulasikan aturan pad
 - Validate tag, commit, build contents, installation and SHA-256 manifest before any approved publishing job.
 - No new analysis engine functionality or registry publication in this candidate.
 
+## 0.2.0rc1 — Local release candidate (unreleased)
+
+- Preserve displayed fractional estimates near integral boundaries across text/HTML/PDF.
+- Validate CSV quoting in all records and reject unsupported field-type suffixes during replay.
+- Add cross-format exact-reference and compatibility tests; preserve schema 1.
+
 ## 0.2.0b1 — Local Beta candidate (unreleased)
 
 - Preserve explicit all-missing CSV records; do not trust optional workbook sheet dimensions to hide form identity or choice metadata.
