@@ -1,7 +1,8 @@
 # Draft local-only container. The manifest-list digest was independently
 # verified against Docker's official library/python registry on 2027-01-01.
 FROM docker.io/library/python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 AS base
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1
+ARG SOURCE_DATE_EPOCH=315532800
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PIP_NO_COMPILE=1
 LABEL org.opencontainers.image.source="https://github.com/wauprianto/SurveyReplay" \
       org.opencontainers.image.licenses="MIT"
 

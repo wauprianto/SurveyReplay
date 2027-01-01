@@ -1,5 +1,6 @@
 include README.id.md CONTRIBUTING.md SECURITY.md CHANGELOG.md
 recursive-include docs *.md *.svg *.draft
+recursive-include docs/expansion *.yaml
 recursive-include examples *.json *.py
 recursive-include tests *.py
 recursive-include tools *.py

@@ -23,7 +23,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
-      SURVEYREPLAY_TEST_ENGINE_VERSION: "1.1.0"
+      SURVEYREPLAY_TEST_ENGINE_VERSION: "1.1.1"
       _R_CHECK_CRAN_INCOMING_: "false"
       _R_CHECK_CRAN_INCOMING_REMOTE_: "false"
     steps:
@@ -69,23 +69,32 @@ jobs:
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as stream:
               print(f"SURVEYREPLAY_TEST_PYTHON={python}", file=stream)
           PY
+      - uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # Verified official action at v2 commit
+        with:
+          pandoc-version: "3.8.3"
       - name: Install R check dependencies from CRAN
         run: |
-          Rscript --vanilla -e 'install.packages(c("jsonlite", "processx"), repos = "https://cloud.r-project.org", dependencies = NA); stopifnot(requireNamespace("jsonlite", quietly = TRUE), requireNamespace("processx", quietly = TRUE)); print(sessionInfo()); print(packageVersion("jsonlite")); print(packageVersion("processx"))'
+          Rscript --vanilla -e 'install.packages(c("jsonlite", "processx", "knitr", "rmarkdown"), repos = "https://cloud.r-project.org", dependencies = NA); stopifnot(requireNamespace("jsonlite", quietly = TRUE), requireNamespace("processx", quietly = TRUE), requireNamespace("knitr", quietly = TRUE), requireNamespace("rmarkdown", quietly = TRUE), rmarkdown::pandoc_available()); print(sessionInfo()); print(packageVersion("jsonlite")); print(packageVersion("processx"))'
       - name: Build and check R SDK with actual Python integration
         run: |
-          R CMD build --no-build-vignettes packages/r
-          R CMD check --no-manual --no-build-vignettes surveyreplayr_0.2.0.tar.gz
+          R CMD build packages/r
+          R CMD check --no-manual surveyreplayr_0.2.1.tar.gz
           # Warnings or notes are not silently accepted; explicitly require
           # the actual integration test (not the offline-only skip).
           python - <<'PY'
           from pathlib import Path
+          import tarfile
+
+          with tarfile.open("surveyreplayr_0.2.1.tar.gz", "r:gz") as archive:
+              vignette = archive.getmember("surveyreplayr/inst/doc/local-replay.html")
+              if vignette.size < 1000:
+                  raise SystemExit("Missing built HTML tutorial")
 
           for file, expected in (
               ("00check.log", "Status: OK"),
-              ("tests/integration.Rout", "Actual Python CLI integration passed: 1.1.0"),
+              ("tests/integration.Rout", "Actual Python CLI integration passed: 1.1.1"),
               ("tests/offline.Rout", "Offline R SDK tests passed."),
-              ("tests/design.Rout", "Actual Python experimental design integration passed: 1.1.0"),
+              ("tests/design.Rout", "Actual Python experimental design integration passed: 1.1.1"),
               ("tests/design.Rout", "Offline design input, result, version and temporary cleanup checks passed."),
           ):
               lines = Path("surveyreplayr.Rcheck", file).read_text(

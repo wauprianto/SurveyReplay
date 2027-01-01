@@ -2,7 +2,7 @@
 # The R wrapper deliberately accepts only local paths and schema 1 / explicitly
 # tested engine versions. Do not normalize the Python executable through a symlink:
 # a POSIX virtualenv's bin/python commonly points to the system interpreter.
-.engine_versions <- c("0.2.0b1", "0.2.0rc1", "1.0.0", "1.1.0")
+.engine_versions <- c("0.2.0b1", "0.2.0rc1", "1.0.0", "1.1.0", "1.1.1")
 .report_limit <- 64 * 1024^2
 .input_limit <- 16 * 1024^2
 

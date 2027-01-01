@@ -175,3 +175,106 @@ aman/stable sebelum build, smoke test kedua arsitektur, dan pemindaian aktual.
 authorized real local Docker build/test when available.
 **NO-GO:** publishing images/formula or claiming container/Homebrew readiness
 until the actual runtime/security and stable release gates are verified.
+
+## Local 1.1.1 preparation: provenance and distribution security (2027-01-02)
+
+The current reviewed source input is main commit
+`5a6f75094dab5c6c662fbdaea93025cd913cf823` (1.1.0); a proposed RC/1.1.1
+integration is separately reviewed. Prior hosted 1.1.0 amd64 core CI passed.
+The new wrapper's image build and native arm64 execution are **not tested here**:
+there is no Docker daemon on this local development computer.
+
+### Base security review: Docker Hub remains NO-GO
+
+Current anonymous official Python 3.12-slim-bookworm manifest digest remains
+`sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2`.
+Trivy 0.77.0 binary and checksum manifest were downloaded from its [official
+release](https://github.com/aquasecurity/trivy/releases/tag/v0.77.0), checked
+against the independently verified release asset SHA-256 and checksum file.
+The scanner inspected exact **public base images** remotely, read-only, using
+a DB downloaded from the mirror at 2027-01-01 17:15:20 UTC. DB UpdatedAt
+2026-12-31 07:08:14 UTC; NextUpdate 2027-01-01 07:08:14 UTC was already past.
+A direct upstream GHCR refresh was attempted but the temporary disk filled.
+The result is a preliminary snapshot, not a current clean release certificate.
+
+Each architecture had these unsuppressed package/advisory match counts.
+Counts include duplicate CVEs across packages; they do **not** represent
+independent exploitable defects in SurveyReplay.
+
+| Official Python base | Arch | Critical | High | Medium | Low | Unknown | Total / unique CVE IDs |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3.12-slim-bookworm (Debian 12.15) | amd64, arm64 (each) | 2 | 88 | 207 | 121 | 23 | 441 / 238 |
+| 3.12-slim-trixie (Debian 13.8) | amd64, arm64 (each) | 0 | 54 | 112 | 72 | 23 | 261 / 152 |
+
+Both bookworm and the trixie comparison report no listed fixed versions for
+HIGH or CRITICAL findings. Trixie current official index
+`sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76`
+is promising but still has open findings and is **not adopted**. Do not change
+the reviewed base or run unpinned apt upgrades simply to improve counts.
+The six findings with listed fixes in each base are in its system pip 25.0.1
+(five MEDIUM and one LOW); a separately reviewed targeted cleanup/upgrade of
+the redundant system pip could improve the final image, but only a rebuilt
+image scan can verify the result. The runtime venv already pins pip 26.3.
+
+Critical bookworm results (Trivy uses NVD severity here):
+- [CVE-2025-7458](https://security-tracker.debian.org/tracker/CVE-2025-7458):
+  libsqlite3-0 3.40.1-2+deb12u2, affected, no listed fix; Debian labels the
+  bookworm issue minor/no-DSA, and trixie fixed. The vulnerability requires
+  arbitrary SQL execution; SurveyReplay exposes no SQL API. That observation
+  is not proof of non-exploitability or a security waiver.
+- [CVE-2023-45853](https://security-tracker.debian.org/tracker/CVE-2023-45853):
+  zlib1g 1:1.2.13.dfsg-1+deb12u1, flagged will_not_fix with no listed fix.
+  Debian notes the affected contrib/minizip code is not built in bookworm's
+  zlib, distinct from the fixed separate minizip source. This is a potential
+  source-package matching issue requiring final-image review, not an automatic
+  suppression.
+
+`base-scan-summary.json` records digest, timestamps and raw report checksums;
+`base-vulnerability-review.csv` preserves every match per architecture, with
+package/version, severity, status, listed fix and source. Neither verifies
+the final image, application deps, runtime reachability or exploitability.
+Fresh vulnerability DB + exact final-image scans, independent policy review
+and signed release approval remain mandatory. The optional Studio Pillow
+advisory is also still explicitly blocked.
+
+### Reproducible-source and local multiarchitecture preparation
+
+`build.sh` now emits a JSON **local evidence record** with inspected image ID,
+architecture, exact tree/commit (tree-only builds have null revision), version
+from reviewed pyproject, pinned base index, SHA-256 of the actual allowlisted
+tar context and source epoch. BuildKit receives SOURCE_DATE_EPOCH; tracked
+commit archives use their commit times, staged raw trees use an explicitly
+normalized ZIP-safe fixed epoch (requires Git supporting archive --mtime).
+OCI labels mirror these values. Python dependency bytecode generation is
+disabled during packaging. This improves reproducible inputs; image
+bit-for-bit reproducibility and signed attestation have **not** been proved.
+Do not treat self-authored image labels as third-party provenance.
+See official [Docker reproducible builds](https://docs.docker.com/build/ci/github-actions/reproducible-builds/)
+and [build attestations](https://docs.docker.com/build/metadata/attestations/).
+
+```bash
+# On separately authorized trusted native Linux amd64 AND arm64 hosts:
+packaging/docker/verify-native-core.sh HEAD
+packaging/docker/fetch-trivy.sh /tmp/survey-scanner-reviewed
+packaging/docker/scan-local-core.sh /tmp/survey-scanner-reviewed/trivy /tmp/survey-core-review
+```
+
+Native QA refuses remote Docker contexts or mismatched daemon architecture,
+never opts into Studio, and verifies exact package version, offline read-only
+nonroot runtime and capability/no-new-privileges assertions. The scanner
+saves only the exact local image (temporary file), produces unsuppressed
+vulnerability/secret JSON and CycloneDX SBOM using the checksum-pinned Trivy
+helper, verifies a fresh DB and both OS/Python scan results, and fails closed
+on secret or HIGH/CRITICAL/UNKNOWN findings. Lower severity findings still
+require review; this is a **separate release gate**, not a merge bypass.
+Official [Trivy image scan docs](https://trivy.dev/docs/latest/target/container_image/).
+No image, report or credential is uploaded by these scripts.
+
+`multiarch-ci.yml.draft` is deliberately outside active workflows. It
+proposes separate native standard runners ubuntu-24.04 / ubuntu-24.04-arm
+([official GitHub runner labels and free public standard runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)),
+no push/registry credentials, and manual invocation only if separately
+activated. It is expected to block publication on current unresolved
+findings. Do not automatically enable it as a required merge check or run
+it without owner approval. Existing CI workflows and release settings are
+untouched. **GO for local source/testing preparation, NO-GO Docker Hub.**

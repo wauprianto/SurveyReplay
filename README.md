@@ -1,64 +1,57 @@
 # SurveyReplay
 
-[**Bahasa Indonesia**](README.id.md) · [Field guide](docs/guide.en.md) · [Methods](docs/methods.en.md) · [Contributing](CONTRIBUTING.md) · [Sponsor](https://github.com/sponsors/wauprianto)
+**Compare survey questionnaires. Replay historical answers. Explain changes in indicators.**
 
-[![Verify SurveyReplay](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
-![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)
-![Stable core 1.0.0](https://img.shields.io/badge/stable_core-1.0.0-087962)
-![Local innovation candidate](https://img.shields.io/badge/local_candidate-1.1.0-6754dc)
-[![MIT](https://img.shields.io/badge/license-MIT-087962)](LICENSE)
+[**Bahasa Indonesia**](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/README.id.md) · [User guide](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/guide.en.md) · [Methods](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/methods.en.md) · [Releases](https://github.com/wauprianto/SurveyReplay/releases) · [Contribute](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/CONTRIBUTING.md)
 
-**How much can a survey estimate move when only the questionnaire changes?**
-SurveyReplay compares two XLSForms and applies both sets of rules to the same historical records. Review who enters or leaves the denominator, check missing answers and inspect the resulting change in a proportion or mean.
+[![PyPI](https://img.shields.io/pypi/v/surveyreplay)](https://pypi.org/project/surveyreplay/)
+[![CI](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)](https://pypi.org/project/surveyreplay/)
+[![MIT](https://img.shields.io/badge/license-MIT-087962)](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/LICENSE)
 
-![Synthetic example with the same 1,000 records. Raising the age floor from 15 to 18 changes 450 out of 1,000 to 400 out of 800, a rise of 5 percentage points.](docs/replay.svg)
+SurveyReplay is an offline-first Python toolkit for evaluating how revisions to XLSForms affect estimates using the **same historical records**. It helps researchers distinguish a changed eligibility rule or questionnaire from a changed answer, making revisions easier to audit and reproduce.
 
-In the synthetic example, 200 respondents leave the eligible group, including 50 who said yes. The estimate rises even though every recorded answer stays fixed. Use this check **before a new survey wave** or when reviewing breaks in a time series.
+![Synthetic survey example: 450 of 1,000 becomes 400 of 800, or +5 percentage points.](https://raw.githubusercontent.com/wauprianto/SurveyReplay/v1.1.1/docs/replay.svg)
 
-> [1.0.0](https://pypi.org/project/surveyreplay/1.0.0/) is the published Stable offline Python core. This source checkout is an **unpublished 1.1.0 innovation candidate**: advanced methodology, explicit survey designs, and local review are experimental. [0.2.0rc1](https://github.com/wauprianto/SurveyReplay/releases/tag/v0.2.0rc1) is a GitHub pre-release, not a registry release. The published [0.1.0a3 Alpha](https://pypi.org/project/surveyreplay/0.1.0a3/) remains available. See [release procedure](docs/release.md), [candidate validation](docs/stable-validation.md) · [API contract](docs/api-contract.md) and [ecosystem drafts](docs/expansion/README.md).
+A synthetic youth employment survey raises the minimum age from 15 to 18. The eligible population falls from 1,000 to 800 and the estimate rises from **45% to 50% (+5 percentage points)**, although the historical answers stay the same. This is retrospective sensitivity analysis, not causal inference or a forecast.
 
-## Try it locally
+## Installation
 
-Install from this repository with **Python 3.11+** and Git. The commands below use a virtual environment. You can also download [the source ZIP](https://github.com/wauprianto/SurveyReplay/archive/refs/heads/main.zip) and open a terminal in the extracted project directory.
+Use Python 3.11 or later in a virtual environment. The offline core does not need a server, account, or network at runtime.
 
-```sh
-git clone https://github.com/wauprianto/SurveyReplay.git
-cd SurveyReplay
-python -m venv .venv
-```
-
-On **Windows PowerShell**, use `py -3.12 -m venv .venv` if Python 3.12 is installed via the launcher.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\python.exe -m surveyreplay demo
-```
-
-On **macOS or Linux**, use `python3` for the first step if needed.
+**macOS / Linux**
 
 ```sh
+python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install .
+python -m pip install surveyreplay==1.1.1
 surveyreplay demo
 ```
 
-Optional experimental PDF/Studio have a scoped **open Pillow advisory**; see [SECURITY.md](SECURITY.md). They are deliberately retained, but excluded from the Stable core scope. Install explicitly, e.g. `python -m pip install ".[studio]"`, then run `surveyreplay studio` only on a trusted local machine. `pip install surveyreplay==1.0.0` installs the published Stable core. The 1.1.0 candidate is not yet on PyPI.
+**Windows PowerShell**
 
-Open [Studio in English](http://127.0.0.1:8765/?lang=en) or [Bahasa Indonesia](http://127.0.0.1:8765/?lang=id). Move the age slider, toggle survey weights, compare areas, then download the example workbooks. Stop the server with Ctrl+C. Studio runs on loopback. There is no account or hosted service to set up.
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install surveyreplay==1.1.1
+.\.venv\Scripts\python.exe -m surveyreplay demo
+```
 
-## Run an audit
+Use the Python interpreter available on your machine. Registry availability and earlier versions are listed on [PyPI](https://pypi.org/project/surveyreplay/#history). For source installation, choose the corresponding GitHub [v1.1.1 release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1), extract its source archive, and run `python -m pip install .` in the extracted directory.
 
-The examples below assume the environment is active. On Windows, substitute `.\.venv\Scripts\surveyreplay.exe` for `surveyreplay`. For CLI and Python only, `python -m pip install .` is sufficient. Use `".[pdf]"` for PDF export without Studio.
+## Quickstart
+
+Run a synthetic example or compare exported forms with a historical dataset.
 
 ```sh
 surveyreplay demo
 surveyreplay examples local/example
 surveyreplay diff local/example/before.xlsx local/example/after.xlsx
 surveyreplay run local/example/before.xlsx local/example/after.xlsx local/example/responses.csv --target working --positive yes --format html -o out/replay.html
-surveyreplay demo --weighted --areas --lang id --format pdf -o out/weighted.pdf
 ```
 
-Expected unweighted estimates are **45% → 50% (+5 percentage points)**. With the example weights they are **46.43% → 50% (+3.57 points)**. Outputs use new filenames to protect existing files.
+Expected example: **45% → 50% (+5 points)** unweighted, or **46.43% → 50% (+3.57 points)** with the bundled example weights. Export to a new filename rather than overwriting an existing report.
+
+### Python API
 
 ```python
 from surveyreplay import audit
@@ -73,35 +66,49 @@ assert report["result"]["delta"] == 5
 print(render(report, "text", "en").decode())
 ```
 
-## What the candidate covers
+## Capabilities and maturity
 
-| Task | Included |
-|---|---|
-| Form comparison | Types, multilingual labels, choices, groups, field order, visibility, constraints, required rules and calculations |
-| Replay | Nested groups, dependencies, three-valued eligibility, multi-select answers, change in coverage and disclosure of missing inputs |
-| Estimates | Weighted proportions and means, subgroup breakdowns and missing-outcome bounds for proportions |
-| Delivery | Local browser UI with two languages and two themes, Python API, CLI, offline HTML, PDF, JSON and text |
-| Data sources | XLSForm or JSON, UTF-8 CSV/TSV or XLSX, optional read-only KoboToolbox and ODK Central downloads |
+| Capability | Scope |
+| --- | --- |
+| Stable paired form comparison | Types, multilingual labels, choices, groups, field order, supported relevance, constraints, required and calculations |
+| Stable historical replay | Three-valued eligibility, nested non-repeat groups, supported multi-select, denominator changes, missing/invalid outcomes |
+| Stable descriptive estimates | Weighted means and proportions, optional subgroups and missing-outcome bounds for proportions |
+| Stable interfaces | Python API, CLI, text, JSON (schema 1) and offline HTML |
+| Experimental methodology | Logic validation, ordered 3–8 form comparisons, explicit normalized single-level child units; not full nested XLSForm/XPath |
+| Experimental survey design | Explicit stratified/clustered with-replacement ultimate PSU estimator and joint-cell poststratification; no FPC, general raking or post-calibration variance claims |
+| Experimental review | Minimized aggregate snapshots, local hash-linked timeline and sectioned reports; not authenticated collaboration |
+| Experimental Studio / PDF | Local bilingual interface, light/dark themes, synthetic individual replay and aggregate-only uploaded studies |
+| R SDK | Independently versioned 0.2.x Alpha bridge under [packages/r](https://github.com/wauprianto/SurveyReplay/tree/v1.1.1/packages/r), not a CRAN release |
 
-**Scope.** This candidate interprets a documented subset of XLSForm. Repeats need preprocessing. Unknown expressions on the indicator path stop replay. A newly eligible respondent may have no historical answer. A changed label, type or code list on the relevant path suppresses the difference pending review. The tool does not predict new answers or establish causal effects. See [methods and limits](docs/methods.en.md).
+The core accepts XLSForm/XLSX or JSON forms, and UTF-8 CSV/TSV or XLSX historical records. Optional explicit read-only KoboToolbox and ODK Central download commands require your own authorized service access; live connector compatibility is not claimed.
 
-**Privacy.** The analysis runs locally. Only explicit `kobo` and `odk` commands connect to your server. Reports contain form content, input digests and optional group labels. Review small cells before sharing. See [security](SECURITY.md).
+## Experimental Studio and advanced analysis
 
-## Get involved
+Install Studio or PDF only if needed. The optional ReportLab/Pillow dependency graph has a scoped open advisory; see [security guidance](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/SECURITY.md). The offline core/HTML path does not depend on Pillow.
 
-- [Use your own XLSForm, run the CLI and connect to a server](docs/guide.en.md)
-- [Reproduce the calculations and review supported rules](docs/methods.en.md)
-- [Run the tests or contribute a synthetic case](CONTRIBUTING.md) · [Change log](CHANGELOG.md)
-- [Sponsor development](https://github.com/sponsors/wauprianto) to help maintain bilingual examples, expand the supported rule set and test compatibility with real export formats.
+```sh
+python -m pip install "surveyreplay[studio]==1.1.1"
+surveyreplay studio
+```
 
-Released under the [MIT license](LICENSE). Independent community project. No affiliation with KoboToolbox or ODK.
+Open [English](http://127.0.0.1:8765/?lang=en) or [Bahasa Indonesia](http://127.0.0.1:8765/?lang=id) on the same trusted device. Stop with Ctrl+C. Keep Studio loopback-only. Individual playback is available only for bundled synthetic records; uploaded studies expose aggregate results.
 
-See the [local ecosystem integration roadmap](docs/ecosystem-roadmap.md) for separate Python, R, distribution and research release gates.
+Use `surveyreplay --help` for advanced CLI commands. Read the exact assumptions, input formats and output contracts:
+- [Logic validation, multi-version and normalized repeats](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/methodology.md)
+- [Explicit survey designs and poststratification](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/design-analysis.md)
+- [Local review bundles and timelines](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/review.md)
+- [Innovation usage and validation](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/innovation-validation.md)
 
-## Experimental innovation (local 1.1.0 candidate)
+## Scientific limitations and data security
 
-- [Logic validation, multi-version replay and normalized child-unit prototype](docs/methodology.md) via `surveyreplay.methodology`.
-- [Explicit complex-design estimate and poststratification](docs/design-analysis.md) via `surveyreplay.design`; no inferred design or general raking.
-- [Local aggregate review, timeline and sectioned reports](docs/review.md) via `surveyreplay.review`; not authenticated cloud collaboration.
+Only documented rules are supported. Unsupported expressions on the indicator path fail closed. Changed indicator semantics may suppress the reported difference pending review. Newly eligible respondents may lack historical answers. Repeats require explicit normalized inputs; there is no full nested-repeat interpreter.
 
-These additions do not establish full ODK XPath/nested-repeat support, all survey-design methods, or validated live connector behavior. Previous Stable paired API remains supported; separate review and validation are required before releasing 1.1.0.
+Processing happens locally except explicit connector downloads. Report metadata, group labels, hashes and small counts may disclose information. Suppression is not anonymization. Poststratification output includes private per-unit weights. Use authorized data, remove identifying fields, and apply disclosure review before sharing reports.
+
+The [1.1.0 GitHub release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.0) includes independently checked synthetic examples, CI matrix, Chromium desktop/mobile viewport and R bridge checks. This does not establish live connector, physical device, full accessibility or all survey methodology validation.
+
+## Documentation and project
+
+[Core API contract](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/api-contract.md) · [Changelog](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/CHANGELOG.md) · [Security](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/SECURITY.md) · [Ecosystem roadmap](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/ecosystem-roadmap.md) · [Issues](https://github.com/wauprianto/SurveyReplay/issues)
+
+Maintained by Prianto Sanema Wau. MIT-licensed independent community project, not affiliated with KoboToolbox or ODK. Contributions of synthetic reproducible cases and documentation improvements are welcome. [Sponsor development](https://github.com/sponsors/wauprianto).

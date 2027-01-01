@@ -48,3 +48,52 @@ Homebrew install or an accepted external formula.
 **ID:** Template Homebrew CLI core dibuat secara lokal. Isi URL dan SHA-256
 dari rilis stable yang benar-benar terverifikasi, lengkapi semua resource dan
 uji macOS/Linux sebelum pengajuan. Tidak ada publikasi atau instalasi saat ini.
+
+## 1.0.0 published-source rehearsal (2027-01-02)
+
+Separate local `rehearsal/Formula/surveyreplay.rb` is a **source-verified
+1.0.0 rehearsal**, not an approved public tap or a latest release formula.
+The blocked `surveyreplay.rb.draft` above remains the future submission
+gate, pending 1.1.1 release and exact public artifact verification.
+
+- Actual PyPI 1.0.0 sdist (fresh independently downloaded, SHA-256
+  `6f8be0b92d19d4d83bdc97353d20c3508daf2dbd69ea5b2f669b52e0630f7b7e`)
+  equals the previously verified published source bytes.
+- `rehearsal/sources.lock.json` and the Ruby recipe match the actual
+  source URL/hash and the five recursive core runtime sdists
+  (openpyxl 3.1.5, et-xmlfile 2.0.0, defusedxml 0.7.1, Jinja2 3.1.6,
+  MarkupSafe 3.0.4). All six sdists were independently downloaded and
+  SHA-256 checked; four pure Python build-tool wheels (packaging 26.4,
+  setuptools 84.2.1, wheel 0.48.0, flit-core 3.12.0) also verified.
+- Actual PEP 517 backends inspected: legacy setuptools, setuptools>=77
+  plus wheel, and flit_core<4. The formula uses the documented
+  virtualenv_create/pip_install/pip_install_and_link methods with build
+  isolation disabled and PIP_NO_INDEX=1, pinned build tools first so
+  implicit backend downloads are avoided, and no PDF/Studio extras.
+- Official Homebrew formula API confirmed python@3.12 3.12.16 available,
+  not deprecated/disabled, for this rehearsal. Recheck the preferred
+  Homebrew Python minor for future submission. The helper API is
+  implementation-dependent and actual Brew tests remain essential.
+  [Language-Specific Formulae](https://docs.brew.sh/Language-Specific-Formulae),
+  [Virtualenv helper](https://docs.brew.sh/rubydoc/Language/Python/Virtualenv.html).
+- **Actual native CPython 3.12 rehearsal passed**: fresh venv built
+  SurveyReplay and all five runtime resources from verified local
+  sdists, installed four build-tool wheels, no dependency discovery,
+  pip check clean, CLI version 1.0.0, exact synthetic JSON 45%→50%, Pillow
+  absent. The script verifies every pinned URL/hash and rejects hidden
+  placeholders; it may be rerun with already downloaded archives:
+
+```bash
+python3 packaging/homebrew/rehearsal/rehearse.py --archives /path/to/verified-downloads
+# Or omit --archives to fetch only the locked official public objects.
+```
+
+**Not tested as a Homebrew formula:** Ruby and Brew are absent in this local
+environment. Native Python source rehearsal does not prove the Homebrew helper
+implementation, formula syntax under Ruby, source compiler behavior on macOS,
+install/uninstall/reinstall, bottles, audit or acceptance. No tap created or
+published. Test rubric: isolated local tap on macOS Intel/Apple Silicon and
+Linux, `ruby -c`, actual `brew install` / `brew audit --strict` /
+`brew test` only after separate approval. Re-resolve dependencies and source
+from the actual 1.1.1 stable artifact, refresh security audit and verify
+license/provenance; do not promote 1.0.0 rehearsal automatically.

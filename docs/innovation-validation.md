@@ -1,8 +1,8 @@
-# 1.1.0 innovation candidate
+# 1.1.x innovation usage and validation
 
-Local candidate, not a release. Existing 1.0.0 Stable offline core contract
+The 1.1.0 GitHub innovation release introduced additive experimental APIs. Existing 1.0.0 Stable offline core contract
 remains in force; the new methods and Studio/PDF are experimental. The R
-adapter remains independently versioned Alpha 0.2.0.
+adapter remains independently versioned Alpha 0.2.x.
 
 ## Entrypoints
 
