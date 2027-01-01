@@ -4,7 +4,7 @@
 
 [![Verifikasi SurveyReplay](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)
-![Alfa](https://img.shields.io/badge/alfa-0.1.0a2-6754dc)
+![Alfa](https://img.shields.io/badge/alfa-0.1.0a3-6754dc)
 [![MIT](https://img.shields.io/badge/lisensi-MIT-087962)](LICENSE)
 
 **Seberapa besar hasil survei bisa berubah ketika hanya aturan kuesionernya yang diubah?**
@@ -90,3 +90,6 @@ print(render(laporan, "text", "id").decode())
 - [Dukung pengembangan](https://github.com/sponsors/wauprianto) untuk memelihara contoh dwibahasa, memperluas dukungan aturan survei, dan menguji kompatibilitas format ekspor.
 
 Tersedia dengan [lisensi MIT](LICENSE). Proyek komunitas independen tanpa afiliasi dengan KoboToolbox atau ODK.
+
+
+Versi 0.1.0a3 adalah kandidat sumber untuk validasi jalur rilis. Belum tersedia sebagai publikasi registry; lihat [prosedur rilis](docs/release.md).
