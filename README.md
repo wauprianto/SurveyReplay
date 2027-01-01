@@ -4,7 +4,7 @@
 
 [![Verify SurveyReplay](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)
-![Alpha](https://img.shields.io/badge/alpha-0.1.0a2-6754dc)
+![Alpha](https://img.shields.io/badge/alpha-0.1.0a3-6754dc)
 [![MIT](https://img.shields.io/badge/license-MIT-087962)](LICENSE)
 
 **How much can a survey estimate move when only the questionnaire changes?**
@@ -13,6 +13,8 @@ SurveyReplay compares two XLSForms and applies both sets of rules to the same hi
 ![Synthetic example with the same 1,000 records. Raising the age floor from 15 to 18 changes 450 out of 1,000 to 400 out of 800, a rise of 5 percentage points.](docs/replay.svg)
 
 In the synthetic example, 200 respondents leave the eligible group, including 50 who said yes. The estimate rises even though every recorded answer stays fixed. Use this check **before a new survey wave** or when reviewing breaks in a time series.
+
+> 0.1.0a3 is a source candidate for release-pipeline verification. No package registry publication is implied. See [release procedure](docs/release.md).
 
 ## Try it locally
 

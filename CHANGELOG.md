@@ -17,3 +17,9 @@ Pratinjau awal kode sumber. Bandingkan XLSForm atau JSON, simulasikan aturan pad
 - Withhold differences for mismatched form IDs and add optional whole-breakdown low-cell suppression.
 - Harden local Studio request checks, read-only connector timing and dependency/build security validation. Pillow's scoped optional advisory remains open; see SECURITY.md.
 - Local alpha candidate; release requires reviewed CI and owner approval.
+
+## 0.1.0a3 — Release pipeline candidate
+
+- Separate manually approved TestPyPI/PyPI Trusted Publishing preparation from source releases. Verify-only is the default.
+- Validate tag, commit, build contents, installation and SHA-256 manifest before any approved publishing job.
+- No new analysis engine functionality or registry publication in this candidate.
