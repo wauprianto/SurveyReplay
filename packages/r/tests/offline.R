@@ -19,6 +19,16 @@ expect_error <- function(expr, pattern) {
 }
 close <- function(a, b) isTRUE(all.equal(a, b, tolerance = 1e-12))
 
+report_path <- function(args, wd) {
+    report <- sub("^--output=", "", args[startsWith(args, "--output=")])
+    # Windows tempfile() and dirname() can return different slash spellings.
+    # Both existing directories must resolve to the same canonical location.
+    stopifnot(length(report) == 1L, identical(basename(report), "report.json"),
+              identical(normalizePath(dirname(report), winslash = "/", mustWork = TRUE),
+                        normalizePath(wd, winslash = "/", mustWork = TRUE)))
+    report
+}
+
 # Mock transport validates arguments and writes the exact checked-in fixture.
 # No subprocess, network, installation or user environment mutation.
 log <- new.env(parent = emptyenv())
@@ -31,8 +41,7 @@ runner <- function(python, args, wd, timeout, probe = FALSE) {
         return(list(timeout = FALSE, status = 0L, stdout = "surveyreplay 0.2.0b1\n"))
     }
     log$args <- args
-    report <- sub("^--output=", "", args[startsWith(args, "--output=")])
-    stopifnot(length(report) == 1L, identical(dirname(report), wd))
+    report <- report_path(args, wd)
     source <- if (args[6L] == "diff") expected_diff else expected_audit
     stopifnot(file.copy(source, report))
     list(status = 0L, timeout = FALSE)
@@ -58,7 +67,7 @@ attack_runner <- function(python, args, wd, timeout, probe = FALSE) {
     log$dir <- wd
     stopifnot("--target=--help; echo never" %in% args,
               !("--help" %in% args))
-    report <- sub("^--output=", "", args[startsWith(args, "--output=")])
+    report <- report_path(args, wd)
     x <- read_fixture(expected_audit)
     x$options$target <- opts$target
     jsonlite::write_json(x, report, auto_unbox = TRUE, null = "null", digits = NA)
@@ -73,7 +82,7 @@ stopifnot(identical(r$options$target, opts$target), !dir.exists(log$dir))
 rc_runner <- function(python, args, wd, timeout, probe = FALSE, mismatch = FALSE) {
     if (probe) return(list(status = 0L, timeout = FALSE, stdout = "surveyreplay 0.2.0rc1\n"))
     out <- runner(python, args, wd, timeout, probe)
-    report <- sub("^--output=", "", args[startsWith(args, "--output=")])
+    report <- report_path(args, wd)
     if (!mismatch) {
         x <- read_fixture(report)
         x$version <- "0.2.0rc1"
@@ -120,7 +129,7 @@ stopifnot(!dir.exists(log$dir))
 bad_json <- function(python, args, wd, timeout, probe = FALSE) {
     if (probe) return(runner(python, args, wd, timeout, probe))
     log$dir <- wd
-    report <- sub("^--output=", "", args[startsWith(args, "--output=")])
+    report <- report_path(args, wd)
     writeLines("not JSON", report)
     list(status = 0L, timeout = FALSE)
 }
