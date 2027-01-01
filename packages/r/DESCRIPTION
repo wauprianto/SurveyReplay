@@ -12,7 +12,7 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1)
 Imports: jsonlite (>= 1.8.0), processx (>= 3.8.0)
-SystemRequirements: Python (>= 3.11), SurveyReplay Python engine (0.2.0b1 or 0.2.0rc1)
+SystemRequirements: Python (>= 3.11), SurveyReplay Python engine (0.2.0b1, 0.2.0rc1 or 1.0.0)
 URL: https://github.com/wauprianto/SurveyReplay
 BugReports: https://github.com/wauprianto/SurveyReplay/issues
 NeedsCompilation: no

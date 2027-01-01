@@ -61,3 +61,5 @@ Optional `min_group_size` (CLI `--min-group-size`, 2–100000) suppresses the en
 An explicit rectangular CSV record of empty fields counts as a missing record; physical blank separator lines are ignored. XLSX blank rows without values remain indistinguishable from layout gaps and are ignored; preserve a non-identifying row key when exporting fully missing records. These choices affect denominators.
 
 RC1 rejects malformed quote characters in any CSV field (quote a field and double embedded quote characters); non-list types must use the exact supported spelling. Ordinary report display rounds for readability, but retains the JSON number when that rounding would falsely show an integer such as 100%. JSON remains the precise report representation.
+
+The 1.0.0 core candidate rejects a nonnumeric positive code when a visible calculated outcome is numeric (rather than reporting a false 0%). Text-valued calculated outcomes keep literal text-code matching. Conflicting choice list aliases and unsafe Unicode/control characters fail closed; repair the original export rather than guessing. See [API contract and migration](api-contract.md).

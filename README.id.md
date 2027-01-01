@@ -4,7 +4,7 @@
 
 [![Verifikasi SurveyReplay](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)
-![Kandidat RC1](https://img.shields.io/badge/kandidat_rc-0.2.0rc1-6754dc)
+![Kandidat Stable core](https://img.shields.io/badge/kandidat_stable_core-1.0.0-6754dc)
 [![MIT](https://img.shields.io/badge/lisensi-MIT-087962)](LICENSE)
 
 **Seberapa besar hasil survei bisa berubah ketika hanya aturan kuesionernya yang diubah?**
@@ -27,17 +27,19 @@ python -m venv .venv
 Di **Windows PowerShell**, jika Python 3.12 tersedia melalui launcher, perintah ketiga juga bisa ditulis `py -3.12 -m venv .venv`.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install ".[studio]"
-.\.venv\Scripts\python.exe -m surveyreplay studio
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\python.exe -m surveyreplay demo
 ```
 
 Di **macOS atau Linux**, ganti `python` dengan `python3` saat membuat lingkungan jika diperlukan.
 
 ```sh
 source .venv/bin/activate
-python -m pip install ".[studio]"
-surveyreplay studio
+python -m pip install .
+surveyreplay demo
 ```
+
+PDF/Studio opsional masih eksperimental dan memiliki **advisory Pillow terbuka**, lihat [SECURITY.md](SECURITY.md). Fitur ini dipertahankan, tetapi bukan bagian cakupan Stable core. Instal dengan pilihan eksplisit, misalnya `python -m pip install ".[studio]"`, lalu `surveyreplay studio` hanya pada perangkat lokal tepercaya. Perintah `pip install surveyreplay==1.0.0` baru dapat digunakan setelah publikasi terpisah disetujui.
 
 Buka [Studio Bahasa Indonesia](http://127.0.0.1:8765/?lang=id) atau [English](http://127.0.0.1:8765/?lang=en). Geser batas usia, aktifkan bobot, bandingkan wilayah, kemudian unduh berkas contoh. Tekan Ctrl+C di terminal untuk menghentikan server. Studio berjalan di perangkat sendiri tanpa akun.
 
@@ -92,6 +94,6 @@ print(render(laporan, "text", "id").decode())
 Tersedia dengan [lisensi MIT](LICENSE). Proyek komunitas independen tanpa afiliasi dengan KoboToolbox atau ODK.
 
 
-Versi 0.2.0rc1 adalah **kandidat rilis lokal**, belum diterbitkan. [0.1.0a3 Alpha](https://pypi.org/project/surveyreplay/0.1.0a3/) tetap tersedia; lihat [prosedur rilis](docs/release.md), [validasi kandidat](docs/rc-validation.md) dan [rancangan ekosistem](docs/expansion/README.md).
+Versi 1.0.0 adalah **kandidat Stable lokal untuk core Python offline**, belum diterbitkan. [0.2.0rc1](https://github.com/wauprianto/SurveyReplay/releases/tag/v0.2.0rc1) adalah pre-release GitHub. [0.1.0a3 Alpha](https://pypi.org/project/surveyreplay/0.1.0a3/) tetap tersedia; lihat [prosedur rilis](docs/release.md), [validasi kandidat](docs/stable-validation.md) · [kontrak API](docs/api-contract.md) dan [rancangan ekosistem](docs/expansion/README.md).
 
 Lihat [roadmap integrasi ekosistem lokal](docs/ecosystem-roadmap.md) untuk tahapan rilis Python, R, distribusi, dan riset secara terpisah.

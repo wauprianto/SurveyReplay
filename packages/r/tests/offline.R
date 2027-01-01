@@ -77,15 +77,17 @@ r <- surveyreplayr:::.invoke("run", before, after, data, opts,
                            python = mock_python, timeout = 1, runner = attack_runner)
 stopifnot(identical(r$options$target, opts$target), !dir.exists(log$dir))
 
-# Exact version allowlist: an RC probe and RC report are accepted; a Beta
-# report from the same RC probe cannot be returned under a false identity.
-rc_runner <- function(python, args, wd, timeout, probe = FALSE, mismatch = FALSE) {
-    if (probe) return(list(status = 0L, timeout = FALSE, stdout = "surveyreplay 0.2.0rc1\n"))
+# Exact version allowlist: an RC or Stable probe and matching report are
+# accepted; a Beta report from a different probe cannot assume that identity.
+rc_runner <- function(python, args, wd, timeout, probe = FALSE, mismatch = FALSE,
+                      version = "0.2.0rc1") {
+    if (probe) return(list(status = 0L, timeout = FALSE,
+                           stdout = paste0("surveyreplay ", version, "\n")))
     out <- runner(python, args, wd, timeout, probe)
     report <- report_path(args, wd)
     if (!mismatch) {
         x <- read_fixture(report)
-        x$version <- "0.2.0rc1"
+        x$version <- version
         jsonlite::write_json(x, report, auto_unbox = TRUE, null = "null", digits = NA)
     }
     out
@@ -100,6 +102,19 @@ expect_error(surveyreplayr:::.invoke("run", before, after, data, options,
     python = mock_python, timeout = 1, runner = rc_mismatch), "invalid report schema")
 stopifnot(!dir.exists(log$dir))
 
+stable_runner <- function(python, args, wd, timeout, probe = FALSE) {
+    rc_runner(python, args, wd, timeout, probe, version = "1.0.0")
+}
+r <- surveyreplayr:::.invoke("run", before, after, data, options, python = mock_python,
+                           timeout = 1, runner = stable_runner)
+stopifnot(identical(r$version, "1.0.0"), close(r$result$delta, 20/3))
+stable_mismatch <- function(python, args, wd, timeout, probe = FALSE) {
+    rc_runner(python, args, wd, timeout, probe, mismatch = TRUE, version = "1.0.0")
+}
+expect_error(surveyreplayr:::.invoke("run", before, after, data, options,
+    python = mock_python, timeout = 1, runner = stable_mismatch), "invalid report schema")
+stopifnot(!dir.exists(log$dir))
+
 
 # Wrong engine version, failed/timeout subprocess and malformed output fail closed.
 bad_version <- function(python, args, wd, timeout, probe = FALSE) {
@@ -109,6 +124,15 @@ bad_version <- function(python, args, wd, timeout, probe = FALSE) {
 }
 expect_error(surveyreplayr:::.invoke("diff", before, after, python = mock_python,
     timeout = 1, runner = bad_version), "Other engine versions")
+stopifnot(!dir.exists(log$dir))
+
+future_version <- function(python, args, wd, timeout, probe = FALSE) {
+    log$dir <- wd
+    stopifnot(probe)
+    list(status = 0L, timeout = FALSE, stdout = "surveyreplay 1.0.1\n")
+}
+expect_error(surveyreplayr:::.invoke("diff", before, after, python = mock_python,
+    timeout = 1, runner = future_version), "Other engine versions")
 stopifnot(!dir.exists(log$dir))
 bad_status <- function(python, args, wd, timeout, probe = FALSE) {
     if (probe) return(runner(python, args, wd, timeout, probe))

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "surveyreplay"
-version = "0.2.0rc1"
+version = "1.0.0"
 description = "Compare two XLSForms and measure eligibility and indicator changes on the same historical responses."
 readme = "README.md"
 license = "MIT"
@@ -14,7 +14,7 @@ requires-python = ">=3.11"
 dependencies = ["openpyxl>=3.1.5,<4", "defusedxml>=0.7.1,<1", "jinja2>=3.1.6,<4"]
 keywords = ["xlsform", "odk", "kobotoolbox", "survey", "reproducibility"]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",
   "Natural Language :: English",
   "Natural Language :: Indonesian",

@@ -1,8 +1,8 @@
 library(surveyreplayr)
 python <- Sys.getenv("SURVEYREPLAY_TEST_PYTHON", unset = "")
 if (nzchar(python)) {
-    expected_engine <- Sys.getenv("SURVEYREPLAY_TEST_ENGINE_VERSION", unset = "0.2.0b1")
-    stopifnot(expected_engine %in% c("0.2.0b1", "0.2.0rc1"))
+    expected_engine <- Sys.getenv("SURVEYREPLAY_TEST_ENGINE_VERSION", unset = "1.0.0")
+    stopifnot(expected_engine %in% c("0.2.0b1", "0.2.0rc1", "1.0.0"))
     fixture <- function(name) system.file("extdata", name, package = "surveyreplayr",
                                           mustWork = TRUE)
     before <- fixture("before.json")
@@ -11,7 +11,7 @@ if (nzchar(python)) {
     expected <- jsonlite::fromJSON(fixture("expected-audit.json"), simplifyVector = FALSE)
     expected_d <- jsonlite::fromJSON(fixture("expected-diff.json"), simplifyVector = FALSE)
     # Version is independently supplied by the test runner; numerical/provenance
-    # fixture is otherwise unchanged when checking RC against Beta schema.
+    # fixture is otherwise unchanged when checking RC or Stable against Beta schema.
     expected$version <- expected_engine
     expected_d$version <- expected_engine
     d <- replay_diff(before, after, python = python)

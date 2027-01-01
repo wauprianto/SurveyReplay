@@ -46,3 +46,17 @@ core/HTML jika ingin menghindari dependensi opsional, dan gunakan Studio hanya
 di perangkat lokal. CI hanya menerima pengecualian yang terdokumentasi ini,
 bukan advisory baru. Pengaktifan dashboard CodeQL dan proteksi branch perlu
 diverifikasi oleh pemilik.
+
+
+## 1.0.0 local stable-core candidate scope
+
+The offline Python core does not depend on Pillow. PDF and Studio are
+retained as optional experimental features and must not be described as
+Stable or vulnerability-free merely because the core is ready. Review the
+official advisory again immediately before publication; until a compatible
+fixed release is available or the owner explicitly accepts the scoped
+residual risk, public stable publication remains gated. Local-only Studio
+restrictions and the existing precise audit exception remain intact.
+Input validation rejects terminal control characters and unpaired Unicode
+surrogates before report rendering; valid Unicode and quoted line breaks
+are preserved. This does not make arbitrary data or reports safe to share.

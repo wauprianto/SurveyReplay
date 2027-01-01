@@ -61,3 +61,5 @@ Engine menghitung literal desimal, bobot, hasil, dan selisih dengan rasional eks
 Baris CSV eksplisit berisi kolom kosong dihitung sebagai rekaman hilang, sedangkan baris kosong pemisah diabaikan. Baris XLSX tanpa nilai tidak bisa dibedakan dari spasi tata letak; gunakan kunci baris nonidentitas saat mengekspor rekaman yang seluruh nilainya hilang.
 
 RC1 menolak tanda kutip CSV yang tidak sah pada semua kolom (apit kolom dengan tanda kutip dan gandakan tanda kutip di dalamnya); tipe selain daftar harus ditulis persis sesuai dukungan. Tampilan laporan membulatkan angka agar mudah dibaca, tetapi mempertahankan angka JSON bila pembulatan akan menampilkan bilangan bulat yang keliru, seperti 100%. JSON tetap menjadi representasi laporan yang lebih presisi.
+
+Kandidat core 1.0.0 menolak kode positif bukan angka ketika nilai calculate yang terlihat berupa angka (bukan menyajikan 0% secara keliru). Nilai calculate berupa teks tetap memakai pencocokan kode literal. Alias daftar pilihan yang bertentangan serta karakter kontrol/Unicode tidak sah ditolak; perbaiki ekspor asal. Lihat [kontrak dan migrasi API](api-contract.md).

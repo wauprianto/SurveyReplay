@@ -23,7 +23,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
-      SURVEYREPLAY_TEST_ENGINE_VERSION: "0.2.0rc1"
+      SURVEYREPLAY_TEST_ENGINE_VERSION: "1.0.0"
       _R_CHECK_CRAN_INCOMING_: "false"
       _R_CHECK_CRAN_INCOMING_REMOTE_: "false"
     steps:
@@ -83,7 +83,7 @@ jobs:
 
           for file, expected in (
               ("00check.log", "Status: OK"),
-              ("tests/integration.Rout", "Actual Python CLI integration passed: 0.2.0rc1"),
+              ("tests/integration.Rout", "Actual Python CLI integration passed: 1.0.0"),
               ("tests/offline.Rout", "Offline R SDK tests passed."),
           ):
               lines = Path("surveyreplayr.Rcheck", file).read_text(
