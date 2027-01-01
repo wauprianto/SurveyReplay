@@ -53,7 +53,14 @@ jobs:
         run: |
           python -m pip install ".[studio]" playwright==1.62.0
           python -m playwright install --with-deps chromium
-          python tools/verify_studio.py
+          STUDIO_SCREENSHOTS="$RUNNER_TEMP/studio-screenshots" python tools/verify_studio.py
+      - name: Retain synthetic Studio previews
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: synthetic-studio-preview
+          path: ${{ runner.temp }}/studio-screenshots
+          retention-days: 7
+          if-no-files-found: error
       - name: Verify reproducible research with installed wheel
         run: |
           python -m venv "$RUNNER_TEMP/research-env"

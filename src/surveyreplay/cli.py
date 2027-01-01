@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 from . import ReplayError, __version__, audit, connectors
 from .demo import demo, examples
+from .forms import read
 from .reports import MIME, render
 
 
@@ -75,12 +78,189 @@ def parser():
                 help="Get this XLSForm version instead of submissions CSV",
             )
         q.add_argument("-o", "--output", type=Path, required=True)
+    # Experimental additive entry points; stable paired flags are unchanged.
+    q = tasks.add_parser(
+        "validate-logic",
+        help="Inspect all-form supported rule diagnostics (experimental)",
+    )
+    q.add_argument("form", type=Path)
+    q.add_argument("--fail-on-blocked", action="store_true")
+    q.add_argument("-o", "--output", type=Path)
+    for command in ("compare-versions", "repeat-versions"):
+        q = tasks.add_parser(
+            command,
+            help="Replay 3–8 scenario forms against the original records (experimental)",
+        )
+        q.add_argument("forms", type=Path, nargs="+")
+        if command == "compare-versions":
+            q.add_argument("--data", required=True, type=Path)
+            q.add_argument("--weight")
+            q.add_argument("--group")
+        else:
+            q.add_argument("--parents", required=True, type=Path)
+            q.add_argument("--children", required=True, type=Path)
+            q.add_argument("--parent-key", required=True)
+            q.add_argument("--child-parent-key", required=True)
+            q.add_argument("--child-key", required=True)
+            q.add_argument("--child-weight")
+            q.add_argument("--child-group")
+        q.add_argument("--target", required=True)
+        q.add_argument("--positive")
+        q.add_argument("--min-group-size", type=int, default=5)
+        q.add_argument("-o", "--output", type=Path)
+    for command in ("design-estimate", "poststratify"):
+        q = tasks.add_parser(
+            command, help="Explicit design vectors as JSON (experimental)"
+        )
+        q.add_argument("input", type=Path)
+        q.add_argument("-o", "--output", type=Path, required=command == "poststratify")
+    q = tasks.add_parser(
+        "review-bundle", help="Validate and render a local review bundle (experimental)"
+    )
+    q.add_argument("input", type=Path)
+    q.add_argument("--format", choices=("json", "html"), default="json")
+    q.add_argument("-o", "--output", type=Path)
     return p
+
+
+def _write_payload(payload, output):
+    if output:
+        output.parent.mkdir(exist_ok=True, parents=True)
+        with open(
+            output, "xb", opener=lambda p, flags: os.open(p, flags, 0o600)
+        ) as stream:
+            stream.write(payload)
+    else:
+        text = payload.decode("utf-8")
+        try:
+            sys.stdout.write(text)
+        except UnicodeEncodeError:
+            sys.stdout.buffer.write(payload)
+
+
+def _json_input(source, required, optional=()):
+    # Bounded source, duplicate key rejection, exact decimal parsing. Never
+    # echo user records, identifier values or unexpected keys in errors.
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ReplayError("Duplicate JSON key in design input")
+            result[key] = value
+        return result
+
+    def constant(_value):
+        raise ReplayError("Nonfinite JSON constant in design input")
+
+    try:
+        obj = json.loads(
+            read(source).decode("utf-8-sig"),
+            object_pairs_hook=pairs,
+            parse_float=Decimal,
+            parse_constant=constant,
+        )
+    except ReplayError:
+        raise
+    except (UnicodeError, ValueError, RecursionError, ArithmeticError) as exc:
+        raise ReplayError("Invalid bounded JSON design input") from exc
+    if (
+        not isinstance(obj, dict)
+        or not set(required) <= obj.keys()
+        or not obj.keys() <= set(required) | set(optional)
+    ):
+        raise ReplayError("Design input does not match the required documented keys")
+    return obj
+
+
+def _innovation(args):
+    from . import design, methodology, review
+
+    if args.command == "validate-logic":
+        result = methodology.validate_logic(args.form)
+        code = int(args.fail_on_blocked and result["status"] == "blocked")
+    elif args.command == "compare-versions":
+        result = methodology.compare_versions(
+            args.forms,
+            args.data,
+            target=args.target,
+            positive=args.positive,
+            weight=args.weight,
+            group=args.group,
+            min_group_size=args.min_group_size,
+        )
+        code = 0
+    elif args.command == "repeat-versions":
+        result = methodology.compare_repeat_versions(
+            args.forms,
+            args.parents,
+            args.children,
+            parent_key=args.parent_key,
+            child_parent_key=args.child_parent_key,
+            child_key=args.child_key,
+            target=args.target,
+            positive=args.positive,
+            child_weight=args.child_weight,
+            child_group=args.child_group,
+            min_group_size=args.min_group_size,
+        )
+        code = 0
+    elif args.command == "design-estimate":
+        result = design.estimate(
+            **_json_input(
+                args.input,
+                (
+                    "values",
+                    "weights",
+                    "strata",
+                    "psu",
+                    "unit_ids",
+                    "metric",
+                    "design",
+                    "weight_type",
+                ),
+            )
+        )
+        code = 0
+    elif args.command == "poststratify":
+        result = design.poststratify(
+            **_json_input(
+                args.input,
+                ("weights", "cells", "unit_ids", "population_totals"),
+                ("min_cell_size",),
+            )
+        )
+        code = 0
+    elif args.command == "review-bundle":
+        payload = (
+            review.render_bundle_html
+            if args.format == "html"
+            else review.render_bundle_json
+        )(read(args.input))
+        _write_payload(payload, args.output)
+        return 0
+    else:
+        raise ReplayError("Unknown innovation command")
+    _write_payload(
+        (
+            json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
+        ).encode("utf-8"),
+        args.output,
+    )
+    return code
 
 
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command in {
+            "validate-logic",
+            "compare-versions",
+            "repeat-versions",
+            "design-estimate",
+            "poststratify",
+            "review-bundle",
+        }:
+            return _innovation(args)
         if args.command == "studio":
             if not 1 <= args.port <= 65535:
                 raise ReplayError("Port must be in 1..65535")
@@ -133,18 +313,7 @@ def main(argv=None):
         if args.format == "pdf" and not args.output:
             raise ReplayError("Specify --output report.pdf")
         payload = render(result, args.format, args.lang)
-        if args.output:
-            args.output.parent.mkdir(exist_ok=True, parents=True)
-            with open(
-                args.output, "xb", opener=lambda p, flags: os.open(p, flags, 0o600)
-            ) as stream:
-                stream.write(payload)
-        else:
-            text = payload.decode()
-            try:
-                sys.stdout.write(text)
-            except UnicodeEncodeError:
-                sys.stdout.buffer.write(payload)
+        _write_payload(payload, args.output)
         if args.fail_on == "critical":
             return int(any(c["risk"] == "critical" for c in result["changes"]))
         if args.fail_on == "change":

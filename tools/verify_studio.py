@@ -75,6 +75,35 @@ def main():
                     )
                     page.goto(url)
                     assert "45%" in page.locator("#results").inner_text()
+                    # Synthetic playback must reflect engine decisions and remain keyboard-accessible.
+                    snapshots = os.environ.get("STUDIO_SCREENSHOTS")
+                    if snapshots:
+                        Path(snapshots).mkdir(parents=True, exist_ok=True)
+                        page.screenshot(
+                            path=Path(snapshots) / f"{width}-impact.png", full_page=True
+                        )
+                    replay = page.locator('.view-nav [data-view="playback"]')
+                    replay.focus()
+                    page.keyboard.press("Enter")
+                    expect(page.locator("#playback-view")).to_be_visible()
+                    expect(page.locator("#record-id")).not_to_have_text("—")
+                    page.locator("#next-step").focus()
+                    page.keyboard.press("Enter")
+                    expect(page.locator("#step-badge")).to_have_text("Q02")
+                    expect(page.locator("#after-state")).to_have_text(
+                        "Question skipped"
+                    )
+                    if snapshots:
+                        page.screenshot(
+                            path=Path(snapshots) / f"{width}-replay.png", full_page=True
+                        )
+                    page.locator('.view-nav [data-view="report"]').click()
+                    expect(page.locator("#report-view")).to_be_visible()
+                    if snapshots:
+                        page.screenshot(
+                            path=Path(snapshots) / f"{width}-reports.png",
+                            full_page=True,
+                        )
                     # Keyboard-test mode selection and check focus stays actionable.
                     mode = page.locator('button[data-mode="files"]')
                     mode.focus()
@@ -105,6 +134,20 @@ def main():
                     assert report["result"]["before"]["estimate"] == 100 * 2 / 3
                     assert report["result"]["after"]["estimate"] == 50
                     assert report["result"]["n"] == 3
+                    assert page.locator("#replay-data").count() == 0
+                    page.locator('.view-nav [data-view="playback"]').click()
+                    expect(page.locator("#playback-view")).to_contain_text(
+                        "Aggregate-only study"
+                    )
+                    assert page.locator("#record-id").count() == 0
+                    page.locator('.view-nav [data-view="report"]').click()
+                    with page.expect_download() as review_download:
+                        page.locator('button[data-format="review-bundle"]').click()
+                    bundle = Path(review_download.value.path()).read_bytes()
+                    from surveyreplay.review import import_bundle
+
+                    import_bundle(bundle)
+                    # Screenshot only the bundled example, never uploaded data.
                     assert page.evaluate(
                         "document.documentElement.scrollWidth <= innerWidth"
                     ), "horizontal page overflow"

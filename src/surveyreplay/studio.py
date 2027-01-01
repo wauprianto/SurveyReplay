@@ -17,6 +17,8 @@ from .engine import audit
 from .forms import MAX_FILE
 from .logic import ReplayError
 from .reports import MIME, html, render
+from .review import export_bundle, make_snapshot
+from .studio_demo import synthetic_replay
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
@@ -122,13 +124,26 @@ def scenario(age=18, weighted=False, areas=False):
 
 @app.get("/", response_class=HTMLResponse)
 def home(lang: str = "en"):
-    return html(scenario(), "id" if lang == "id" else "en", "studio.html")
+    return html(
+        scenario(),
+        "id" if lang == "id" else "en",
+        "studio.html",
+        replay=synthetic_replay(18),
+    )
 
 
 @app.get("/style.css")
 def css():
     return Response(
         files("surveyreplay").joinpath("web/style.css").read_bytes(),
+        media_type="text/css",
+    )
+
+
+@app.get("/studio.css")
+def studio_css():
+    return Response(
+        files("surveyreplay").joinpath("web/studio.css").read_bytes(),
         media_type="text/css",
     )
 
@@ -158,10 +173,10 @@ def example_zip():
 
 
 def process(params, uploads):
+    age = None
     if params.get("mode") == "example":
-        result = scenario(
-            int(params.get("age", "18")), "weighted" in params, "areas" in params
-        )
+        age = int(params.get("age", "18"))
+        result = scenario(age, "weighted" in params, "areas" in params)
     else:
         if not {"before", "after"} <= uploads.keys():
             raise ReplayError("Two forms are required")
@@ -179,7 +194,25 @@ def process(params, uploads):
     fmt = params.get("fmt", "fragment")
     lang = params.get("lang", "en")
     if fmt == "fragment":
-        return HTMLResponse(html(result, lang, "report.html"))
+        return HTMLResponse(
+            html(
+                result,
+                lang,
+                "studio_fragment.html",
+                replay=synthetic_replay(age) if age is not None else None,
+            )
+        )
+    if fmt == "review-bundle":
+        # Explicit aliases, not uploaded IDs/labels; aggregate snapshot applies
+        # its own whole-summary low-cell safeguards and omits response rows.
+        snapshot = make_snapshot(result, "Original", "Revised")
+        return Response(
+            export_bundle([snapshot]),
+            media_type="application/json",
+            headers={
+                "Content-Disposition": "attachment; filename=surveyreplay.review.json"
+            },
+        )
     if fmt not in MIME:
         raise ReplayError("Unknown report format")
     return Response(

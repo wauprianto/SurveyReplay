@@ -41,6 +41,11 @@ with zipfile.ZipFile(wheel) as z, tarfile.open(sdist, "r:gz") as t:
         "pyproject.toml",
         "tools/check_dependency_audit.py",
         "tools/verify_dist.py",
+        "docs/methodology.md",
+        "docs/design-analysis.md",
+        "docs/review.md",
+        "docs/innovation-validation.md",
+        "tests/test_innovation_cli.py",
     ):
         assert t.extractfile(f"{stem}/{path}").read() == (ROOT / path).read_bytes()
 for path in (wheel, sdist):

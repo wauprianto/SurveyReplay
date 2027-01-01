@@ -1,0 +1,91 @@
+{% macro tr(en,id) %}{{id if lang=='id' else en}}{% endmacro %}
+<div class="studio-fragment" data-synthetic="{{'true' if replay else 'false'}}" data-form-versions="{% for f in report.forms %}{{'V'+f.version if f.version else f.id or t[['before','after'][loop.index0]]}}{% if loop.first %} → {% endif %}{% endfor %}">
+  <section id="impact-view" data-screen="impact">
+    {% if r %}
+    <div class="impact-grid">
+      <section class="impact-hero">
+        <div class="hero-copy">
+          <span class="hero-icon" aria-hidden="true">♧</span>
+          <p class="hero-kicker">{{tr('Eligibility impact','Dampak kelayakan')}}</p>
+          <h2><strong>{{fmt(r.flow.left)}}</strong> {{tr('respondents no longer eligible','responden keluar dari cakupan')}}</h2>
+          <p>{% if replay %}{{tr('Minimum age revised from 15 to','Batas usia diubah dari 15 ke')}} {{replay.age_limit}} {{tr('years.','tahun.')}}{% else %}{{tr('Original and revised eligibility rules on the same records.','Aturan kelayakan awal dan revisi pada baris yang sama.')}}{% endif %}</p>
+          <button type="button" class="hero-action" data-jump="respondents">{{tr('View affected records','Lihat dampak responden')}} <span aria-hidden="true">→</span></button>
+        </div>
+        <svg class="hero-art" viewBox="0 0 440 350" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="card-front" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#008ff3" stop-opacity=".91"/><stop offset=".5" stop-color="#48caff" stop-opacity=".8"/><stop offset="1" stop-color="#c2f4ff" stop-opacity=".48"/></linearGradient>
+            <linearGradient id="card-back" x2="1" y2="1"><stop stop-color="#87ccff" stop-opacity=".58"/><stop offset="1" stop-color="#edfaff" stop-opacity=".28"/></linearGradient>
+            <linearGradient id="edge" x2="1" y2="1"><stop stop-color="#f8ffff"/><stop offset=".27" stop-color="#1ca9fa"/><stop offset=".6" stop-color="#c5faff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+            <filter id="glass-shadow" x="-30%" y="-40%" width="170%" height="190%"><feDropShadow dx="10" dy="16" stdDeviation="13" flood-color="#0586d2" flood-opacity=".27"/></filter>
+            <filter id="glow" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="13"/></filter>
+            <linearGradient id="badge-color" x2=".5" y2="1"><stop stop-color="#ffdd75"/><stop offset=".8" stop-color="#ff9f21"/></linearGradient>
+            <g id="id-profile"><circle cx="59" cy="56" r="18" fill="#f2fbff" opacity=".95"/><path d="M25 110c1-23 15-39 34-39s33 16 34 39q-34 12-68 0" fill="#f2fbff" opacity=".95"/><path d="M117 51h84M117 76h66M117 101h76" stroke="#e7f7ff" stroke-width="7" stroke-linecap="round" opacity=".77"/></g>
+          </defs>
+          <ellipse cx="258" cy="292" rx="170" ry="33" fill="#21b4ff" opacity=".35" filter="url(#glow)"/>
+          <path d="M46 319 297 244 417 300" fill="none" stroke="#faffff" stroke-width="3" opacity=".8"/>
+          <g transform="translate(177 20) rotate(13) skewX(-5)" filter="url(#glass-shadow)"><rect x="5" y="7" rx="23" width="236" height="152" fill="#77b4e3" opacity=".3"/><rect rx="22" width="236" height="152" fill="url(#card-back)" stroke="url(#edge)" stroke-width="4"/><use href="#id-profile" opacity=".75"/></g>
+          <g transform="translate(130 68) rotate(13) skewX(-5)" filter="url(#glass-shadow)"><rect x="5" y="7" rx="23" width="236" height="152" fill="#2e98d1" opacity=".43"/><rect rx="22" width="236" height="152" fill="url(#card-back)" stroke="url(#edge)" stroke-width="4"/><use href="#id-profile"/></g>
+          <g transform="translate(64 122) rotate(13) skewX(-5)" filter="url(#glass-shadow)"><rect x="5" y="8" rx="23" width="245" height="164" fill="#0875cb" opacity=".75"/><rect rx="22" width="245" height="164" fill="url(#card-front)" stroke="url(#edge)" stroke-width="5"/><path d="M17 20Q15 8 38 7h177" stroke="#f9ffff" stroke-width="2" opacity=".82" fill="none"/><use href="#id-profile" transform="translate(2 4)"/><circle cx="202" cy="125" r="27" fill="url(#badge-color)" stroke="#ffedb3" stroke-width="3"/><path d="M190 125h24" stroke="white" stroke-width="5" stroke-linecap="round"/></g>
+        </svg>
+      </section>
+      <section class="indicator-card panel">
+        <h2>{{t.summary}}</h2>
+        <h3>{% if replay %}{{tr('Worked last week','Bekerja minggu lalu')}}{% else %}{{opt.target}}{% endif %}</h3>
+        <span class="status-chip">{% if opt.weight %}{{tr('Weighted','Berbobot')}}{% else %}{{tr('Unweighted','Tanpa bobot')}}{% endif %}</span>
+        <div class="indicator-values">
+          <div><span>{{tr('Original','Awal')}}</span><strong>{{metric(r.before.estimate)}}</strong></div><span class="arrow" aria-hidden="true">→</span><div><span>{{tr('Revised','Revisi')}}</span><strong>{{metric(r.after.estimate)}}</strong></div>
+        </div>
+        {% if r.delta is not none %}<span class="delta-chip">{{fmt(r.delta,signed=True)}} {{units}}</span>{% else %}<span class="status-chip">{{tr('Difference withheld','Selisih ditahan')}}</span>{% endif %}
+        <p class="indicator-foot"><span aria-hidden="true">ⓘ</span> {{tr('Eligible records','Responden memenuhi syarat')}} {{fmt(r.before.eligible)}} → {{fmt(r.after.eligible)}}.</p>
+        <p class="subtle">{{tr('Valid responses','Jawaban valid')}}: {{fmt(r.before.valid)}} → {{fmt(r.after.valid)}}. {{tr('Descriptive comparison.','Perbandingan deskriptif.')}}</p>
+      </section>
+    </div>
+    {% if warnings %}<section class="notice caution"><h3>{{t.notes}}</h3><ul>{% for note in warnings %}<li>{{note}}</li>{% endfor %}</ul></section>{% endif %}
+    <section class="panel flow-summary" aria-label="{{t.movement}}">
+      {% for key,n in r.flow.items() %}<div><span><i class="{{key}}"></i>{{t[key]}}</span><strong>{{fmt(n)}}</strong></div>{% endfor %}
+    </section>
+    {% endif %}
+    <section class="panel affected" id="respondents" tabindex="-1">
+      <div class="panel-heading"><div><h2>{{tr('Affected respondents','Responden terdampak')}}</h2><p class="subtle">{{tr('Synthetic records only; never uploaded respondent identities.','Hanya data sintetis; identitas responden unggahan tidak ditampilkan.')}}</p></div>
+        {% if replay %}<label class="search"><span aria-hidden="true">⌕</span><span class="visually-hidden">{{tr('Search respondent ID','Cari ID responden')}}</span><input type="search" id="respondent-search" placeholder="{{tr('Search ID','Cari ID')}}" maxlength="32"></label>{% endif %}
+      </div>
+      {% if replay %}
+      <template id="replay-data">{{replay|tojson}}</template>
+      <div class="scroll table-scroll" tabindex="0"><table class="affected-table"><thead><tr><th scope="col">{{tr('Respondent ID','ID responden')}}</th><th scope="col">{{tr('Age','Usia')}}</th><th scope="col">{{tr('Original','Versi awal')}}</th><th scope="col">{{tr('Revised','Versi revisi')}}</th><th scope="col">{{tr('Action','Tindakan')}}</th></tr></thead><tbody id="affected-rows"></tbody></table></div>
+      <div class="pager"><span id="affected-count" aria-live="polite"></span><div><button type="button" id="previous-page">{{tr('Previous','Sebelumnya')}}</button><button type="button" id="next-page">{{tr('Next','Berikutnya')}}</button></div></div>
+      {% else %}<p class="empty-state">{{tr('Individual records are not available for uploaded studies. Aggregate analysis and export remain available on Reports.','Baris individu tidak tersedia untuk studi unggahan. Analisis agregat dan ekspor tersedia di Laporan.')}}</p><button type="button" data-view="report">{{tr('Open reports','Buka laporan')}} →</button>{% endif %}
+    </section>
+  </section>
+  <section id="playback-view" data-screen="playback" hidden>
+    {% if replay %}
+    <div class="replay-top"><span class="status-chip">{{t.synthetic}}</span><div class="record-control"><button type="button" id="previous-record" aria-label="{{tr('Previous respondent','Responden sebelumnya')}}">‹</button><b id="record-id" aria-live="polite">—</b><button type="button" id="next-record" aria-label="{{tr('Next respondent','Responden berikutnya')}}">›</button></div></div>
+    <section class="replay-stage panel">
+      <div class="question-head"><span id="step-badge" class="step-badge">Q01</span><h2 id="question-title">{{tr('What is your age?','Berapa usia Anda?')}}</h2><span class="answer-chip">{{tr('Answer','Jawaban')}} <strong id="answer-text">—</strong></span></div>
+      <div class="compare-cards">
+        <article class="decision-card original"><p class="decision-label"><i></i> {{tr('Original version','Versi awal')}}</p><h3 id="before-rule">—</h3><div class="decision-result"><span class="decision-symbol" id="before-symbol">✓</span><strong id="before-state">—</strong></div><p class="decision-footer" id="before-next">—</p></article>
+        <article class="decision-card revised"><p class="decision-label"><i></i> {{tr('Revised version','Versi revisi')}}</p><h3 id="after-rule">—</h3><div class="decision-result"><span class="decision-symbol" id="after-symbol">−</span><strong id="after-state">—</strong></div><p class="decision-footer" id="after-next">—</p></article>
+      </div>
+      <div class="player">
+        <div class="player-controls"><button id="prev-step" type="button" aria-label="{{tr('Previous question','Pertanyaan sebelumnya')}}">▮◀</button><button id="play" class="play-button" type="button" aria-label="{{tr('Play replay','Putar ulang')}}" aria-pressed="false">▶</button><button id="next-step" type="button" aria-label="{{tr('Next question','Pertanyaan berikutnya')}}">▶▮</button>
+          <label class="seek"><span class="visually-hidden">{{tr('Replay progress','Kemajuan putar ulang')}}</span><input id="seek" type="range" min="0" max="3" value="1" step="1"></label><label class="speed"><span class="visually-hidden">{{tr('Playback speed','Kecepatan putar ulang')}}</span><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+        </div>
+        <div class="timeline" aria-label="{{tr('Question timeline','Linimasa pertanyaan')}}">
+          <button type="button" data-step="0"><span></span>{{tr('Start','Mulai')}}</button><button type="button" data-step="1" aria-current="step"><span></span>Q01 · {{tr('Age','Usia')}}</button><button type="button" data-step="2"><span></span>Q02 · {{tr('Worked','Pekerjaan')}}</button><button type="button" data-step="3"><span></span>{{tr('Finish','Selesai')}}</button>
+        </div>
+      </div>
+    </section>
+    <section class="replay-explanation panel" aria-live="polite"><span aria-hidden="true" class="bulb">◈</span><div><h3>{{tr('Why did the result change?','Mengapa hasilnya berbeda?')}}</h3><p id="decision-reason">—</p></div><button type="button" data-setup="true">{{tr('View rules','Lihat aturan')}} →</button></section>
+    {% else %}<section class="panel empty-state"><h2>{{tr('Aggregate-only study','Studi agregat saja')}}</h2><p>{{tr('Playback is limited to bundled synthetic records. Uploaded data is never sent back as individual answers.','Putar ulang dibatasi pada rekaman sintetis bawaan. Jawaban individual dari unggahan tidak dikirim kembali.')}}</p><button type="button" data-view="impact">{{tr('Return to impact','Kembali ke dampak')}}</button></section>{% endif %}
+  </section>
+  <section id="report-view" data-screen="report" hidden>
+    <section class="panel report-intro"><div><h2>{{tr('Evidence and exports','Bukti dan ekspor')}}</h2><p>{{tr('Review changes, eligibility, response quality, and SHA-256 input fingerprints. Export aggregate reports in the toolbar.','Tinjau perubahan, kelayakan, kualitas jawaban, serta sidik input SHA-256. Ekspor laporan agregat melalui bilah alat.')}}</p></div><span class="status-chip">SHA-256</span></section>
+    <section class="panel report-intro">
+      <div><h2>{{tr('Minimized review bundle','Paket tinjauan minimal')}}</h2>
+        <p>{{tr('Download an aggregate-only local snapshot for offline review. No respondent IDs or group labels; small cells suppress the summary. This is not a verified approval or anonymization.', 'Unduh snapshot agregat untuk tinjauan offline. Tanpa ID responden atau label kelompok; sel kecil menyembunyikan ringkasan. Bukan persetujuan terverifikasi atau anonimisasi.')}}</p>
+        <p class="subtle">{{tr('Multi-version and explicit design experiments are available via the Python API and CLI, not yet interactive here.', 'Eksperimen banyak versi dan desain eksplisit tersedia melalui API Python dan CLI, belum interaktif di sini.')}}</p>
+      </div>
+      <button type="button" class="secondary" data-format="review-bundle">{{tr('Download review bundle','Unduh paket tinjauan')}}</button>
+    </section>
+    {% include 'report.html' %}
+  </section>
+</div>

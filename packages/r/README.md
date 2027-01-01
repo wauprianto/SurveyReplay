@@ -1,4 +1,4 @@
-# SurveyReplay R SDK — local alpha 0.1.0
+# SurveyReplay R SDK — local alpha 0.2.0 candidate
 
 This prototype keeps the SurveyReplay Python engine as the sole source of
 statistical calculations. It is not on CRAN or R-universe, and is not a
@@ -7,10 +7,10 @@ replacement for the R survey-analysis ecosystem.
 ## Local setup (explicitly opt in)
 
 - R >= 4.1; R dependencies: jsonlite and processx.
-- Python >= 3.11, with exactly **SurveyReplay 0.2.0b1, 0.2.0rc1 or 1.0.0**
+- Python >= 3.11, with exactly **SurveyReplay 0.2.0b1, 0.2.0rc1, 1.0.0 or 1.1.0**
   installed in a dedicated environment. Install from a trusted checkout,
   reviewed local wheel or verified registry release. Confirm which specific
-  versions are published before selecting an artifact: an approved 1.0.0
+  versions are published before selecting an artifact: an approved 1.1.0
   Python source candidate does not imply a registry upload. The older public
   Alpha is not a substitute. The compatibility allowlist must be reviewed
   again with every new engine version before adding it.
@@ -64,10 +64,10 @@ percentage points. The fixture is not real research data.
 - Group names and form labels can contain identifying data; small-group
   suppression is opt-in, not anonymization. Do not use real survey data in
   tests or publish report contents with the software.
-- Compatibility is explicitly limited to Python 0.2.0b1, 0.2.0rc1 and 1.0.0,
+- Compatibility is explicitly limited to Python 0.2.0b1, 0.2.0rc1, 1.0.0 and 1.1.0,
   all schema 1. Report version must match the subprocess version probe.
   Engine upgrades require fresh fixtures and compatibility tests. Python
-  1.0.0 compatibility does not make the R package Stable; the R SDK remains
+  1.1.0 compatibility does not make the R package Stable; the R SDK remains
   Alpha 0.1.0 with an independently reviewed release gate.
 
 ## Tests
@@ -79,7 +79,7 @@ The default tests use synthetic fixtures and mock execution without needing
 Python. To also test the real installed interpreter, set the test-only
 SURVEYREPLAY_TEST_PYTHON environment variable to its absolute path before
 running check. Set SURVEYREPLAY_TEST_ENGINE_VERSION to the exact tested version
-(default 1.0.0). The integration test checks the complete report against the
+(default 1.1.0). The integration test checks the complete report against the
 checked-in Beta fixture, substituting only the separately asserted expected
 engine version and comparing the remaining result unchanged. Setup is manual
 and should occur before checking. No downloads
@@ -116,3 +116,44 @@ Hasil adalah list R yang mempertahankan struktur JSON engine. Periksa
 peringatan, batasan metodologi, dan keamanan data sebelum membagikan hasil.
 CRAN belum diajukan; validasi lintas sistem operasi dan persetujuan pemilik
 masih diperlukan.
+
+## Experimental design integration (0.2.0 Alpha candidate)
+
+The new local bridge is separately gated to exactly Python 1.1.0. This is
+not a stable R release or a CRAN claim. The existing replay functions retain
+all prior supported versions, with the additional exact 1.1.0 version after
+passing the frozen replay fixture.
+
+    values <- c(1,3,5,7,2,4,6,8)
+    weights <- c(1,2,1,2,2,1,2,1)
+    strata <- rep(c("a","b"), each = 4)
+    psu <- rep(c("p","p","q","q"), 2)
+    units <- as.character(seq_along(values))
+    estimate <- replay_estimate(values, weights, strata, psu, units,
+                   design = "with_replacement_ultimate_psu", python = python)
+    estimate$result$estimate       # 4.5
+    estimate$result$variance       # 2
+    estimate$result$design_df      # 2
+
+    calibrated <- replay_poststratify(c(1,2,4,6), c("a","a","b","b"),
+                   as.character(1:4), c(a=30,b=50), python = python)
+    unlist(calibrated$result$weights) # 10, 20, 20, 30
+
+These are synthetic examples. The estimate is ratio linearization under
+independent strata and a with-replacement ultimate-PSU approximation, with
+fixed inverse-inclusion-probability sampling weights. It does not infer
+sampling design, handle FPC, multi-stage variance, domains, missingness,
+calibration-adjusted uncertainty or return confidence intervals. Proportions
+are fractional (0–1), unlike the original replay audit percentages.
+Few PSUs and zero estimated variance require caution. Post-stratification
+weights are ordered, per-unit local data, not anonymous; calibration does
+not guarantee representativeness and must not be used as fixed sampling
+weights for this estimator. R numeric inputs have R floating-point precision.
+
+The bridge executes one installed, fixed Python script with literal argv,
+isolated import mode, a bounded JSON request and response in a private
+temporary directory, and no arbitrary code or network installation.
+Only the experimental engine's validated structured output is returned,
+not raw identifying labels. The existing trusted-interpreter and crash
+limitations apply. Cross-platform CI and separate R publication review
+are required before release; no CRAN submission is implied.

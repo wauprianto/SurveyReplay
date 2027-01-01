@@ -6,3 +6,12 @@
   Python 1.0.0 compatibility is not an R SDK stable release: R remains Alpha.
 - No R-native statistical implementation, service integration, automatic
   Python installation, or CRAN submission.
+
+## 0.2.0 (local Alpha candidate)
+
+* Add exact 1.1.0 support to existing replay functions after a frozen
+  replay fixture comparison; retain all previously verified versions.
+* Add experimental, exact-version-gated design estimation and
+  post-stratification wrappers through a fixed local Python bridge.
+* No independent statistical implementation, arbitrary Python code,
+  automatic installation, or R registry submission.

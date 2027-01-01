@@ -3,7 +3,7 @@
 import json
 import unittest
 
-from surveyreplay import ReplayError, audit, load_form
+from surveyreplay import ReplayError, __version__, audit, load_form
 from surveyreplay.forms import responses
 from surveyreplay.reports import render
 
@@ -189,7 +189,7 @@ class StableContract(unittest.TestCase):
   "unavailable": []
 }
 """)
-        expected["version"] = "1.0.0"
+        expected["version"] = __version__
         report = audit(
             before, after, data, target="working", positive="yes", weight="weight"
         )

@@ -1,64 +1,81 @@
 <!doctype html>
-<html lang="{{lang}}">
+<html lang="{{lang}}" data-theme="day">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SurveyReplay · {{t.studio}}</title>
-<link rel="stylesheet" href="/style.css"><script src="/studio.js" defer></script>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/studio.css"><script src="/studio.js" defer></script>
 </head>
-<body>
-<div class="shell">
-  <header class="bar">
-    <div class="brand">{% include 'mark.html' %}SurveyReplay</div>
-    <nav><span class="local"><i class="kept"></i>{{t.local}}</span>
-      <div class="tabs" aria-label="Language">
-        {% for l in ['en','id'] %}<button type="button" data-lang="{{l}}" aria-pressed="{{'true' if lang==l else 'false'}}">{{l|upper}}</button>{% endfor %}
-      </div>
-      <button id="theme" type="button" title="{{t.day}}" aria-label="{{t.day}}">◐</button>
-    </nav>
-  </header>
-  <div class="mast"><div><div class="eyebrow">{{t.studio}}</div><h1>{{t.intro}}</h1></div>
-    <div class="exports">{% for f in ['json','html','pdf'] %}<button type="button" data-format="{{f}}"><span aria-hidden="true">↓</span> {{f|upper}}</button>{% endfor %}</div>
+<body class="studio">
+{% macro tr(en,id) %}{{id if lang=='id' else en}}{% endmacro %}
+<a class="skip" href="#screen-title">{{tr('Skip to results','Ke hasil analisis')}}</a>
+<header class="studio-header">
+  <a class="studio-brand" href="/" aria-label="SurveyReplay Studio">
+    <svg viewBox="0 0 38 40" width="38" height="40" aria-hidden="true"><defs><linearGradient id="brand-gradient" x2="1" y2="1"><stop stop-color="#18dce9"/><stop offset="1" stop-color="#0081ec"/></linearGradient></defs><path d="M4 3 Q1 1 1 7v28q0 6 5 3l28-15q7-3 0-7z" fill="url(#brand-gradient)"/><path d="M2 9 22 20 2 32Z" fill="#005acb" opacity=".7"/></svg>
+    <b>SurveyReplay</b><span>Studio</span>
+  </a>
+  <nav class="view-nav" aria-label="{{tr('Workspace tabs','Tab ruang kerja')}}">
+    <button type="button" data-view="impact" aria-current="page">{{tr('Impact','Dampak')}}</button>
+    <button type="button" data-view="playback">{{tr('Replay','Putar ulang')}}</button>
+    <button type="button" data-view="report">{{tr('Reports','Laporan')}}</button>
+  </nav>
+  <div class="header-tools">
+    <span class="local-label"><span aria-hidden="true">◉</span> {{t.local}}</span>
+    <span class="tabs lang-tabs" aria-label="{{tr('Language','Bahasa')}}">{% for l in ['en','id'] %}<button type="button" data-lang="{{l}}" aria-pressed="{{'true' if lang==l else 'false'}}">{{l|upper}}</button>{% endfor %}</span>
+    <button id="theme" type="button" title="{{t.day}}" aria-label="{{t.day}}" aria-pressed="false">☀</button>
   </div>
-  <main class="workspace">
-    <aside>
-      <form id="study" class="panel" autocomplete="off">
-        <h3>{{t.setup}}</h3>
-        <div class="tabs mode">{% for mode in ['example','files'] %}<button type="button" data-mode="{{mode}}" aria-pressed="{{'true' if loop.first else 'false'}}">{{t[mode]}}</button>{% endfor %}</div>
-        <fieldset id="example">
-          <div class="sample">
-            <div class="cap">{{t.synthetic}}</div>
-            <h3>{{t.scenario}}</h3>
-            <p>{{t.question}}</p>
-          </div>
-          <label class="head" for="age">{{t.age}} <output for="age" id="age-output">18</output></label>
-          <input type="range" id="age" name="age" min="15" max="24" value="18">
-          <small>{{t.age_note}}</small>
-          <label class="tick"><input type="checkbox" name="weighted">{{t.weighted}}</label>
-          <label class="tick"><input type="checkbox" name="areas">{{t.areas}}</label>
-        </fieldset>
-        <fieldset id="files" hidden disabled>
-          {% for key in ['before','after','data'] %}
-          <label class="file"><b>{{t[key]}}</b> <small>{{'CSV / TSV / XLSX' if key=='data' else 'XLSX / JSON'}}</small>
-            <span>{{t.drop}}</span>
-            <input type="file" name="{{key}}" accept="{{'.csv,.tsv,.xlsx' if key=='data' else '.xlsx,.json'}}" {% if key!='data' %}required{% endif %}>
-          </label>{% endfor %}
-          <small>{{t.nodata}}</small>
-          <div class="fields">
-          {% for name,placeholder in [('target','working'),('positive','yes'),('weight','weight'),('group','area')] %}
-          <label>{{t[name]}}<input type="text" name="{{name}}" placeholder="{{placeholder}}" maxlength="128"></label>
-          {% endfor %}</div>
-          <label>{{t.min_group_size}}<input type="number" name="min_group_size" min="2" max="100000"></label>
-          <small>{{t.mean_hint}}</small>
-        </fieldset>
-        <button class="primary" type="submit" data-busy="{{t.running}}" data-label="{{t.run}}">{{t.run}}</button>
-        <p class="hint" id="pending" hidden>{{t.dirty}}</p>
-        <div id="error" role="alert" hidden data-label="{{t.error}}"></div>
-        <a class="example-link" href="/examples.zip" download>↓ &nbsp;{{t.download}}</a>
-      </form>
-      <p class="private">{{t.privacy}}</p>
-    </aside>
-    <article id="results" aria-live="polite">{% include 'report.html' %}</article>
-  </main>
-</div>
+</header>
+<main class="studio-main" id="workspace">
+  <div class="study-toolbar">
+    <div class="crumb"><span>{{t.scenario}}</span> <span aria-hidden="true">/</span> <b id="form-versions">V1 → V2</b></div>
+    <div class="mode-picker" aria-label="{{tr('Data source','Sumber data')}}">
+      {% for m in ['example','files'] %}<button type="button" data-mode="{{m}}" aria-pressed="{{'true' if loop.first else 'false'}}">{% if loop.first %}◉ {% endif %}{{t[m]}}</button>{% endfor %}
+    </div>
+  </div>
+  <div class="screen-mast">
+    <div>
+      <p class="overline">{{tr('Survey revision workspace','Ruang kerja revisi survei')}}</p>
+      <h1 id="screen-title" tabindex="-1" data-impact="{{tr('Revision impact','Dampak revisi')}}" data-playback="{{tr('Replay answers','Putar ulang jawaban')}}" data-report="{{tr('Evidence report','Laporan bukti')}}">{{tr('Revision impact','Dampak revisi')}}</h1>
+    </div>
+    <div class="action-row">
+      <button id="setup-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="settings-panel">☷ &nbsp;{{tr('Change rules','Ubah aturan')}}</button>
+      <div class="export-group" aria-label="{{tr('Export report','Ekspor laporan')}}">
+        {% for f in ['json','html','pdf'] %}<button type="button" class="{{'export-main' if loop.first else 'secondary'}}" data-format="{{f}}" {% if f=='pdf' %}title="{{tr('Experimental PDF; optional dependency advisory','PDF eksperimental; advisory dependensi opsional')}}"{% endif %}>{{'↓ ' if loop.first else ''}}{{f|upper}}</button>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <section id="settings-panel" class="settings-panel panel" hidden aria-labelledby="settings-heading">
+    <form id="study" autocomplete="off">
+      <div class="head"><h2 id="settings-heading">{{t.setup}}</h2><button type="button" id="close-setup">{{tr('Close','Tutup')}}</button></div>
+      <fieldset id="example">
+        <legend>{{t.synthetic}}</legend>
+        <div class="demo-config">
+          <div><label class="head" for="age">{{t.age}} <output for="age" id="age-output">18</output></label>
+            <input type="range" id="age" name="age" min="15" max="24" value="18"><small>{{t.age_note}}</small></div>
+          <div><label class="tick"><input type="checkbox" name="weighted">{{t.weighted}}</label><label class="tick"><input type="checkbox" name="areas">{{t.areas}}</label></div>
+        </div>
+      </fieldset>
+      <fieldset id="files" hidden disabled>
+        <legend>{{t.files}}</legend>
+        <div class="upload-grid">
+          {% for key in ['before','after','data'] %}<label class="file"><b>{{t[key]}}</b> <small>{{'CSV / TSV / XLSX' if key=='data' else 'XLSX / JSON'}}</small><span>{{t.drop}}</span>
+          <input type="file" name="{{key}}" accept="{{'.csv,.tsv,.xlsx' if key=='data' else '.xlsx,.json'}}" {% if key!='data' %}required{% endif %}></label>{% endfor %}
+        </div>
+        <small>{{t.nodata}}</small>
+        <div class="fields">
+        {% for name,placeholder in [('target','working'),('positive','yes'),('weight','weight'),('group','area')] %}
+        <label>{{t[name]}}<input type="text" name="{{name}}" placeholder="{{placeholder}}" maxlength="128"></label>{% endfor %}
+        <label>{{t.min_group_size}}<input type="number" name="min_group_size" min="2" max="100000"></label>
+        </div>
+        <small>{{t.mean_hint}} {{tr('Use low-cardinality, non-identifying groups only.','Gunakan hanya kelompok berjumlah kategori kecil, tanpa pengenal pribadi.')}}</small>
+      </fieldset>
+      <div class="settings-actions"><button class="primary" type="submit" data-busy="{{t.running}}" data-label="{{t.run}}">{{t.run}}</button><a class="example-link" href="/examples.zip" download>↓ &nbsp;{{t.download}}</a></div>
+      <p class="private">{{t.privacy}} {{tr('Individual replay is available for synthetic records only.','Putar ulang individu hanya tersedia untuk data sintetis.')}}</p>
+    </form>
+  </section>
+  <p class="notice" id="pending" hidden role="status">{{t.dirty}}</p>
+  <div id="error" role="alert" hidden data-label="{{t.error}}"></div>
+  <article id="results" aria-live="polite">{% include 'studio_fragment.html' %}</article>
+  <footer class="studio-footer">SurveyReplay {{report.version}} · MIT · {{tr('Experimental local Studio / PDF; 1.0.0 core Stable, 1.1.0 local candidate','Studio lokal / PDF eksperimental; core 1.0.0 Stable, kandidat lokal 1.1.0')}}</footer>
+</main>
 </body>
 </html>

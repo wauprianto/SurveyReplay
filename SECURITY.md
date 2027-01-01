@@ -48,7 +48,7 @@ bukan advisory baru. Pengaktifan dashboard CodeQL dan proteksi branch perlu
 diverifikasi oleh pemilik.
 
 
-## 1.0.0 local stable-core candidate scope
+## Published 1.0.0 Stable core and local 1.1.0 candidate scope
 
 The offline Python core does not depend on Pillow. PDF and Studio are
 retained as optional experimental features and must not be described as
@@ -60,3 +60,5 @@ restrictions and the existing precise audit exception remain intact.
 Input validation rejects terminal control characters and unpaired Unicode
 surrogates before report rendering; valid Unicode and quoted line breaks
 are preserved. This does not make arbitrary data or reports safe to share.
+
+New experimental multi-version/group and review modules reduce disclosure via bounded processing, aggregate-only exports, and complementary suppression. These are not formal anonymization, differential privacy, signatures or verified author identity. Do not share outputs without disclosure review. Explicit poststratification returns per-unit adjusted weights; treat that output as private.

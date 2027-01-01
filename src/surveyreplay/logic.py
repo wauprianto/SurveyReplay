@@ -46,6 +46,9 @@ ARITY = {
     "number": 1,
     "string-length": 1,
     "coalesce": 2,
+    "abs": 1,
+    "floor": 1,
+    "ceiling": 1,
 }
 Tree = tuple[Any, ...]
 
@@ -223,6 +226,11 @@ def evaluate(tree: Tree, env: dict, current=None):
         return None if a is None else not truth(a)
     if op == "number":
         return number(a)
+    if op in {"abs", "floor", "ceiling"}:
+        x = number(a)
+        if x is None:
+            return None
+        return number({"abs": abs, "floor": math.floor, "ceiling": math.ceil}[op](x))
     if op == "count-selected":
         return None if a is None else len(str(a).split())
     if op == "string-length":
