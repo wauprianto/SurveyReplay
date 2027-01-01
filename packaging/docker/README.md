@@ -3,8 +3,11 @@
 **Status:** preparatory packaging for a future stable release. No image has
 been published, no Docker Hub account or service was created. The CLI is the
 offline scientific core; Studio remains a local, opt-in application.
-The source tested for this draft is the 0.2.0b1 Beta main tree. The build
+The original draft was checked on the 0.2.0b1 Beta tree and the RC1 hosted
+core runtime passed on Linux/amd64. The 1.0.0 local Stable-core candidate must
+be rerun in hosted CI; its dependency constraints are unchanged. The build
 reads the selected tree's own version, not a separately hard-coded version.
+No current image is published.
 
 ## Prerequisites and trust boundary
 

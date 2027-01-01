@@ -21,6 +21,7 @@ MAX_FILE = 16 * 1024**2
 MAX_ROWS = 100_000
 MAX_CELLS = 1_000_000
 NAME = re.compile(r"[A-Za-z_][\w.-]*")
+UNSAFE_TEXT = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ud800-\udfff]")
 LEVEL = {
     "type": "critical",
     "choices": "critical",
@@ -48,10 +49,18 @@ def read(source: str | Path | bytes) -> bytes:
     return data
 
 
+def text_value(value: str) -> str:
+    # Unsafe terminal controls and unpaired UTF-16 surrogate escapes can
+    # otherwise survive JSON parsing and corrupt text/PDF/JSON exports.
+    if UNSAFE_TEXT.search(value):
+        raise ReplayError("Input contains unsupported control or Unicode characters")
+    return value.strip()
+
+
 def cell(value) -> str:
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
-    return "" if value is None else str(value).strip()
+    return "" if value is None else text_value(str(value))
 
 
 def mappings(rows, *, max_rows, sheet, rectangular=False):
@@ -327,22 +336,25 @@ def _clean(items, key):
             for k, v in item.items()
         ):
             raise ReplayError(f"{key} row {i}: expected a flat object")
-        keys = [k.strip() for k in item]
+        keys = [text_value(k) for k in item]
         if "" in keys or len(keys) != len(set(keys)):
             raise ReplayError(f"{key} row {i}: duplicate or empty normalized keys")
-        yield {k.strip(): cell(v) for k, v in item.items()}
+        yield {text_value(k): cell(v) for k, v in item.items()}
 
 
 def parse_form(obj: dict) -> Form:
     if not isinstance(obj, dict):
         raise ReplayError("Expected a form object")
-    keys = [k.strip() for k in obj if isinstance(k, str)]
+    keys = [text_value(k) for k in obj if isinstance(k, str)]
     if len(keys) != len(obj) or "" in keys or len(set(keys)) != len(keys):
         raise ReplayError("Duplicate or invalid normalized form keys")
-    obj = {key.strip(): value for key, value in obj.items()}
+    obj = {text_value(key): value for key, value in obj.items()}
     lists = {}
     for row in _clean(obj.get("choices", []), "choices"):
-        key = row.get("list_name") or row.get("list name")
+        canonical, alias = row.get("list_name"), row.get("list name")
+        if canonical and alias and canonical != alias:
+            raise ReplayError("Conflicting choice list_name and list name values")
+        key = canonical or alias
         code = row.get("name")
         if not key or not code or code in lists.setdefault(key, {}):
             raise ReplayError("Missing or duplicate choice name within list")
@@ -409,7 +421,7 @@ def parse_form(obj: dict) -> Form:
 
 
 def _unique_json_fields(pairs):
-    keys = [key.strip() for key, _ in pairs]
+    keys = [text_value(key) for key, _ in pairs]
     if "" in keys or len(set(keys)) != len(keys):
         raise ReplayError("Duplicate or empty normalized JSON keys")
     return dict(pairs)

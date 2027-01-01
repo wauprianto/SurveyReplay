@@ -4,7 +4,7 @@
 
 [![Verify SurveyReplay](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)
-![RC1 candidate](https://img.shields.io/badge/rc_candidate-0.2.0rc1-6754dc)
+![Stable-core candidate](https://img.shields.io/badge/stable_core_candidate-1.0.0-6754dc)
 [![MIT](https://img.shields.io/badge/license-MIT-087962)](LICENSE)
 
 **How much can a survey estimate move when only the questionnaire changes?**
@@ -14,7 +14,7 @@ SurveyReplay compares two XLSForms and applies both sets of rules to the same hi
 
 In the synthetic example, 200 respondents leave the eligible group, including 50 who said yes. The estimate rises even though every recorded answer stays fixed. Use this check **before a new survey wave** or when reviewing breaks in a time series.
 
-> 0.2.0rc1 is a **local release candidate**, not a registry release. The published [0.1.0a3 Alpha](https://pypi.org/project/surveyreplay/0.1.0a3/) remains available. See [release procedure](docs/release.md), [candidate validation](docs/rc-validation.md) and [ecosystem drafts](docs/expansion/README.md).
+> 1.0.0 is an **unpublished local Stable candidate for the offline Python core**. [0.2.0rc1](https://github.com/wauprianto/SurveyReplay/releases/tag/v0.2.0rc1) is a GitHub pre-release, not a registry release. The published [0.1.0a3 Alpha](https://pypi.org/project/surveyreplay/0.1.0a3/) remains available. See [release procedure](docs/release.md), [candidate validation](docs/stable-validation.md) · [API contract](docs/api-contract.md) and [ecosystem drafts](docs/expansion/README.md).
 
 ## Try it locally
 
@@ -29,17 +29,19 @@ python -m venv .venv
 On **Windows PowerShell**, use `py -3.12 -m venv .venv` if Python 3.12 is installed via the launcher.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install ".[studio]"
-.\.venv\Scripts\python.exe -m surveyreplay studio
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\python.exe -m surveyreplay demo
 ```
 
 On **macOS or Linux**, use `python3` for the first step if needed.
 
 ```sh
 source .venv/bin/activate
-python -m pip install ".[studio]"
-surveyreplay studio
+python -m pip install .
+surveyreplay demo
 ```
+
+Optional experimental PDF/Studio have a scoped **open Pillow advisory**; see [SECURITY.md](SECURITY.md). They are deliberately retained, but excluded from the Stable core scope. Install explicitly, e.g. `python -m pip install ".[studio]"`, then run `surveyreplay studio` only on a trusted local machine. `pip install surveyreplay==1.0.0` is a future registry command, usable only after separately approved publication.
 
 Open [Studio in English](http://127.0.0.1:8765/?lang=en) or [Bahasa Indonesia](http://127.0.0.1:8765/?lang=id). Move the age slider, toggle survey weights, compare areas, then download the example workbooks. Stop the server with Ctrl+C. Studio runs on loopback. There is no account or hosted service to set up.
 

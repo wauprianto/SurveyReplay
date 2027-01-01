@@ -9,7 +9,7 @@ from fractions import Fraction
 from graphlib import CycleError, TopologicalSorter
 
 from . import __version__
-from .forms import Form, compare, load_form, read, responses
+from .forms import Form, compare, load_form, read, responses, text_value
 from .logic import (
     ReplayError,
     both,
@@ -192,7 +192,12 @@ class Summary:
                 and isinstance(raw, (int, float, Fraction))
                 and not isinstance(raw, bool)
             ):
-                value = int(number(positive) == raw)
+                code = number(positive)
+                if code is None:
+                    raise ReplayError(
+                        "Numeric calculated outcome needs a valid numeric positive code"
+                    )
+                value = int(code == raw)
             else:
                 value = int(str(raw) == positive)
             self.counts["positive"] += value
@@ -305,6 +310,9 @@ def audit(
     Inputs are byte strings or paths. Omitting positive requests a numeric mean.
     Group labels are disclosed only when the caller opts into a breakdown.
     """
+    for name, option in (("target", target), ("weight", weight), ("group", group)):
+        if option is not None and (not isinstance(option, str) or not option.strip()):
+            raise ReplayError(f"{name} must be a nonempty column or field name")
     inputs = {"before": read(before), "after": read(after)}
     a, b = load_form(inputs["before"]), load_form(inputs["after"])
     changes = compare(a, b)
@@ -360,7 +368,7 @@ def audit(
             "Supply the positive response code or choose a numeric indicator"
         )
     if positive is not None:
-        positive = str(positive).strip()
+        positive = text_value(str(positive))
         if not positive:
             raise ReplayError("Empty positive code")
         for form, kind in zip((a, b), kinds):

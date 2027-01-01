@@ -24,13 +24,20 @@ Pratinjau awal kode sumber. Bandingkan XLSForm atau JSON, simulasikan aturan pad
 - Validate tag, commit, build contents, installation and SHA-256 manifest before any approved publishing job.
 - No new analysis engine functionality or registry publication in this candidate.
 
-## 0.2.0rc1 — Local release candidate (unreleased)
+## 1.0.0 — Local Stable core candidate (unpublished)
+
+- Reject incompatible numeric positive codes for numeric calculated outcomes.
+- Reject conflicting choice metadata and unsafe control/Unicode characters before rendering.
+- Validate target, weight and group identifiers; preserve schema 1 and ordinary valid replay results.
+- Document public core API, compatibility, support scope and release gates. Optional PDF/Studio remain experimental; known Pillow advisory is not fixed.
+
+## 0.2.0rc1 — GitHub pre-release (2027-01-01)
 
 - Preserve displayed fractional estimates near integral boundaries across text/HTML/PDF.
 - Validate CSV quoting in all records and reject unsupported field-type suffixes during replay.
 - Add cross-format exact-reference and compatibility tests; preserve schema 1.
 
-## 0.2.0b1 — Local Beta candidate (unreleased)
+## 0.2.0b1 — Beta source milestone (not published)
 
 - Preserve explicit all-missing CSV records; do not trust optional workbook sheet dimensions to hide form identity or choice metadata.
 - Reject unsafe aggregate magnitudes and exact fractional outputs rounded to integers.
