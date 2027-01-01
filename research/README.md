@@ -1,0 +1,66 @@
+# Synthetic research reproducibility dossier
+
+This standalone local research entry point uses only fixed fictional records
+embedded in `reproduce.py`. It does not download or process real submissions.
+Use a reviewed SurveyReplay environment (Python 3.11+) and run from the
+repository root with a **new** output directory:
+
+```sh
+python -m pip install .
+python research/reproduce.py out/research-run
+```
+
+Create the parent `out/` first (the runner refuses an existing destination).
+For exact current checkout testing, use `PYTHONPATH=src python research/reproduce.py out/research-run`
+in a clean environment with the core dependencies already installed.
+The runner invokes the actual CLI on generated JSON forms and CSV, compares
+all counts, flows, weighted sums, bounds and estimates with a deliberately
+independent oracle of hand-classified states and exact rational arithmetic,
+and checks warnings, suppression and semantic blocking.
+
+## Independent reference equations
+
+For a particular version, E is the set of explicitly eligible records, V
+those in E with valid outcomes, positive weights w_i, and y_i equal to a
+binary indicator or numeric outcome:
+
+- W_E = sum(i in E) w_i; W_V = sum(i in V) w_i.
+- T = sum(i in V) w_i*y_i.
+- Mean = T/W_V (if denominator nonzero).
+- Binary estimate = 100*T/W_V; worst-case missing/invalid bounds are
+  [100*T/W_E, 100*(T+W_E-W_V)/W_E].
+- Comparable delta = after minus before; withhold when semantics changed.
+- Flow counts are unweighted. In these fixtures, kept + entered + left +
+  outside + unknown = total records. Required outcomes with empty values
+  remain missing; invalid outcomes are excluded from the valid denominator.
+
+| Fixture | Before | After | Delta | Interpretation |
+|---|---:|---:|---:|---|
+| Narrowing weighted proportion | 40% | 300/7% | 20/7 percentage points | Missing and invalid outcomes affect bounds; tiny subgroup breakdown withheld. |
+| Widening weighted mean | 25 | 25 | 0 | Previously hidden stale value stays unavailable; widening changes eligibility, not its valid mean. |
+| Semantic label change | 200/3% | 200/3% | withheld | Numerically equal values cannot establish semantic comparability. |
+
+The narrowing fixture has eligible weights 13 then 10 and valid weights 10
+then 7; exact bounds are [400/13, 700/13]% then [30, 60]%.
+The widening fixture has eligible weights 7 then 9, valid weights 4 in both,
+weighted sum 100 in both, and one entered record represented as missing.
+
+## Reports and provenance
+
+Each case emits exact input bytes, original CLI JSON, explicitly synthetic
+annotated JSON, bilingual standalone HTML, and an exact reference JSON with
+rational strings. `manifest.json` lists the command, expected states,
+input/output SHA-256, generator SHA-256, loaded engine file digests, actual
+engine version, Python version and resolved core dependency versions.
+Run twice in the same environment to verify deterministic report bytes.
+In a later version, match numerical values using the exact references and
+review any report/engine byte differences instead of assuming equivalence.
+These artifacts are generated output and should remain outside commits; only
+the generator is tracked. No genuine respondent identity is embedded.
+
+The sample has no sample design, clustering, time trends, confidence
+intervals, or causal claims. All group disclosure suppression is illustrative
+and is not anonymization. HTML/JSON are preferred; PDF requires optional
+dependencies and is excluded here due to the existing scoped Pillow advisory.
+No live ODK/Kobo, external data, browser compatibility, scientific adoption,
+or Stable release certification is asserted by this dossier.

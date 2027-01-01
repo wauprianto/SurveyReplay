@@ -3,3 +3,5 @@ recursive-include docs *.md *.svg *.draft
 recursive-include examples *.json *.py
 recursive-include tests *.py
 recursive-include tools *.py
+
+recursive-include research *.py *.md

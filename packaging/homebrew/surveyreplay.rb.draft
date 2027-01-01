@@ -1,0 +1,33 @@
+# NON-BUILDABLE DRAFT. A reviewed stable sdist and its actual SHA-256 are needed.
+# This is core-only (PDF/Studio optional dependencies are deliberately omitted).
+class Surveyreplay < Formula
+  include Language::Python::Virtualenv
+
+  desc "Compare survey forms and replay historical responses"
+  homepage "https://github.com/wauprianto/SurveyReplay"
+  url "__VERIFIED_STABLE_SDIST_URL__"
+  sha256 "__VERIFIED_STABLE_SDIST_SHA256__"
+  license "MIT"
+
+  # Recheck supported Homebrew Python minor version and upstream wheels.
+  depends_on "python@3.12"
+
+  # Populate EVERY direct and transitive Python runtime resource with real
+  # versioned source URL and SHA-256 (brew update-python-resources).
+  # Never substitute plausible URLs or checksum placeholders.
+  # Expected names from current Beta: openpyxl, et-xmlfile, defusedxml,
+  # jinja2, markupsafe. Re-resolve against actual stable metadata.
+
+  def install
+    odie "Draft only: resolve and review the actual stable distribution and resources before use."
+    virtualenv_install_with_resources
+  end
+
+  test do
+    require "json"
+    report = JSON.parse(shell_output("#{bin}/surveyreplay demo --format json"))
+    assert_equal true, report.fetch("synthetic")
+    assert_equal 45, report.fetch("result").fetch("before").fetch("estimate")
+    assert_equal 50, report.fetch("result").fetch("after").fetch("estimate")
+  end
+end

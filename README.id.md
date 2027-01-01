@@ -4,7 +4,7 @@
 
 [![Verifikasi SurveyReplay](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)
-![Kandidat Beta](https://img.shields.io/badge/kandidat_beta-0.2.0b1-6754dc)
+![Kandidat RC1](https://img.shields.io/badge/kandidat_rc-0.2.0rc1-6754dc)
 [![MIT](https://img.shields.io/badge/lisensi-MIT-087962)](LICENSE)
 
 **Seberapa besar hasil survei bisa berubah ketika hanya aturan kuesionernya yang diubah?**
@@ -92,4 +92,6 @@ print(render(laporan, "text", "id").decode())
 Tersedia dengan [lisensi MIT](LICENSE). Proyek komunitas independen tanpa afiliasi dengan KoboToolbox atau ODK.
 
 
-Versi 0.2.0b1 adalah **kandidat Beta lokal**, belum diterbitkan. [0.1.0a3 Alpha](https://pypi.org/project/surveyreplay/0.1.0a3/) tetap tersedia; lihat [prosedur rilis](docs/release.md), [validasi kandidat](docs/beta-validation.md) dan [rancangan ekosistem](docs/expansion/README.md).
+Versi 0.2.0rc1 adalah **kandidat rilis lokal**, belum diterbitkan. [0.1.0a3 Alpha](https://pypi.org/project/surveyreplay/0.1.0a3/) tetap tersedia; lihat [prosedur rilis](docs/release.md), [validasi kandidat](docs/rc-validation.md) dan [rancangan ekosistem](docs/expansion/README.md).
+
+Lihat [roadmap integrasi ekosistem lokal](docs/ecosystem-roadmap.md) untuk tahapan rilis Python, R, distribusi, dan riset secara terpisah.

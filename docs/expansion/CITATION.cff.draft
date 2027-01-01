@@ -1,0 +1,18 @@
+# DRAFT ONLY: review name ordering, full contributor list and release identity first.
+cff-version: 1.2.0
+message: "If you use SurveyReplay, cite the exact software release used."
+title: SurveyReplay
+type: software
+authors:
+  - given-names: Prianto Sanema
+    family-names: Wau
+repository-code: https://github.com/wauprianto/SurveyReplay
+license: MIT
+abstract: >-
+  Local retrospective comparison of questionnaire versions and descriptive
+  replay of supported rules over fixed historical survey responses.
+keywords:
+  - XLSForm
+  - survey methodology
+  - descriptive statistics
+  - reproducibility

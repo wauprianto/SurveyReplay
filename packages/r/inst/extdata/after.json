@@ -1,0 +1,1 @@
+{"settings":{"form_id":"work_demo","version":"2"},"survey":[{"type":"integer","name":"age"},{"type":"select_one yn","name":"working","relevant":"${age} >= 18","required":"yes"}],"choices":[{"list_name":"yn","name":"yes","label":"Yes"},{"list_name":"yn","name":"no","label":"No"}]}

@@ -4,7 +4,7 @@
 
 [![Verify SurveyReplay](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)
-![Beta candidate](https://img.shields.io/badge/beta_candidate-0.2.0b1-6754dc)
+![RC1 candidate](https://img.shields.io/badge/rc_candidate-0.2.0rc1-6754dc)
 [![MIT](https://img.shields.io/badge/license-MIT-087962)](LICENSE)
 
 **How much can a survey estimate move when only the questionnaire changes?**
@@ -14,7 +14,7 @@ SurveyReplay compares two XLSForms and applies both sets of rules to the same hi
 
 In the synthetic example, 200 respondents leave the eligible group, including 50 who said yes. The estimate rises even though every recorded answer stays fixed. Use this check **before a new survey wave** or when reviewing breaks in a time series.
 
-> 0.2.0b1 is a **local beta candidate**, not a registry release. The published [0.1.0a3 Alpha](https://pypi.org/project/surveyreplay/0.1.0a3/) remains available. See [release procedure](docs/release.md), [candidate validation](docs/beta-validation.md) and [ecosystem drafts](docs/expansion/README.md).
+> 0.2.0rc1 is a **local release candidate**, not a registry release. The published [0.1.0a3 Alpha](https://pypi.org/project/surveyreplay/0.1.0a3/) remains available. See [release procedure](docs/release.md), [candidate validation](docs/rc-validation.md) and [ecosystem drafts](docs/expansion/README.md).
 
 ## Try it locally
 
@@ -92,3 +92,5 @@ print(render(report, "text", "en").decode())
 - [Sponsor development](https://github.com/sponsors/wauprianto) to help maintain bilingual examples, expand the supported rule set and test compatibility with real export formats.
 
 Released under the [MIT license](LICENSE). Independent community project. No affiliation with KoboToolbox or ODK.
+
+See the [local ecosystem integration roadmap](docs/ecosystem-roadmap.md) for separate Python, R, distribution and research release gates.

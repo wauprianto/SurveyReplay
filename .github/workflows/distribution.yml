@@ -1,0 +1,110 @@
+name: Local distribution checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker-core:
+    name: Docker core local-only
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CHECKED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify source and Studio advisory gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CHECKED_SHA"
+          bash -n packaging/docker/build.sh
+          bash -n packaging/docker/verify-local.sh
+          rc=0
+          packaging/docker/build.sh studio "$CHECKED_SHA" > "$RUNNER_TEMP/studio-gate.txt" 2>&1 || rc=$?
+          test "$rc" -eq 2
+          grep -F 'Studio has open Pillow advisory GHSA-rr9w-vmjp-9cg9' "$RUNNER_TEMP/studio-gate.txt"
+          echo "Studio build intentionally refused; no Studio image build/test in CI."
+      - name: Build pinned core on the runner's local Docker daemon
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CHECKED_SHA"
+          packaging/docker/build.sh core "$CHECKED_SHA"
+          docker image inspect surveyreplay-local:core |
+            python3 -c 'import json,sys; cfg=json.load(sys.stdin)[0]["Config"]; assert cfg["User"]=="10001:10001"; assert not cfg.get("ExposedPorts")'
+      - name: Run synthetic offline CLI under restricted runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          packaging/docker/verify-local.sh
+          args=(--pull=never --rm --network none --read-only --cap-drop ALL
+                --security-opt no-new-privileges --pids-limit 128 --memory 512m --cpus 2
+                --tmpfs /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+                --entrypoint /opt/surveyreplay/bin/python surveyreplay-local:core)
+          docker run "${args[@]}" -m pip check
+          expected=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          docker run "${args[@]}" -c '
+          import importlib.metadata,importlib.util,os,socket,sys
+          import surveyreplay
+          assert importlib.metadata.version("surveyreplay") == surveyreplay.__version__ == sys.argv[1]
+          assert os.getuid() == 10001 and os.getgid() == 10001
+          assert os.statvfs("/work").f_flag & os.ST_RDONLY
+          assert {n for _,n in socket.if_nameindex()} == {"lo"}
+          assert importlib.util.find_spec("PIL") is None
+          with open("/proc/self/status") as f:
+              status = dict(line.split(":",1) for line in f if ":" in line)
+          assert int(status["CapEff"].strip(),16) == 0
+          assert status["NoNewPrivs"].strip() == "1"
+          print("Exact source version, nonroot, read-only, loopback-only network, no capabilities, no Pillow: verified.")
+          ' "$expected"
+          echo "Local Docker CLI image validated on the hosted runner; nothing published."
+      - name: Remove only the ephemeral test image
+        if: always()
+        shell: bash
+        run: |
+          if docker image inspect surveyreplay-local:core >/dev/null 2>&1; then
+            docker image rm surveyreplay-local:core
+          fi
+
+  homebrew-draft:
+    name: Homebrew draft static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CHECKED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check only the blocked draft, never install a formula
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CHECKED_SHA"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("packaging/homebrew/surveyreplay.rb.draft")
+          text = p.read_text()
+          assert "url \"__VERIFIED_STABLE_SDIST_URL__\"" in text
+          assert "sha256 \"__VERIFIED_STABLE_SDIST_SHA256__\"" in text
+          assert 'odie "Draft only:' in text
+          assert text.index("odie ") < text.index("virtualenv_install_with_resources")
+          assert not p.with_suffix("").exists()
+          print("Draft remains noninstallable pending an approved stable source and resources.")
+          PY
+          if command -v ruby >/dev/null; then
+            ruby -c packaging/homebrew/surveyreplay.rb.draft
+          else
+            echo "::notice::Ruby unavailable; syntax execution not performed."
+          fi
+          echo "No Homebrew install, tap, bottle, or publication attempted."

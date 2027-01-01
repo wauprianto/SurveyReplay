@@ -91,8 +91,10 @@ def main():
                     page.locator('input[name="target"]').fill("working")
                     page.locator('input[name="positive"]').fill("yes")
                     with page.expect_response(
-                        lambda response: response.url == url + "/run"
-                        and response.request.method == "POST"
+                        lambda response: (
+                            response.url == url + "/run"
+                            and response.request.method == "POST"
+                        )
                     ) as run_response:
                         page.locator("button.primary").click()
                     assert run_response.value.status == 200

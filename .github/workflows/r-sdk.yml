@@ -1,0 +1,103 @@
+name: R SDK compatibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: R SDK (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      SURVEYREPLAY_TEST_ENGINE_VERSION: "0.2.0rc1"
+      _R_CHECK_CRAN_INCOMING_: "false"
+      _R_CHECK_CRAN_INCOMING_REMOTE_: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # Verified v7.0.1 commit
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # Verified v6 commit
+        with:
+          python-version: "3.12"
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # Verified v2 commit
+        with:
+          r-version: "4.5.0"
+          use-public-rspm: false
+          install-macos-utils: false
+          cran: https://cloud.r-project.org
+      - name: Install reviewed Python checkout in an isolated environment
+        run: |
+          python - <<'PY'
+          import os
+          import pathlib
+          import subprocess
+          import sys
+
+          venv = pathlib.Path(os.environ["RUNNER_TEMP"]) / "surveyreplay-r-python"
+          subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
+          python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+          subprocess.run(
+              [str(python), "-m", "pip", "--isolated", "install",
+               "--disable-pip-version-check", "--index-url", "https://pypi.org/simple", "."],
+              check=True,
+          )
+          subprocess.run([str(python), "-m", "pip", "check"], check=True)
+          expected = os.environ["SURVEYREPLAY_TEST_ENGINE_VERSION"]
+          subprocess.run(
+              [str(python), "-I", "-c",
+               "import surveyreplay; from importlib.metadata import version; "
+               "assert surveyreplay.__version__ == version('surveyreplay') == "
+               + repr(expected)],
+              check=True,
+          )
+          # Python's native path spelling works on Windows as well. Do not
+          # resolve this executable symlink (it is part of the virtualenv).
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as stream:
+              print(f"SURVEYREPLAY_TEST_PYTHON={python}", file=stream)
+          PY
+      - name: Install R check dependencies from CRAN
+        run: |
+          Rscript --vanilla -e 'install.packages(c("jsonlite", "processx"), repos = "https://cloud.r-project.org", dependencies = NA); stopifnot(requireNamespace("jsonlite", quietly = TRUE), requireNamespace("processx", quietly = TRUE)); print(sessionInfo()); print(packageVersion("jsonlite")); print(packageVersion("processx"))'
+      - name: Build and check R SDK with actual Python integration
+        run: |
+          R CMD build --no-build-vignettes packages/r
+          R CMD check --no-manual --no-build-vignettes surveyreplayr_0.1.0.tar.gz
+          # Warnings or notes are not silently accepted; explicitly require
+          # the actual integration test (not the offline-only skip).
+          python - <<'PY'
+          from pathlib import Path
+
+          for file, expected in (
+              ("00check.log", "Status: OK"),
+              ("tests/integration.Rout", "Actual Python CLI integration passed: 0.2.0rc1"),
+              ("tests/offline.Rout", "Offline R SDK tests passed."),
+          ):
+              lines = Path("surveyreplayr.Rcheck", file).read_text(
+                  encoding="utf-8", errors="replace"
+              ).splitlines()
+              if expected not in map(str.strip, lines):
+                  raise SystemExit(f"Missing required R SDK check result in {file}")
+          PY
+      - name: Print local synthetic check logs
+        if: always()
+        run: |
+          for file in surveyreplayr.Rcheck/00check.log surveyreplayr.Rcheck/00install.out surveyreplayr.Rcheck/tests/*.Rout surveyreplayr.Rcheck/tests/*.Rout.fail; do
+            if [[ -f "$file" ]]; then
+              printf '\n--- %s ---\n' "$file"
+              cat "$file"
+            fi
+          done

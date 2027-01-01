@@ -1,0 +1,59 @@
+# LOCAL SOURCE-VERIFIED DRY RUN ONLY — published Alpha, never submit this recipe.
+# The stable recipe remains separate and deliberately non-buildable.
+schema_version: 1
+
+context:
+  python_min: "3.11"
+  version: "0.1.0a3"
+
+package:
+  name: surveyreplay
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/69/45/623fe5e3dad3e41e516f8a35500ab26c033dceaf282e0050925ad8d9f9ca/surveyreplay-0.1.0a3.tar.gz
+  sha256: "cc7684c400f22d49bfd5b1218423a6e690df1a9c418fd6299085ebb71d7aeabb"
+
+build:
+  number: 0
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  python:
+    entry_points:
+      - surveyreplay = surveyreplay.cli:main
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - pip
+    - setuptools >=77
+    - wheel
+  run:
+    - python >=${{ python_min }}
+    - openpyxl >=3.1.5,<4
+    - defusedxml >=0.7.1,<1
+    - jinja2 >=3.1.6,<4
+
+tests:
+  - python:
+      imports:
+        - surveyreplay
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+      pip_check: true
+  - script:
+      - surveyreplay --help
+      - surveyreplay demo --format text
+
+about:
+  homepage: https://github.com/wauprianto/SurveyReplay
+  repository: https://github.com/wauprianto/SurveyReplay
+  documentation: https://github.com/wauprianto/SurveyReplay/tree/main/docs
+  summary: Descriptive replay of questionnaire changes on fixed historical responses.
+  license: MIT
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - wauprianto  # confirm maintenance commitment before submitting

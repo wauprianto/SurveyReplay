@@ -45,6 +45,14 @@ def context(report, lang):
             s = f"{value:.3g}"
         else:
             s = f"{value:,.2f}".rstrip("0").rstrip(".")
+        # Do not display a fractional result as an exact integer (especially
+        # 0%/100% or an integral change). Preserve the JSON presentation here.
+        if (
+            isinstance(value, float)
+            and not value.is_integer()
+            and float(s.replace(",", "")).is_integer()
+        ):
+            s = str(value)
         if lang == "id":
             s = s.translate(str.maketrans(",.", ".,"))
         return ("+" if signed and value > 0 else "") + s
