@@ -1,6 +1,12 @@
 # Change log / Riwayat perubahan
 
-## 1.1.0 — Local innovation candidate (not released)
+## 1.1.1 — Documentation and distribution metadata
+
+- Release-neutral bilingual README, versioned links, package metadata and Stable/experimental scope.
+- Preserve numerical engine, public core API/schema and experimental methods from 1.1.0.
+- Separate registry approval remains required.
+
+## 1.1.0 — GitHub innovation release
 
 - Experimental bounded logic validation, multi-version comparisons and explicit normalized child-unit replay.
 - Explicit stratified/clustered design estimator and joint-cell poststratification experiments; no general raking or complex nested repeats.

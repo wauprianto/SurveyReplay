@@ -1,11 +1,16 @@
 # Multi-ecosystem preparation — local draft
 
-No external account, feedstock, DOI, deposit, registry, CI integration or publication
-was created. Existing public Alpha 0.1.0a3 remains unchanged. Develop and validate
-the Beta candidate first; public ecosystem expansion follows a separately approved,
-validated stable release. These draft files deliberately do not trigger a service.
+No external account, feedstock, DOI, deposit, registry submission or CI integration
+was created in this round. PyPI Stable 1.0.0 and GitHub 1.1.0 exist; the latter
+is not available on PyPI at this check. 1.1.1 is a gated metadata candidate.
+See [actual Stable conda build and archive validation](stable-1.0.0-validation.md).
 
 ## conda-forge
+
+- Published Stable 1.0.0 [local recipe](conda-stable-1.0.0/recipe.yaml) is buildable and
+  passed actual Linux Rattler package installation/import/pip check and CLI smoke.
+  This is not conda-forge acceptance. Later approved releases need their own
+  sdist URL, SHA-256 and build evidence.
 
 - Draft v1 `conda-recipe.yaml.draft`: gated stable placeholders, noarch core only, CLI and import smoke checks,
   MIT license. Optional Studio/PDF dependencies are excluded until reviewed
@@ -17,9 +22,12 @@ validated stable release. These draft files deliberately do not trigger a servic
   in rattler-build and verify package on Linux/Windows/macOS before submitting
   the staged-recipes PR. No name reservation or approval is asserted.
 - Official guide: https://conda-forge.org/docs/maintainer/example_recipes/pure-python/
-- [Local validation results and instructions](validation.md). No conda/rattler-build executable was available in the test environment.
+- [Local validation results and instructions](validation.md). This historical Alpha run did not use a conda builder; the separate Stable test now passed.
 
 ## Zenodo citation / archival
+
+- Published 1.0.0 version-specific drafts (not deposits): [Zenodo](zenodo-1.0.0.json.draft)
+  and [CFF](CITATION-1.0.0.cff.draft). See exact-source and schema validation above.
 
 - `zenodo.json.draft` and `CITATION.cff.draft` are metadata only. Both passed offline validation using their official schemas. Creator matches the existing
   package author; confirm name ordering and any ORCID/affiliation with the owner.
@@ -30,14 +38,14 @@ validated stable release. These draft files deliberately do not trigger a servic
   version and DOI before citing. Do not submit a DOI for this candidate.
 - Official docs: https://help.zenodo.org/docs/vcs/describe-software/ and https://developers.zenodo.org/
 
-## R / CRAN wrapper — design only
+## R / CRAN wrapper — Alpha source, not submitted
 
-Use explicit user-configured Python and a thin wrapper, initially API
-`replay_diff()` / `replay_audit()` accepting local inputs and readable JSON;
+The independently versioned Alpha R source implements a thin bridge with
+explicit user-configured Python. APIs `replay_diff()` / `replay_audit()` and
+experimental `replay_estimate()` / `replay_poststratify()` accept local inputs;
 validate schema and propagate errors. Do not duplicate the statistics engine
-or auto-install Python at library load, during tests or CRAN checks. Include
-mock/fixture-based offline tests, Windows/macOS/Linux R CMD check and
-independent R exact/reference comparisons. Preserve license and privacy.
+or auto-install Python at library load, during tests or CRAN checks. Mock/fixture-based offline tests, Windows/macOS/Linux R CMD check and
+independent R exact/reference comparisons passed for the 1.1.0 GitHub release. Preserve license and privacy.
 Assess CRAN external dependency policy and whether all checks can run offline;
 if not, keep a separately reviewed GitHub R wrapper before CRAN.
 Official policy: https://cran.r-project.org/web/packages/policies.html

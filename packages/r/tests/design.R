@@ -1,6 +1,6 @@
 library(surveyreplayr)
 ns <- asNamespace("surveyreplayr")
-stopifnot(identical(ns$.design_engine, "1.1.0"))
+stopifnot(identical(ns$.design_engines, c("1.1.0", "1.1.1")))
 fails <- function(expr) inherits(try(force(expr), silent = TRUE), "try-error")
 y <- c(1,3,5,7,2,4,6,8)
 w <- c(1,2,1,2,2,1,2,1)
@@ -48,12 +48,13 @@ fake <- normalizePath(file.path(R.home("bin"), if (.Platform$OS.type == "windows
                       winslash = "/", mustWork = TRUE)
 record_dir <- NULL
 calls <- 0L
-runner <- function(python, args, wd, timeout, probe = FALSE) {
+runner <- function(python, args, wd, timeout, probe = FALSE,
+                   version = "1.1.0", report_version = version) {
     calls <<- calls + 1L
     record_dir <<- wd
     if (probe) {
         stopifnot(identical(args, c("-I","-X","utf8","-m","surveyreplay","--version")))
-        return(list(timeout = FALSE, status = 0L, stdout = "surveyreplay 1.1.0"))
+        return(list(timeout = FALSE, status = 0L, stdout = paste("surveyreplay", version)))
     }
     stopifnot(length(args) == 7L, args[[5L]] == "estimate",
               basename(args[[4L]]) == "design.py",
@@ -63,7 +64,7 @@ runner <- function(python, args, wd, timeout, probe = FALSE) {
     req <- jsonlite::fromJSON(args[[6L]], simplifyVector = FALSE)
     stopifnot(is.list(req$values), length(req$values) == 8,
               req$metric == "mean")
-    jsonlite::write_json(list(schema = 1L, version = "1.1.0",
+    jsonlite::write_json(list(schema = 1L, version = report_version,
                   operation = "estimate", result = result), args[[7L]],
                   auto_unbox = TRUE, null = "null")
     list(timeout = FALSE, status = 0L)
@@ -71,6 +72,16 @@ runner <- function(python, args, wd, timeout, probe = FALSE) {
 # R.exe or R script is a stand-in used only in the mock, never executed.
 mocked <- ns$.design_invoke("estimate", request, fake, 2, runner)
 stopifnot(mocked$result$estimate == 4.5, calls == 2L, !dir.exists(record_dir))
+candidate_runner <- function(python, args, wd, timeout, probe = FALSE) {
+    runner(python, args, wd, timeout, probe, version = "1.1.1")
+}
+candidate_mismatch <- function(python, args, wd, timeout, probe = FALSE) {
+    runner(python, args, wd, timeout, probe, version = "1.1.1", report_version = "1.1.0")
+}
+mocked <- ns$.design_invoke("estimate", request, fake, 2, candidate_runner)
+stopifnot(mocked$version == "1.1.1", !dir.exists(record_dir),
+          fails(ns$.design_invoke("estimate", request, fake, 2, candidate_mismatch)),
+          !dir.exists(record_dir))
 wrong <- function(python, args, wd, timeout, probe = FALSE) {
     record_dir <<- wd
     stopifnot(probe)
@@ -78,15 +89,22 @@ wrong <- function(python, args, wd, timeout, probe = FALSE) {
 }
 stopifnot(fails(ns$.design_invoke("estimate", request, fake, 2, wrong)),
           !dir.exists(record_dir))
+future <- function(python, args, wd, timeout, probe = FALSE) {
+    record_dir <<- wd
+    stopifnot(probe)
+    list(timeout = FALSE, status = 0L, stdout = "surveyreplay 1.1.2")
+}
+stopifnot(fails(ns$.design_invoke("estimate", request, fake, 2, future)),
+          !dir.exists(record_dir))
 cat("Offline design input, result, version and temporary cleanup checks passed.\n")
 
 python <- Sys.getenv("SURVEYREPLAY_TEST_PYTHON", unset = "")
 expected_engine <- Sys.getenv("SURVEYREPLAY_TEST_ENGINE_VERSION", unset = "")
-if (nzchar(python) && identical(expected_engine, "1.1.0")) {
+if (nzchar(python) && expected_engine %in% c("1.1.0", "1.1.1")) {
     r <- replay_estimate(y, w, h, p, u, d, python = python)
     # Independent analytic reference; R survey 4.4.2 also validates these
     # synthetic values when run outside the package dependency set.
-    stopifnot(r$version == "1.1.0", r$result$estimate == 4.5,
+    stopifnot(r$version == expected_engine, r$result$estimate == 4.5,
               r$result$variance == 2, abs(r$result$standard_error - sqrt(2)) < 1e-12,
               r$result$design_df == 2, r$result$n_psu == 4, r$result$n_strata == 2,
               r$result$sum_weights == 12, is.null(r$result$confidence_interval))

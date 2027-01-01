@@ -48,7 +48,7 @@ bukan advisory baru. Pengaktifan dashboard CodeQL dan proteksi branch perlu
 diverifikasi oleh pemilik.
 
 
-## Published 1.0.0 Stable core and local 1.1.0 candidate scope
+## Stable offline core and experimental 1.1.x scope
 
 The offline Python core does not depend on Pillow. PDF and Studio are
 retained as optional experimental features and must not be described as

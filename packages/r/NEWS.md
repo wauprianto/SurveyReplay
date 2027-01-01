@@ -1,3 +1,10 @@
+# surveyreplayr 0.2.1 (local Alpha candidate)
+
+- Add separately verified exact Python 1.1.1 compatibility while retaining
+  earlier supported versions; design APIs remain experimental.
+- Add package overview, runnable offline examples and tutorial vignette.
+- Clarify CRAN readiness and external-engine limitations. No submission.
+
 # surveyreplayr 0.1.0 (local alpha prototype)
 
 - Introduces `replay_diff()` and `replay_audit()`, a thin local interface to

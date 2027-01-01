@@ -1,4 +1,6 @@
-# 1.0.0 local stable-core candidate — release readiness
+# 1.0.0 stable-core release readiness — historical record
+
+**Historical checklist:** below records the pre-release state, not current registry status. 1.0.0 Stable core was subsequently published to GitHub, TestPyPI and PyPI. See [release v1.0.0](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.0.0) and [PyPI 1.0.0](https://pypi.org/project/surveyreplay/1.0.0/).
 
 Parent: RC1 main `f70adaf2bc002b55453371f21a522232123cb5f9`, tree
 `e84e90e3b4d34c0ba88b698927b32b0309e7429a`.

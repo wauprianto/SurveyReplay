@@ -1,6 +1,6 @@
 # Python core API and report schema 1
 
-This is the published public contract for the 1.0.0 **Stable offline core**. The additive 1.1.0 local candidate modules are experimental and documented separately in methodology.md, design-analysis.md and review.md.
+This is the published public contract for the 1.0.0 **Stable offline core**. The additive modules introduced in 1.1.0 are experimental and documented separately in methodology.md, design-analysis.md and review.md.
 It describes the offline Python core and CLI. It does not certify optional
 Studio/PDF, a remote connector service, a full XPath implementation, or
 external distribution. Preserve previous release artifacts and source hashes.

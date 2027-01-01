@@ -1,0 +1,26 @@
+# Deliberately outside .github/workflows: separate explicit activation needed.
+# No publish permissions, outputs, registry auth, or Docker push.
+name: Native core distribution release gate (draft)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  native-core:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: packaging/docker/verify-native-core.sh "$GITHUB_SHA"
+      - run: packaging/docker/fetch-trivy.sh "$RUNNER_TEMP/scanner"
+      - run: packaging/docker/scan-local-core.sh "$RUNNER_TEMP/scanner/trivy" "$RUNNER_TEMP/scan-${{ matrix.arch }}"

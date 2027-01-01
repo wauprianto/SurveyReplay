@@ -1,4 +1,4 @@
-# SurveyReplay R SDK — local alpha 0.2.0 candidate
+# SurveyReplay R SDK — local alpha 0.2.1 candidate
 
 This prototype keeps the SurveyReplay Python engine as the sole source of
 statistical calculations. It is not on CRAN or R-universe, and is not a
@@ -7,10 +7,10 @@ replacement for the R survey-analysis ecosystem.
 ## Local setup (explicitly opt in)
 
 - R >= 4.1; R dependencies: jsonlite and processx.
-- Python >= 3.11, with exactly **SurveyReplay 0.2.0b1, 0.2.0rc1, 1.0.0 or 1.1.0**
+- Python >= 3.11, with exactly **SurveyReplay 0.2.0b1, 0.2.0rc1, 1.0.0, 1.1.0 or 1.1.1**
   installed in a dedicated environment. Install from a trusted checkout,
   reviewed local wheel or verified registry release. Confirm which specific
-  versions are published before selecting an artifact: an approved 1.1.0
+  versions are published before selecting an artifact: an approved 1.1.1
   Python source candidate does not imply a registry upload. The older public
   Alpha is not a substitute. The compatibility allowlist must be reviewed
   again with every new engine version before adding it.
@@ -64,22 +64,22 @@ percentage points. The fixture is not real research data.
 - Group names and form labels can contain identifying data; small-group
   suppression is opt-in, not anonymization. Do not use real survey data in
   tests or publish report contents with the software.
-- Compatibility is explicitly limited to Python 0.2.0b1, 0.2.0rc1, 1.0.0 and 1.1.0,
+- Compatibility is explicitly limited to Python 0.2.0b1, 0.2.0rc1, 1.0.0, 1.1.0 and 1.1.1,
   all schema 1. Report version must match the subprocess version probe.
   Engine upgrades require fresh fixtures and compatibility tests. Python
-  1.1.0 compatibility does not make the R package Stable; the R SDK remains
-  Alpha 0.1.0 with an independently reviewed release gate.
+  1.1.1 compatibility does not make the R package Stable; the R SDK remains
+  Alpha 0.2.1 with an independently reviewed release gate.
 
 ## Tests
 
     R CMD build packages/r
-    R CMD check --no-manual --no-build-vignettes surveyreplayr_0.1.0.tar.gz
+    R CMD check --no-manual surveyreplayr_0.2.1.tar.gz
 
 The default tests use synthetic fixtures and mock execution without needing
 Python. To also test the real installed interpreter, set the test-only
 SURVEYREPLAY_TEST_PYTHON environment variable to its absolute path before
 running check. Set SURVEYREPLAY_TEST_ENGINE_VERSION to the exact tested version
-(default 1.1.0). The integration test checks the complete report against the
+(default 1.1.1). The integration test checks the complete report against the
 checked-in Beta fixture, substituting only the separately asserted expected
 engine version and comparing the remaining result unchanged. Setup is manual
 and should occur before checking. No downloads
@@ -119,9 +119,9 @@ masih diperlukan.
 
 ## Experimental design integration (0.2.0 Alpha candidate)
 
-The new local bridge is separately gated to exactly Python 1.1.0. This is
+The new local bridge is separately gated to exactly Python 1.1.0 or 1.1.1. This is
 not a stable R release or a CRAN claim. The existing replay functions retain
-all prior supported versions, with the additional exact 1.1.0 version after
+all prior supported versions, with the additional exact 1.1.1 version after
 passing the frozen replay fixture.
 
     values <- c(1,3,5,7,2,4,6,8)
@@ -157,3 +157,20 @@ Only the experimental engine's validated structured output is returned,
 not raw identifying labels. The existing trusted-interpreter and crash
 limitations apply. Cross-platform CI and separate R publication review
 are required before release; no CRAN submission is implied.
+
+## Submission readiness evidence (local preparation only)
+
+The current CRAN package index and archived package directory were checked
+case-insensitively on 2027-01-02: no exact entry for `surveyreplayr` was
+observed. This does not reserve the name or establish submission acceptance.
+Recheck before submitting.
+
+See [CRAN repository policy](https://cran.r-project.org/web/packages/policies.html),
+[submission checklist](https://cran.r-project.org/web/packages/submission_checklist.html),
+and [external software guidance](https://cran.r-project.org/web/packages/external_libs.html).
+The current prototype uses an existing repository noreply address, not a
+verified public maintainer contact. An owner-approved, monitored address,
+current R-devel/Windows/macOS checks, external Python runtime review and
+CRAN incoming review remain publication gates. No package, email or account
+was submitted. The bundled HTML tutorial is built offline; install Python
+and any desired engine manually before exercising its illustrative engine calls.

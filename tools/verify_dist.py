@@ -2,6 +2,7 @@
 
 import email
 import hashlib
+import re
 import tarfile
 import tomllib
 import zipfile
@@ -29,6 +30,25 @@ with zipfile.ZipFile(wheel) as z, tarfile.open(sdist, "r:gz") as t:
         )
     metadata = email.message_from_bytes(z.read(f"{stem}.dist-info/METADATA"))
     assert metadata["Version"] == version and metadata["Name"] == config["name"]
+    # Every PyPI README link into the tagged source must resolve in this tree.
+    # The versioned URL becomes available with the corresponding GitHub tag;
+    # registry state is intentionally represented by the live PyPI badge.
+    for name in ("README.md", "README.id.md"):
+        readme = (ROOT / name).read_text(encoding="utf-8")
+        assert f"surveyreplay=={version}" in readme
+        assert "unpublished" not in readme.lower()
+        versioned = re.findall(
+            rf"https://github\.com/wauprianto/SurveyReplay/(?:blob|tree)/v{re.escape(version)}/([^#)\s]+)",
+            readme,
+        )
+        assert versioned, name
+        for relative in versioned:
+            assert (ROOT / relative).exists(), (name, relative)
+        for relative in re.findall(
+            rf"https://raw\.githubusercontent\.com/wauprianto/SurveyReplay/v{re.escape(version)}/([^#)\s]+)",
+            readme,
+        ):
+            assert (ROOT / relative).is_file(), (name, relative)
     assert metadata.get_payload(decode=True).decode("utf-8") == (
         ROOT / "README.md"
     ).read_text(encoding="utf-8")
@@ -45,6 +65,8 @@ with zipfile.ZipFile(wheel) as z, tarfile.open(sdist, "r:gz") as t:
         "docs/design-analysis.md",
         "docs/review.md",
         "docs/innovation-validation.md",
+        "docs/expansion/conda-stable-1.0.0/recipe.yaml",
+        "research/reproduce_innovation.py",
         "tests/test_innovation_cli.py",
     ):
         assert t.extractfile(f"{stem}/{path}").read() == (ROOT / path).read_bytes()

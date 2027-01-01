@@ -64,3 +64,25 @@ and is not anonymization. HTML/JSON are preferred; PDF requires optional
 dependencies and is excluded here due to the existing scoped Pillow advisory.
 No live ODK/Kobo, external data, browser compatibility, scientific adoption,
 or Stable release certification is asserted by this dossier.
+
+
+## Separate 1.1 innovation examples
+
+Run against GitHub 1.1.0 or a reviewed compatible checkout, not published
+PyPI 1.0.0:
+
+```sh
+PYTHONPATH=src:research python research/reproduce_innovation.py out/innovation
+```
+
+The synthetic complete sample has weighted mean 54/12 = 4.5, two strata
+each with squared normalized PSU score difference 1, variance 2, SE sqrt(2),
+design df 2 and no CI. Explicit post-stratification matches totals 30 and
+50, with returned weights [10,20,20,30]. A separate fictional three-version
+timeline uses fixed balanced responses across three age groups; both
+comparisons keep 50% and each excludes ten records. An aggregate review
+bundle is exported using a clearly fictional note, not a human decision.
+The generator writes deterministic JSON, HTML, synthetic fixture inputs
+and a manifest of exact expectations, engine version and checksums.
+Hashes do not establish reviewer identity; results do not prove real
+survey representativeness or complete complex-design support.

@@ -71,6 +71,10 @@ jobs:
           "$RUNNER_TEMP/research-env/bin/python" research/reproduce.py "$RUNNER_TEMP/research-second"
           diff -qr "$RUNNER_TEMP/research-first" "$RUNNER_TEMP/research-second"
           echo "Independent synthetic research cases and byte-identical repeated outputs passed"
+          "$RUNNER_TEMP/research-env/bin/python" research/reproduce_innovation.py "$RUNNER_TEMP/innovation-first"
+          "$RUNNER_TEMP/research-env/bin/python" research/reproduce_innovation.py "$RUNNER_TEMP/innovation-second"
+          diff -qr "$RUNNER_TEMP/innovation-first" "$RUNNER_TEMP/innovation-second"
+          echo "Independent experimental design and review references reproduced byte-identically"
       - name: Smoke-test both package formats
         run: |
           for pkg in dist/*.whl dist/*.tar.gz; do

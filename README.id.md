@@ -1,62 +1,55 @@
 # SurveyReplay
 
-[**English**](README.md) · [Panduan](docs/guide.id.md) · [Metode](docs/methods.id.md) · [Kontribusi](CONTRIBUTING.md#bahasa-indonesia) · [Sponsor](https://github.com/sponsors/wauprianto)
+**Bandingkan kuesioner. Putar ulang jawaban historis. Jelaskan perubahan indikator.**
 
-[![Verifikasi SurveyReplay](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
-![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)
-![Stable core 1.0.0](https://img.shields.io/badge/stable_core-1.0.0-087962)
-![Kandidat inovasi lokal](https://img.shields.io/badge/kandidat_lokal-1.1.0-6754dc)
-[![MIT](https://img.shields.io/badge/lisensi-MIT-087962)](LICENSE)
+[**English**](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/README.md) · [Panduan](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/guide.id.md) · [Metode](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/methods.id.md) · [Rilis](https://github.com/wauprianto/SurveyReplay/releases) · [Kontribusi](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/CONTRIBUTING.md#bahasa-indonesia)
 
-**Seberapa besar hasil survei bisa berubah ketika hanya aturan kuesionernya yang diubah?**
-SurveyReplay membandingkan dua XLSForm, lalu menerapkan kedua versi aturan pada data historis yang sama. Periksa siapa yang masuk atau keluar dari perhitungan, berapa jawaban yang kosong, dan bagaimana proporsi atau rata-rata berubah.
+[![PyPI](https://img.shields.io/pypi/v/surveyreplay)](https://pypi.org/project/surveyreplay/)
+[![CI](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)](https://pypi.org/project/surveyreplay/)
+[![MIT](https://img.shields.io/badge/lisensi-MIT-087962)](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/LICENSE)
 
-![Simulasi dengan 1.000 baris yang sama. Batas usia naik dari 15 menjadi 18 tahun. Proporsi berubah dari 450 per 1.000 menjadi 400 per 800, naik 5 poin persentase.](docs/replay.svg)
+SurveyReplay adalah toolkit Python offline-first untuk mengukur dampak revisi XLSForm terhadap indikator menggunakan **data historis yang sama**. Peneliti dapat membedakan perubahan aturan kelayakan dan kuesioner dari perubahan jawaban serta mereproduksi pemeriksaan.
 
-Dalam contoh sintetis ini, 200 responden keluar dari cakupan. Sebanyak 50 di antaranya menjawab ya. Proporsi naik walaupun jawaban yang tercatat tetap sama. Gunakan pemeriksaan ini **sebelum survei periode berikutnya** atau saat menemukan perubahan tajam pada data antarperiode.
+![Contoh survei sintetis: 450 dari 1.000 menjadi 400 dari 800, naik 5 poin persentase.](https://raw.githubusercontent.com/wauprianto/SurveyReplay/v1.1.1/docs/replay.svg)
 
-## Coba di komputer sendiri
+Dalam contoh sintetis ketenagakerjaan pemuda, batas usia naik dari 15 menjadi 18 tahun. Jumlah responden yang memenuhi syarat turun dari 1.000 ke 800, sementara proporsi meningkat dari **45% ke 50% (+5 poin persentase)** tanpa mengubah jawaban yang tercatat. Ini adalah analisis sensitivitas retrospektif, bukan bukti sebab-akibat atau prediksi.
 
-Gunakan **Python 3.11 atau lebih baru** dan Git. Perintah berikut membuat lingkungan Python terpisah. Alternatifnya, [unduh ZIP kode sumber](https://github.com/wauprianto/SurveyReplay/archive/refs/heads/main.zip), ekstrak, lalu buka terminal di folder proyek dan mulai dari perintah ketiga.
+## Instalasi
+
+Gunakan Python 3.11 ke atas dalam lingkungan virtual. Core luring tidak membutuhkan server, akun, atau internet saat berjalan.
+
+**macOS / Linux**
 
 ```sh
-git clone https://github.com/wauprianto/SurveyReplay.git
-cd SurveyReplay
-python -m venv .venv
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install surveyreplay==1.1.1
+surveyreplay demo --lang id
 ```
 
-Di **Windows PowerShell**, jika Python 3.12 tersedia melalui launcher, perintah ketiga juga bisa ditulis `py -3.12 -m venv .venv`.
+**Windows PowerShell**
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\python.exe -m surveyreplay demo
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install surveyreplay==1.1.1
+.\.venv\Scripts\python.exe -m surveyreplay demo --lang id
 ```
 
-Di **macOS atau Linux**, ganti `python` dengan `python3` saat membuat lingkungan jika diperlukan.
+Sesuaikan interpreter yang tersedia. Cek versi di [PyPI](https://pypi.org/project/surveyreplay/#history). Untuk instalasi dari kode sumber, pilih arsip rilis GitHub [v1.1.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1), ekstrak, lalu jalankan `python -m pip install .` pada folder hasil ekstraksi.
 
-```sh
-source .venv/bin/activate
-python -m pip install .
-surveyreplay demo
-```
-
-PDF/Studio opsional masih eksperimental dan memiliki **advisory Pillow terbuka**, lihat [SECURITY.md](SECURITY.md). Fitur ini dipertahankan, tetapi bukan bagian cakupan Stable core. Instal dengan pilihan eksplisit, misalnya `python -m pip install ".[studio]"`, lalu `surveyreplay studio` hanya pada perangkat lokal tepercaya. Perintah `pip install surveyreplay==1.0.0` memasang Stable core yang telah diterbitkan. Kandidat 1.1.0 belum tersedia di PyPI.
-
-Buka [Studio Bahasa Indonesia](http://127.0.0.1:8765/?lang=id) atau [English](http://127.0.0.1:8765/?lang=en). Geser batas usia, aktifkan bobot, bandingkan wilayah, kemudian unduh berkas contoh. Tekan Ctrl+C di terminal untuk menghentikan server. Studio berjalan di perangkat sendiri tanpa akun.
-
-## Jalankan audit
-
-Perintah berikut memakai lingkungan Python yang aktif. Di Windows, ganti `surveyreplay` dengan `.\.venv\Scripts\surveyreplay.exe`. Untuk CLI dan Python saja, cukup gunakan `python -m pip install .`. Pilih `".[pdf]"` untuk menambahkan PDF tanpa memasang Studio.
+## Mulai cepat
 
 ```sh
 surveyreplay demo --lang id
 surveyreplay examples local/example
 surveyreplay diff local/example/before.xlsx local/example/after.xlsx --lang id
 surveyreplay run local/example/before.xlsx local/example/after.xlsx local/example/responses.csv --target working --positive yes --lang id --format html -o out/replay.html
-surveyreplay demo --weighted --areas --lang id --format pdf -o out/berbobot.pdf
 ```
 
-Hasil tanpa bobot adalah **45% → 50% (+5 poin persentase)**. Dengan bobot contoh, hasilnya **46,43% → 50% (+3,57 poin)**. Gunakan nama baru setiap kali mengekspor agar berkas lama terlindungi.
+Hasil contoh tanpa bobot: **45% → 50% (+5 poin)**. Dengan bobot sintetis: **46,43% → 50% (+3,57 poin)**. Gunakan nama baru saat mengekspor agar berkas lama terlindungi.
+
+### API Python
 
 ```python
 from surveyreplay import audit
@@ -71,38 +64,49 @@ assert laporan["result"]["delta"] == 5
 print(render(laporan, "text", "id").decode())
 ```
 
-## Kemampuan kandidat
+## Kemampuan dan tingkat kematangan
 
-| Kebutuhan | Fitur |
-|---|---|
-| Perbandingan formulir | Tipe, label multibahasa, daftar jawaban, grup, urutan, aturan tampil, validasi, isian wajib, dan perhitungan |
-| Simulasi | Grup bertingkat, ketergantungan variabel, tiga status kelayakan, pilihan ganda, perubahan cakupan, dan data yang belum tersedia |
-| Estimasi | Proporsi dan rata-rata berbobot, rincian kelompok, serta batas proporsi akibat jawaban yang belum diketahui |
-| Hasil kerja | Studio lokal dengan dua bahasa dan tema, API Python, CLI, HTML luring, PDF, JSON, dan teks |
-| Sumber data | XLSForm atau JSON, CSV/TSV UTF-8 atau XLSX, unduhan opsional dari KoboToolbox dan ODK Central |
+| Kemampuan | Cakupan |
+| --- | --- |
+| Perbandingan formulir Stable | Tipe, label dwibahasa, pilihan, grup, urutan, aturan tampil, validasi, isian wajib dan kalkulasi yang didukung |
+| Replay historis Stable | Tiga status kelayakan, grup bertingkat non-repeat, pilihan ganda, perubahan penyebut, jawaban kosong/tidak valid |
+| Estimasi deskriptif Stable | Rata-rata dan proporsi berbobot, rincian kelompok opsional dan batas proporsi akibat jawaban kosong |
+| Antarmuka Stable | API Python, CLI, teks, JSON schema 1 dan HTML offline |
+| Metodologi eksperimental | Validasi logika, 3–8 versi berurutan, unit anak eksplisit ternormalisasi; bukan XPath/repeat bertingkat penuh |
+| Desain survei eksperimental | Estimator stratifikasi/klaster dengan asumsi ultimate PSU with-replacement dan poststratifikasi sel gabungan; bukan FPC, raking umum atau varians pascakalibrasi |
+| Review eksperimental | Snapshot agregat, timeline hash lokal dan laporan berbagian; bukan kolaborasi terautentikasi |
+| Studio / PDF eksperimental | UI lokal dwibahasa, tema terang/gelap, replay individu sintetis, hasil unggahan agregat saja |
+| SDK R | Bridge [packages/r](https://github.com/wauprianto/SurveyReplay/tree/v1.1.1/packages/r) Alpha 0.2.x dengan versi independen, belum dirilis ke CRAN |
 
-**Cakupan.** Kandidat ini mendukung sebagian sintaks XLSForm. Grup berulang perlu disiapkan terlebih dahulu. Ekspresi yang tidak didukung pada jalur indikator akan menghentikan simulasi. Responden baru mungkin tidak memiliki jawaban historis. Perubahan label, tipe, atau daftar kode pada jalur indikator menahan selisih sampai ditinjau. Alat ini tidak memprediksi jawaban baru maupun membuktikan hubungan sebab akibat. Baca [metode dan batasan](docs/methods.id.md).
+Core menerima formulir XLSForm/XLSX atau JSON dan data historis CSV/TSV UTF-8 atau XLSX. Konektor baca-saja KoboToolbox dan ODK Central opsional membutuhkan akses layanan yang diizinkan. Kompatibilitas live belum diklaim.
 
-**Privasi.** Analisis berlangsung di perangkat sendiri. Hanya perintah `kobo` dan `odk` yang menghubungi server pilihan pengguna. Laporan memuat isi formulir, sidik berkas, dan label kelompok jika dipilih. Periksa kelompok kecil sebelum membagikan laporan. Baca [panduan keamanan](SECURITY.md#bahasa-indonesia).
+## Studio dan analisis lanjutan eksperimental
 
-## Ikut berkontribusi
+Instal Studio atau PDF jika diperlukan. Dependensi opsional ReportLab/Pillow memiliki advisory terbuka; lihat [panduan keamanan](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/SECURITY.md). Core offline/HTML tidak menggunakan Pillow.
 
-- [Gunakan XLSForm sendiri, CLI, dan konektor server](docs/guide.id.md)
-- [Periksa perhitungan dan aturan yang didukung](docs/methods.id.md)
-- [Jalankan pengujian atau tambahkan contoh sintetis](CONTRIBUTING.md#bahasa-indonesia) · [Riwayat perubahan](CHANGELOG.md)
-- [Dukung pengembangan](https://github.com/sponsors/wauprianto) untuk memelihara contoh dwibahasa, memperluas dukungan aturan survei, dan menguji kompatibilitas format ekspor.
+```sh
+python -m pip install "surveyreplay[studio]==1.1.1"
+surveyreplay studio
+```
 
-Tersedia dengan [lisensi MIT](LICENSE). Proyek komunitas independen tanpa afiliasi dengan KoboToolbox atau ODK.
+Buka [Bahasa Indonesia](http://127.0.0.1:8765/?lang=id) atau [English](http://127.0.0.1:8765/?lang=en) dari perangkat lokal tepercaya. Hentikan dengan Ctrl+C, jangan buka server ke jaringan publik. Replay individu hanya tersedia pada contoh sintetis. Studi unggahan hanya menghasilkan analisis agregat.
 
+Gunakan `surveyreplay --help` untuk perintah lanjutan. Pelajari asumsi, format masukan dan keluaran:
+- [Validasi logika, multi-versi, dan repeat ternormalisasi](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/methodology.md)
+- [Desain survei eksplisit dan poststratifikasi](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/design-analysis.md)
+- [Paket review lokal dan timeline](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/review.md)
+- [Penggunaan dan validasi inovasi](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/innovation-validation.md)
 
-[Versi 1.0.0](https://pypi.org/project/surveyreplay/1.0.0/) adalah Stable core Python offline yang telah diterbitkan. Checkout ini adalah **kandidat inovasi lokal 1.1.0**; modul lanjutan masih eksperimental. [0.2.0rc1](https://github.com/wauprianto/SurveyReplay/releases/tag/v0.2.0rc1) adalah pre-release GitHub. [0.1.0a3 Alpha](https://pypi.org/project/surveyreplay/0.1.0a3/) tetap tersedia; lihat [prosedur rilis](docs/release.md), [validasi kandidat](docs/stable-validation.md) · [kontrak API](docs/api-contract.md) dan [rancangan ekosistem](docs/expansion/README.md).
+## Batasan ilmiah dan keamanan data
 
-Lihat [roadmap integrasi ekosistem lokal](docs/ecosystem-roadmap.md) untuk tahapan rilis Python, R, distribusi, dan riset secara terpisah.
+Hanya aturan terdokumentasi yang didukung. Ekspresi tak didukung pada jalur indikator menghentikan replay. Perubahan makna indikator dapat menahan selisih hingga ditinjau. Responden baru mungkin tidak memiliki jawaban historis. Repeat perlu data ternormalisasi eksplisit, bukan interpreter XLSForm bertingkat penuh.
 
-## Inovasi eksperimental (kandidat lokal 1.1.0)
+Pemrosesan berlangsung di perangkat sendiri kecuali unduhan konektor eksplisit. Metadata, label kelompok, hash dan jumlah kecil dapat membuka informasi. Supresi bukan anonimisasi. Keluaran bobot per unit dari poststratifikasi bersifat privat. Gunakan data berizin, hilangkan pengenal yang tidak diperlukan dan tinjau risiko pengungkapan sebelum berbagi.
 
-- [Validasi logika, replay banyak versi, prototipe unit anak ternormalisasi](docs/methodology.md) melalui `surveyreplay.methodology`.
-- [Estimasi desain survei eksplisit dan poststratifikasi](docs/design-analysis.md) melalui `surveyreplay.design`; bukan inferensi desain otomatis atau raking umum.
-- [Tinjauan agregat lokal, timeline dan laporan berbagian](docs/review.md) melalui `surveyreplay.review`; bukan kolaborasi cloud terautentikasi.
+[Rilis GitHub 1.1.0](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.0) memiliki validasi contoh sintetis independen, matriks CI, Chromium desktop/mobile viewport dan bridge R. Ini bukan validasi konektor live, perangkat fisik, seluruh aksesibilitas, atau seluruh metode survei.
 
-API paired Stable tetap dipertahankan. Dukungan XPath/repeat bertingkat penuh, semua metode desain, dan konektor live belum tervalidasi.
+## Dokumentasi dan proyek
+
+[Kontrak API core](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/api-contract.md) · [Riwayat perubahan](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/CHANGELOG.md) · [Keamanan](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/SECURITY.md) · [Roadmap ekosistem](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/ecosystem-roadmap.md) · [Isu](https://github.com/wauprianto/SurveyReplay/issues)
+
+Dikelola oleh Prianto Sanema Wau. Proyek komunitas independen berlisensi MIT tanpa afiliasi dengan KoboToolbox atau ODK. Kontribusi contoh sintetis reproducible dan dokumentasi disambut baik. [Dukung pengembangan](https://github.com/sponsors/wauprianto).

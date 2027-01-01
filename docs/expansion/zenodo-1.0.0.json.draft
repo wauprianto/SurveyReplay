@@ -1,0 +1,26 @@
+{
+  "title": "SurveyReplay",
+  "upload_type": "software",
+  "description": "SurveyReplay 1.0.0 compares questionnaire versions and replays a documented subset of XLSForm rules on fixed historical responses. It does not establish causal effects, survey-design inference or support for all XLSForm operations. Draft metadata for the released source, not an archived DOI.",
+  "creators": [
+    {
+      "name": "Wau, Prianto Sanema"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "XLSForm",
+    "survey methodology",
+    "reproducibility",
+    "descriptive statistics"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/wauprianto/SurveyReplay/releases/tag/v1.0.0",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "notes": "Exact release version: 1.0.0. Legacy deposit schema does not accept a version field; enter version explicitly in the current deposit UI only after approval."
+}

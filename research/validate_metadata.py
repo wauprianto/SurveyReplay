@@ -16,6 +16,8 @@ from referencing import Registry
 ROOT = Path(__file__).resolve().parents[1]
 DRAFTS = ROOT / "docs" / "expansion"
 ALPHA_VERSION = "0.1.0a3"
+STABLE_VERSION = "1.0.0"
+STABLE_SHA256 = "6f8be0b92d19d4d83bdc97353d20c3508daf2dbd69ea5b2f669b52e0630f7b7e"
 ALPHA_SHA256 = "cc7684c400f22d49bfd5b1218423a6e690df1a9c418fd6299085ebb71d7aeabb"
 
 
@@ -138,12 +140,67 @@ def verify(args):
     print("PASS citation metadata drafts; not a deposit or publication.")
 
 
+def verify_stable(args):
+    """Validate exact published 1.0.0 source and its independent citation drafts."""
+    if args.stable_sdist is None:
+        return
+    check(args.stable_sdist.stat().st_size <= 2_000_000, "Unexpected archive size")
+    check(sha256(args.stable_sdist) == STABLE_SHA256, "Stable SHA256 mismatch")
+    with tarfile.open(args.stable_sdist, "r:gz") as archive:
+        member = archive.getmember("surveyreplay-1.0.0/pyproject.toml")
+        check(member.isfile() and member.size <= 20_000, "Invalid source metadata")
+        source = archive.extractfile(member)
+        check(source is not None, "Source metadata unavailable")
+        project = tomllib.loads(source.read().decode("utf-8"))
+    recipe = check_recipe(
+        DRAFTS / "conda-stable-1.0.0" / "recipe.yaml",
+        project["project"],
+        project["build-system"],
+    )
+    check(
+        recipe["context"]["version"] == project["project"]["version"] == STABLE_VERSION,
+        "Published version mismatch",
+    )
+    check(recipe["source"]["sha256"] == STABLE_SHA256, "Recipe source digest mismatch")
+    zenodo = json.loads((DRAFTS / "zenodo-1.0.0.json.draft").read_text())
+    cff = yaml.safe_load((DRAFTS / "CITATION-1.0.0.cff.draft").read_text())
+    for schema_path, metadata in ((args.zenodo_schema, zenodo), (args.cff_schema, cff)):
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        validator = jsonschema.validators.validator_for(schema)
+        validator.check_schema(schema)
+        validator(schema, registry=Registry()).validate(metadata)
+        check(
+            metadata.get("version", STABLE_VERSION) == STABLE_VERSION,
+            "Archive version mismatch",
+        )
+        check(metadata["license"] == "MIT" and "doi" not in metadata, "Citation scope")
+    check(
+        " ".join((cff["authors"][0]["given-names"], cff["authors"][0]["family-names"]))
+        == project["project"]["authors"][0]["name"],
+        "CFF author mismatch",
+    )
+    check(
+        cff["version"] == STABLE_VERSION and "1.0.0" in zenodo["notes"],
+        "Archive exact version mismatch",
+    )
+    check(
+        zenodo["creators"][0]["name"] == "Wau, Prianto Sanema",
+        "Zenodo creator mismatch",
+    )
+    print(
+        "PASS published Stable source, recipe and exact-version citation drafts (no deposit)."
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--alpha-sdist", required=True, type=Path)
     parser.add_argument("--zenodo-schema", required=True, type=Path)
     parser.add_argument("--cff-schema", required=True, type=Path)
-    verify(parser.parse_args())
+    parser.add_argument("--stable-sdist", type=Path)
+    args = parser.parse_args()
+    verify(args)
+    verify_stable(args)
 
 
 if __name__ == "__main__":

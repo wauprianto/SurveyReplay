@@ -1,6 +1,6 @@
 # Advanced APIs use their own exact version gate. Existing CLI wrappers retain
 # their separately verified compatibility policy.
-.design_engine <- "1.1.0"
+.design_engines <- c("1.1.0", "1.1.1")
 
 .design_numbers <- function(x, label) {
     if (!is.numeric(x) || is.object(x) || !is.null(dim(x)) ||
@@ -35,10 +35,13 @@
     prefix <- c("-I", "-X", "utf8")
     probe <- runner(python, c(prefix, "-m", "surveyreplay", "--version"),
                     dir, timeout, probe = TRUE)
+    allowed <- paste("surveyreplay", .design_engines)
     if (!.finished(probe) || !.text(probe$stdout) ||
-        trimws(probe$stdout) != paste("surveyreplay", .design_engine)) {
-        .fail(paste0("Advanced design APIs require trusted SurveyReplay ", .design_engine, "."))
+        !(trimws(probe$stdout) %in% allowed)) {
+        .fail(paste0("Advanced design APIs require trusted SurveyReplay ",
+                     paste(.design_engines, collapse = " or "), "."))
     }
+    engine_version <- .design_engines[match(trimws(probe$stdout), allowed)]
     script <- system.file("bridge", "design.py", package = "surveyreplayr",
                           mustWork = TRUE)
     input <- file.path(dir, "request.json")
@@ -62,7 +65,7 @@
                          error = function(e) .fail("SurveyReplay did not produce valid JSON."))
     if (!.exact_record(decoded, c("schema", "version", "operation", "result")) ||
         !.finite(decoded$schema) || decoded$schema != 1 ||
-        !identical(decoded$version, .design_engine) ||
+        !identical(decoded$version, engine_version) ||
         !identical(decoded$operation, operation)) {
         .fail("SurveyReplay returned an unexpected design report envelope.")
     }

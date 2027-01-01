@@ -1,6 +1,6 @@
 # JOSS readiness dossier — outline only, not a submission
 
-**Decision: NO-GO for submission now.** The software is in Beta development.
+**Decision: NO-GO for submission now.** PyPI 1.0.0 Stable and GitHub 1.1.0 exist. The new methods remain experimental; the first repository commit is dated 2026-12-31. A documented public history of substantial development and external engagement is not yet established.
 This is a planning outline, not a complete manuscript, not a DOI, and not
 an acceptance promise. Review the current [submission guide](https://joss.readthedocs.io/en/latest/submitting.html),
 [paper format](https://joss.readthedocs.io/en/latest/paper.html), and
@@ -43,7 +43,7 @@ historical survey records
   interoperable JSON, and raw-data privacy versus group-level disclosures.
 - **Research impact statement:** The local synthetic reproducibility dossier
   in `research/` demonstrates weighting, prescribed missing-data bounds,
-  stale answer exclusion, and blocked semantic comparisons. These are validation
+  stale answer exclusion, and blocked semantic comparisons. The separate 1.1 research example checks limited explicit-design mean/variance, post-stratification and an aggregate timeline. These are validation
   fixtures, not proof of scientific novelty or real-world adoption. Collect
   independent domain review, documented real-use cases with permission,
   competing-method comparisons, benchmark design and authentic community feedback.

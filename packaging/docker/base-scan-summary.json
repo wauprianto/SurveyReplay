@@ -1,0 +1,107 @@
+{
+  "database": {
+    "DownloadedAt": "2027-01-01T17:15:20.560243839Z",
+    "NextUpdate": "2027-01-01T07:08:14.1435781Z",
+    "UpdatedAt": "2026-12-31T07:08:14.143578721Z",
+    "Version": 2
+  },
+  "database_freshness": "NextUpdate elapsed before scans; GHCR direct refresh blocked by temporary storage limit; recheck before release",
+  "database_source": "mirror.gcr.io/aquasec/trivy-db:2",
+  "scanner": {
+    "name": "Trivy",
+    "release_archive_sha256": "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6",
+    "release_checksum_file_sha256": "8bae635124385ea8e63dfbf5308ea30df8de6326a01be38368360b67de65977a",
+    "version": "0.77.0"
+  },
+  "scope": "read-only official base manifests only, not built SurveyReplay image, not exploitability",
+  "variants": {
+    "bookworm": {
+      "architectures": {
+        "amd64": {
+          "listed_fixed_version_all": 6,
+          "listed_fixed_version_high_critical": 0,
+          "manifest": "sha256:139b4d7d7a59d354cc889099e972f4b3e1652b71ee03209024e74c76660d8ac7",
+          "os": {
+            "Family": "debian",
+            "Name": "12.15"
+          },
+          "package_advisory_counts": {
+            "CRITICAL": 2,
+            "HIGH": 88,
+            "LOW": 121,
+            "MEDIUM": 207,
+            "UNKNOWN": 23
+          },
+          "raw_report_sha256": "c952dcda2c24191c451351819703f6c7f08fd48cc6af5252b41dc05fca2ef385",
+          "scan_at": "2027-01-02T00:15:50.42047848+07:00",
+          "total": 441,
+          "unique_vulnerability_ids": 238
+        },
+        "arm64": {
+          "listed_fixed_version_all": 6,
+          "listed_fixed_version_high_critical": 0,
+          "manifest": "sha256:413bab3bc2e1bc14f71d29c71d145ea22d68feec25963f766508908417faec71",
+          "os": {
+            "Family": "debian",
+            "Name": "12.15"
+          },
+          "package_advisory_counts": {
+            "CRITICAL": 2,
+            "HIGH": 88,
+            "LOW": 121,
+            "MEDIUM": 207,
+            "UNKNOWN": 23
+          },
+          "raw_report_sha256": "b034ff9f21a88908357d56f63d5351c41743fc4640fb387b8a3bc027c8b8b72f",
+          "scan_at": "2027-01-02T00:16:16.793722319+07:00",
+          "total": 441,
+          "unique_vulnerability_ids": 238
+        }
+      },
+      "index_sha256": "sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2"
+    },
+    "trixie": {
+      "architectures": {
+        "amd64": {
+          "listed_fixed_version_all": 6,
+          "listed_fixed_version_high_critical": 0,
+          "manifest": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+          "os": {
+            "Family": "debian",
+            "Name": "13.8"
+          },
+          "package_advisory_counts": {
+            "HIGH": 54,
+            "LOW": 72,
+            "MEDIUM": 112,
+            "UNKNOWN": 23
+          },
+          "raw_report_sha256": "4a59eb8908e6654dbb9b3a50aa51f625bf9e905c3a145eebb951900d74ab584f",
+          "scan_at": "2027-01-02T00:17:38.823814086+07:00",
+          "total": 261,
+          "unique_vulnerability_ids": 152
+        },
+        "arm64": {
+          "listed_fixed_version_all": 6,
+          "listed_fixed_version_high_critical": 0,
+          "manifest": "sha256:94f81d83e0b4004eac3b36d9895112740bd9d5524a2981fe6fb7b3e4324f7170",
+          "os": {
+            "Family": "debian",
+            "Name": "13.8"
+          },
+          "package_advisory_counts": {
+            "HIGH": 54,
+            "LOW": 72,
+            "MEDIUM": 112,
+            "UNKNOWN": 23
+          },
+          "raw_report_sha256": "0962afd71322b4f437f7fbe25326bbf06de53a9c072bd42fdf0ba2d79811fe10",
+          "scan_at": "2027-01-02T00:18:08.023085965+07:00",
+          "total": 261,
+          "unique_vulnerability_ids": 152
+        }
+      },
+      "index_sha256": "sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+    }
+  }
+}
