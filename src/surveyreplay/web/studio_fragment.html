@@ -51,7 +51,8 @@
       </div>
       {% if replay %}
       <template id="replay-data">{{replay|tojson}}</template>
-      <div class="scroll table-scroll" tabindex="0"><table class="affected-table"><thead><tr><th scope="col">{{tr('Respondent ID','ID responden')}}</th><th scope="col">{{tr('Age','Usia')}}</th><th scope="col">{{tr('Original','Versi awal')}}</th><th scope="col">{{tr('Revised','Versi revisi')}}</th><th scope="col">{{tr('Action','Tindakan')}}</th></tr></thead><tbody id="affected-rows"></tbody></table></div>
+      <p class="table-scroll-hint" id="table-scroll-hint">{{tr('Scroll horizontally to view revised status and replay actions →','Geser tabel untuk melihat status revisi dan putar ulang →')}}</p>
+      <div class="scroll table-scroll" tabindex="0" role="region" aria-label="{{tr('Affected respondent table','Tabel responden terdampak')}}" aria-describedby="table-scroll-hint"><table class="affected-table"><thead><tr><th scope="col">{{tr('Respondent ID','ID responden')}}</th><th scope="col">{{tr('Age','Usia')}}</th><th scope="col">{{tr('Original','Versi awal')}}</th><th scope="col">{{tr('Revised','Versi revisi')}}</th><th scope="col">{{tr('Action','Tindakan')}}</th></tr></thead><tbody id="affected-rows"></tbody></table></div>
       <div class="pager"><span id="affected-count" aria-live="polite"></span><div><button type="button" id="previous-page">{{tr('Previous','Sebelumnya')}}</button><button type="button" id="next-page">{{tr('Next','Berikutnya')}}</button></div></div>
       {% else %}<p class="empty-state">{{tr('Individual records are not available for uploaded studies. Aggregate analysis and export remain available on Reports.','Baris individu tidak tersedia untuk studi unggahan. Analisis agregat dan ekspor tersedia di Laporan.')}}</p><button type="button" data-view="report">{{tr('Open reports','Buka laporan')}} →</button>{% endif %}
     </section>

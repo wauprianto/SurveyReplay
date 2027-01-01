@@ -26,7 +26,7 @@
   background:var(--studio-surface); padding:9px 16px; border-radius:11px;
   font-family:inherit; font-size:14px; font-weight:650; line-height:1.3; cursor:pointer;
 }
-.studio button {font-size:14px; font-weight:650}
+.studio button {font-size:14px; font-weight:650; transition:none}
 .studio button:enabled:hover {background:var(--studio-hover); transform:none}
 .studio button:disabled {opacity:.5; cursor:not-allowed}
 .studio button:focus-visible,.studio input:focus-visible,.studio select:focus-visible,.studio a:focus-visible {
@@ -40,6 +40,9 @@
 .studio h2 {font-size:clamp(20px,2.35vw,30px);letter-spacing:-.04em;font-weight:760;line-height:1.25}
 .studio h3 {font-size:19px;font-weight:700;line-height:1.28}
 .studio small,.subtle {font-size:13px;color:var(--studio-muted)}
+/* Override the shared small-text rule inside the solid purple difference card. */
+.studio .shift small {color:#fcfaff}
+.table-scroll-hint {display:none}
 .studio-header {
   min-height:66px; border-bottom:1px solid var(--studio-edge);
   background:var(--studio-surface); display:flex; align-items:center; justify-content:space-between;
@@ -233,6 +236,8 @@
   .studio .flow-summary {grid-template-columns:repeat(2,minmax(0,1fr));padding:14px}
   .panel-heading {flex-wrap:wrap}
   .search {max-width:none;flex-basis:100%}
+  .table-scroll-hint {display:block;margin-top:12px;color:var(--studio-muted);font-size:12px;font-weight:600}
+  .table-scroll {margin-top:7px;scrollbar-color:var(--studio-muted) var(--studio-chip)}
   .affected-table {min-width:610px}
   .demo-config {grid-template-columns:1fr;gap:0}
   .studio .fields {grid-template-columns:minmax(0,1fr)}
@@ -254,9 +259,9 @@
   .timeline {padding:9px 6px}
   .timeline::before {top:20px}
   .timeline button {font-size:11px;min-height:42px}
-  .replay-explanation {flex-wrap:wrap}
-  .replay-explanation div {flex:1;min-width:0}
-  .replay-explanation button {margin-left:0}
+  .replay-explanation {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px 12px}
+  .replay-explanation div {min-width:0}
+  .replay-explanation button {grid-column:2;justify-self:start;margin-left:0;white-space:normal}
   .report-intro {flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce) {

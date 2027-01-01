@@ -59,6 +59,7 @@ def main():
                     page = browser.new_page(
                         viewport={"width": width, "height": height},
                         accept_downloads=True,
+                        reduced_motion="reduce",
                     )
                     errors = []
                     page.on(
@@ -75,34 +76,47 @@ def main():
                     )
                     page.goto(url)
                     assert "45%" in page.locator("#results").inner_text()
+                    if width == 390:
+                        expect(page.locator("#table-scroll-hint")).to_be_visible()
+                        assert page.locator(".table-scroll").evaluate(
+                            "(el) => el.scrollWidth > el.clientWidth"
+                        )
                     # Synthetic playback must reflect engine decisions and remain keyboard-accessible.
                     snapshots = os.environ.get("STUDIO_SCREENSHOTS")
                     if snapshots:
                         Path(snapshots).mkdir(parents=True, exist_ok=True)
                         page.screenshot(
-                            path=Path(snapshots) / f"{width}-impact.png", full_page=True
+                            path=Path(snapshots) / f"{width}-impact.png",
+                            full_page=True,
+                            animations="disabled",
                         )
                     replay = page.locator('.view-nav [data-view="playback"]')
                     replay.focus()
                     page.keyboard.press("Enter")
                     expect(page.locator("#playback-view")).to_be_visible()
                     expect(page.locator("#record-id")).not_to_have_text("—")
+                    if snapshots:
+                        page.screenshot(
+                            path=Path(snapshots) / f"{width}-replay.png",
+                            full_page=True,
+                            animations="disabled",
+                        )
                     page.locator("#next-step").focus()
                     page.keyboard.press("Enter")
                     expect(page.locator("#step-badge")).to_have_text("Q02")
                     expect(page.locator("#after-state")).to_have_text(
                         "Question skipped"
                     )
-                    if snapshots:
-                        page.screenshot(
-                            path=Path(snapshots) / f"{width}-replay.png", full_page=True
-                        )
                     page.locator('.view-nav [data-view="report"]').click()
                     expect(page.locator("#report-view")).to_be_visible()
+                    expect(page.locator(".shift small")).to_have_css(
+                        "color", "rgb(252, 250, 255)"
+                    )
                     if snapshots:
                         page.screenshot(
                             path=Path(snapshots) / f"{width}-reports.png",
                             full_page=True,
+                            animations="disabled",
                         )
                     # Keyboard-test mode selection and check focus stays actionable.
                     mode = page.locator('button[data-mode="files"]')
