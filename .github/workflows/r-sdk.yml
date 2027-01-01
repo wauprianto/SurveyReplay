@@ -72,6 +72,13 @@ jobs:
       - uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # Verified official action at v2 commit
         with:
           pandoc-version: "3.8.3"
+      - name: Install Linux system dependency for CRAN fs
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libuv1-dev
+          pkg-config --exists libuv
+          pkg-config --modversion libuv
       - name: Install R check dependencies from CRAN
         run: |
           Rscript --vanilla -e 'install.packages(c("jsonlite", "processx", "knitr", "rmarkdown"), repos = "https://cloud.r-project.org", dependencies = NA); stopifnot(requireNamespace("jsonlite", quietly = TRUE), requireNamespace("processx", quietly = TRUE), requireNamespace("knitr", quietly = TRUE), requireNamespace("rmarkdown", quietly = TRUE), rmarkdown::pandoc_available()); print(sessionInfo()); print(packageVersion("jsonlite")); print(packageVersion("processx"))'
