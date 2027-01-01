@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from urllib.request import urlopen
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from surveyreplay.demo import form, xlsx
 
@@ -90,11 +90,13 @@ def main():
                         )
                     page.locator('input[name="target"]').fill("working")
                     page.locator('input[name="positive"]').fill("yes")
-                    page.locator("button.primary").click()
-                    page.locator('button[data-format="json"]').wait_for()
-                    page.wait_for_function(
-                        "!document.querySelector('[data-format=json]').disabled"
-                    )
+                    with page.expect_response(
+                        lambda response: response.url == url + "/run"
+                        and response.request.method == "POST"
+                    ) as run_response:
+                        page.locator("button.primary").click()
+                    assert run_response.value.status == 200
+                    expect(page.locator('button[data-format="json"]')).to_be_enabled()
                     with page.expect_download() as download:
                         page.locator('button[data-format="json"]').click()
                     report = json.loads(Path(download.value.path()).read_text())
