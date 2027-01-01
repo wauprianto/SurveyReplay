@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import math
 import re
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from typing import Any
 
 
@@ -16,7 +18,7 @@ class ReplayError(ValueError):
 
 
 TOKEN = re.compile(
-    r"""\s*(?:\$\{([A-Za-z_][\w.-]*)\}|(\d+(?:\.\d*)?|\.\d+)|"""
+    r"""\s*(?:\$\{([A-Za-z_][\w.-]*)\}|([0-9]+(?:\.[0-9]*)?(?:[eE][+-]?[0-9]+)?|\.[0-9]+(?:[eE][+-]?[0-9]+)?)|"""
     r"""('[^']*'|"[^"]*")|([A-Za-z_][\w-]*)|(!=|<=|>=|[.=<>+*/(),-]))"""
 )
 PRIORITY = {
@@ -48,14 +50,63 @@ ARITY = {
 Tree = tuple[Any, ...]
 
 
-def number(value: Any) -> float | None:
+_DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+_MAX_NUMERATOR_BITS = 4096
+_MAX_DENOMINATOR_BITS = 4096
+_MAX_MAGNITUDE = 10**300
+
+
+def number(value: Any) -> Fraction | None:
+    """Parse bounded decimal/rational values exactly, never via binary float."""
     if value is None or isinstance(value, bool):
         return None
-    try:
-        x = float(value)
-    except (TypeError, ValueError, OverflowError):
+    if isinstance(value, Fraction):
+        x = value
+    elif isinstance(value, (str, int, float, Decimal)):
+        # Validate length before parsing; never expand an unbounded exponent.
+        try:
+            token = str(value).strip()
+        except ValueError:
+            return None
+        if len(token) > 256 or not _DECIMAL.fullmatch(token):
+            return None
+        try:
+            decimal = Decimal(token)
+        except InvalidOperation:
+            return None
+        if (
+            not decimal.is_finite()
+            or len(decimal.as_tuple().digits) > 128
+            or abs(decimal.as_tuple().exponent) > 500
+            or (decimal and not -500 <= decimal.adjusted() <= 300)
+        ):
+            return None
+        x = Fraction(decimal)
+    else:
         return None
-    return x if math.isfinite(x) else None
+    if (
+        x.numerator.bit_length() > _MAX_NUMERATOR_BITS
+        or x.denominator.bit_length() > _MAX_DENOMINATOR_BITS
+        or abs(x) > _MAX_MAGNITUDE
+    ):
+        return None
+    return x
+
+
+def report_number(value: Fraction) -> int | float:
+    """JSON numeric presentation; never erase a nonzero or unsafe integer."""
+    if value.denominator == 1 and abs(value.numerator) <= 2**53 - 1:
+        return value.numerator
+    result = float(value)
+    if (
+        not math.isfinite(result)
+        or (value and not result)
+        or (value.denominator == 1 and abs(value.numerator) > 2**53 - 1)
+    ):
+        raise ReplayError(
+            "Aggregate is outside safe JSON numeric range; rescale inputs"
+        )
+    return result
 
 
 def truth(value: Any) -> bool | None:
@@ -114,7 +165,7 @@ class Parser:
         elif op == ".":
             left = ("ref", ".")
         elif op == "-":
-            left = ("-", ("value", 0.0), self.expr(6))
+            left = ("-", ("value", Fraction(0)), self.expr(6))
         elif op == "(":
             left = self.expr()
             self.expect(")")
@@ -213,5 +264,5 @@ def evaluate(tree: Tree, env: dict, current=None):
     if op == "div":
         return number(x / y)
     if op == "mod":
-        return number(math.fmod(x, y))
+        return number(x - int(x / y) * y)
     raise ReplayError("Unknown operator")

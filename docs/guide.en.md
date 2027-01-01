@@ -25,10 +25,10 @@ Run `surveyreplay studio --port 8765`. Open [the local workspace](http://127.0.0
 |---|---|
 | XLSForm | Unencrypted `.xlsx`, sheet `survey` with `name` and `type`. `choices` uses `list_name`, `name` and label columns. Optional `settings` stores one `form_id` and `version`. Use expression text, not Excel formulas. |
 | JSON form | A `survey` array of flat objects with optional `choices` array and `settings` object. See [before](../examples/before.json) and [after](../examples/after.json). |
-| Responses | UTF-8 CSV/TSV with a header, or the first worksheet of an XLSX. The most frequent comma, semicolon or tab on the first line selects the delimiter. Use simple header names. Empty lines are skipped, surrounding whitespace is stripped. |
+| Responses | UTF-8 CSV/TSV with a header, or the first worksheet of an XLSX. Comma, semicolon or tab is selected using the first logical quoted header; ambiguous delimiter candidates or malformed quotes and inconsistent row widths are rejected. Use simple unique headers. Empty lines are skipped, surrounding whitespace is stripped. |
 | Mapping | Use bare names, or complete group paths separated by `/`, `-` or `.`. Ambiguous matches fail. Give weight and group columns their exact exported headers. No automatic merging or deduplication. |
 
-Each input is limited to 16 MiB. XLSX files allow 64 MiB expanded, 1,500 members and 512 columns. Limits are 1,000 named fields, 10,000 rows per form sheet, 100,000 response rows and 50 groups. Use modest local files. Actual memory and run time depend on data width and rule complexity.
+Each input is limited to 16 MiB. XLSX files allow 64 MiB expanded, 1,500 members, 512 columns and one million actual grid cells. Limits are 1,000 named fields, 10,000 rows per form sheet, 100,000 response rows and 50 groups. Use modest local files. Duplicate normalized sheet titles/headers and lossy Excel fractional numeric tokens are rejected; write precision-sensitive values as literal text. Replay is additionally capped at ten million planned node evaluations. Actual memory and run time depend on data width and rule complexity.
 
 ## CLI and Python
 
@@ -83,3 +83,5 @@ These adapters are tested using mocked responses. Validate the first download ag
 ### References
 
 [Kobo synchronous exports](https://support.kobotoolbox.org/synchronous_exports.html) · [Kobo API](https://support.kobotoolbox.org/api.html) · [ODK form versions](https://docs.getodk.org/central-api-form-management/) · [ODK submissions](https://docs.getodk.org/central-api-submission-management/) · [ODK logic](https://docs.getodk.org/form-logic/) · [XLSForm](https://xlsform.org/en/)
+
+Use `--min-group-size 5` with `--group` to withhold an entire subgroup breakdown when any reviewed small cell is present. The total report and form labels remain sensitive. The read-only HTTPS connector checks an approximate 60-second total budget between operations, with at most 40-second socket timeouts; DNS/handshake blocking cannot be forcibly interrupted, so apply an independent process deadline for a hard total limit.

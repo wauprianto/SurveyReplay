@@ -7,6 +7,7 @@ Jalankan dengan SurveyReplay terpasang: python examples/verify.py
 import csv
 import io
 import math
+from fractions import Fraction
 from pathlib import Path
 
 from surveyreplay import audit
@@ -28,11 +29,11 @@ def main():
         )
         for key, age in (("before", 15), ("after", 18)):
             selected = [r for r in rows if age <= int(r["age"]) <= 24]
-            weights = [float(r[weight]) if weight else 1 for r in selected]
-            numerator = math.fsum(
+            weights = [Fraction(r[weight]) if weight else Fraction(1) for r in selected]
+            numerator = sum(
                 w for r, w in zip(selected, weights) if r["working"] == "yes"
             )
-            expected = 100 * numerator / math.fsum(weights)
+            expected = 100 * numerator / sum(weights)
             observed = report["result"][key]["estimate"]
             if not math.isclose(observed, expected, abs_tol=1e-10, rel_tol=0):
                 raise ValueError(f"{key} {observed} != {expected}")

@@ -83,3 +83,7 @@ Konektor diuji dengan respons tiruan. Cocokkan unduhan pertama dengan ekspor man
 ### Rujukan
 
 [Ekspor sinkron Kobo](https://support.kobotoolbox.org/synchronous_exports.html) · [API Kobo](https://support.kobotoolbox.org/api.html) · [Versi formulir ODK](https://docs.getodk.org/central-api-form-management/) · [Jawaban ODK](https://docs.getodk.org/central-api-submission-management/) · [Logika ODK](https://docs.getodk.org/form-logic/) · [XLSForm](https://xlsform.org/en/)
+
+Versi 0.1.0a2 menolak delimiter ambigu, header/kutipan cacat, jumlah kolom tidak konsisten, kunci duplikat setelah trim, dan judul sheet duplikat setelah normalisasi. Batas aktual grid XLSX satu juta sel; nilai numerik presisi tinggi sebaiknya berupa teks literal. Gunakan `--min-group-size 5` bersama `--group` untuk menahan rincian kelompok kecil. Konektor baca-saja memakai anggaran lunak 60 detik dan timeout soket maksimal 40 detik; batas keras seluruh operasi memerlukan pengawas proses eksternal.
+
+Pengerjaan simulasi dibatasi sepuluh juta evaluasi node terencana agar kombinasi banyak baris dan aturan tidak berjalan tanpa batas.

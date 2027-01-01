@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 from urllib.parse import quote, urlsplit
@@ -21,7 +22,11 @@ def segment(value):
 
 
 def download(host, path, variable, scheme):
-    url = urlsplit(host)
+    try:
+        url = urlsplit(host)
+        port = url.port
+    except (TypeError, ValueError):
+        raise ReplayError("Use a trusted HTTPS server origin") from None
     if (
         url.scheme != "https"
         or not url.hostname
@@ -33,9 +38,10 @@ def download(host, path, variable, scheme):
     ):
         raise ReplayError("Use a trusted HTTPS server origin without a path")
     token = os.environ.get(variable, "").strip()
-    if not token or not token.isascii() or not token.isprintable():
+    if not re.fullmatch(r"[!-~]{1,8192}", token):
         raise ReplayError(f"Set {variable} in your environment")
-    connection = HTTPSConnection(url.hostname, port=url.port, timeout=40)
+    connection = HTTPSConnection(url.hostname, port=port, timeout=40)
+    deadline = time.monotonic() + 60
     try:
         connection.request("GET", path, headers={"Authorization": f"{scheme} {token}"})
         response = connection.getresponse()
@@ -43,14 +49,27 @@ def download(host, path, variable, scheme):
             raise ReplayError(
                 f"Download returned HTTP {response.status}. Redirects are disabled"
             )
-        body = response.read(MAX_FILE + 1)
+        chunks = bytearray()
+        while len(chunks) <= MAX_FILE:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise ReplayError("HTTPS request time budget exhausted")
+            if connection.sock is not None:
+                connection.sock.settimeout(min(40, left))
+            chunk = response.read1(min(64 * 1024, MAX_FILE + 1 - len(chunks)))
+            if not chunk:
+                break
+            chunks.extend(chunk)
+        if time.monotonic() >= deadline:
+            raise ReplayError("HTTPS request time budget exhausted")
+        body = bytes(chunks)
         if len(body) > MAX_FILE or not body or body.lstrip().startswith((b"<", b"{")):
             raise ReplayError("Unexpected response or file over 16 MiB")
         return body
-    except (HTTPException, OSError) as exc:
+    except (HTTPException, OSError):
         raise ReplayError(
             "HTTPS request failed. Verify your server and network"
-        ) from exc
+        ) from None
     finally:
         connection.close()
 

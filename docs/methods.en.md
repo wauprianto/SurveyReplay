@@ -24,7 +24,7 @@ Holding answers fixed, 50% − 45% = **+5 percentage points**. If younger record
 3. Determine eligibility from group visibility and the target's `relevant` expression. Each can yield true, false or unknown. False dominates AND. True dominates OR. A missing, hidden or invalid dependency normally yields unknown. An explicit `coalesce` fallback can override this.
 4. Only visible original responses can supply historical values to the revised questionnaire. An old visible raw value is checked against the revised rules again. A previously hidden raw value remains unavailable. A calculated field can be recomputed from known inputs. A newly added raw field stays unknown even if an extra column has that name.
 5. Classify each eligible answer as valid, missing, invalid or unchecked. Required missing is a subset of missing. Blank answers remain missing even for optional questions. An unresolved constraint produces unchecked. Eligibility counts include all four classes. Only valid answers contribute to the point estimate.
-6. Keep the estimate difference null when a type, label or choice map changes on the dependency path, or either estimate is undefined. Per-version estimates still describe literal codes. Interpret them with caution. There is no automatic recoding. Resolve equivalence independently on a documented harmonized copy.
+6. Keep the estimate difference null when nonempty form IDs differ, a type, label or choice map changes on the dependency path, or either estimate is undefined. Per-version estimates still describe literal codes. Interpret them with caution. There is no automatic recoding. Resolve equivalence independently on a documented harmonized copy.
 
 ## Quantities
 
@@ -35,14 +35,14 @@ Let E be the known eligible rows and V the eligible rows with valid outcomes. Us
 - Proportion bounds among E use L = 100 × Σ(V, w × y) / Σ(E, w) and U = L + 100 × [1 − Σ(V, w) / Σ(E, w)]. Unknown eligibility is outside E. If E is empty there are no bounds. These extreme assignments describe missing-outcome sensitivity. They are not confidence intervals.
 - A broader rule can add people with no recorded answers. For one recorded no and one newly eligible person without an answer, the observed proportion is 0%, but the bounds span 0–50%. Check the bounds and denominators before quoting any change.
 - Flow counts are unweighted and mutually exclusive. `kept` = eligible twice, `entered` = false → true, `left` = true → false, `outside` = false twice, `unknown` = either status unknown. All five sum to the original row count.
-- No design-based variance, imputation, calibration, clustering or significance tests. Weights must be finite and in (0, 10¹⁰⁰]. Calculations use binary floating point. Avoid extreme scales.
+- No design-based variance, imputation, calibration, clustering or significance tests. Weights must be finite and in (0, 10¹⁰⁰]. Decimal literals, calculations, weights, outcomes and differences use bounded exact rational arithmetic (128 decimal digits, exponent magnitude ≤500, absolute value ≤10³⁰⁰, numerator and denominator ≤4096 bits). Unsafe conversions are invalid/unknown or fail explicitly. JSON report numbers are rounded float presentations except safe integral values; nonzero underflow and integers outside the interoperable range ±(2⁵³−1) fail closed. Avoid extreme scales.
 
 ## Supported syntax
 
 | Feature | Subset |
 |---|---|
 | Fields | `integer`, `decimal`, `text`, `select_one list`, `select_multiple list`, `calculate`, nested `begin_group` / `end_group` and space variants. `hidden`, `date`, `time`, `dateTime`, `start` and `end` are opaque strings. |
-| References | `${age}`, `.` for a constraint's current value, quoted strings, decimal literals, parentheses. Names start with an ASCII letter or underscore, then word characters, dots or hyphens. |
+| References | `${age}`, `.` for a constraint's current value, quoted strings, decimal literals (including exponent notation), parentheses. Names start with an ASCII letter or underscore, then word characters, dots or hyphens. |
 | Operators | `and or = != < <= > >= + - * div mod` with arithmetic before comparisons, then AND, then OR. Compare stored string codes using quoted strings. |
 | Functions | `selected(list, code)`, `count-selected(list)`, `string-length(x)`, `number(x)`, `not(x)`, `if(test, yes, no)`, `coalesce(a, b)`, `true()` and `false()`. A whole rule may be `yes`, `no`, `true` or `false`. |
 
@@ -55,3 +55,5 @@ This is a retrospective subset of XLSForm. Empty-value comparisons may differ fr
 `forms` describes each source. `changes` gives field, attribute, before/after and review level. `options` records the target and optional columns. `result` contains n, flow, per-version counts, weight sums, estimates, optional bounds and delta. `groups` repeats those quantities by label. `warnings`, `blocked_by` and `unavailable` identify interpretability problems. `sha256` identifies the exact input bytes. XLSX files re-saved by Excel can have new digests. `result` is null in a comparison without responses.
 
 Archive the input snapshots, command, JSON report and commit ID privately to support independent replication.
+
+Optional `min_group_size` (CLI `--min-group-size`, 2–100000) suppresses the entire group breakdown if any group count, eligible/valid denominator, nonzero missing/invalid/unchecked or nonzero binary outcome count falls below the threshold. This prevents simple subtraction from displayed subgroup totals, not all disclosure. The overall report is still sensitive.

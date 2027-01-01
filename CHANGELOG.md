@@ -9,3 +9,11 @@ Initial source preview. Compare XLSForms or JSON, replay supported rules on CSV 
 ### Bahasa Indonesia
 
 Pratinjau awal kode sumber. Bandingkan XLSForm atau JSON, simulasikan aturan pada data CSV dan XLSX, hitung estimasi berbobot per kelompok, serta periksa responden baru dan jawaban kosong. Tersedia Studio lokal dwibahasa, API Python, CLI, laporan HTML/PDF/JSON/teks, konektor unduhan, contoh, dan pengujian otomatis. Tinjau [batasan metode](docs/methods.id.md) sebelum digunakan untuk penelitian.
+
+## 0.1.0a2 — Integrity and reliability candidate
+
+- Bounded exact rational arithmetic for numeric rules, responses, weights and estimate changes; reject unsafe JSON aggregates.
+- Reject duplicate normalized JSON/form/workbook keys, ambiguous CSV delimiters and malformed/irregular response data. Check actual XML cell/row coordinates, budget and conversion precision.
+- Withhold differences for mismatched form IDs and add optional whole-breakdown low-cell suppression.
+- Harden local Studio request checks, read-only connector timing and dependency/build security validation. Pillow's scoped optional advisory remains open; see SECURITY.md.
+- Local alpha candidate; release requires reviewed CI and owner approval.

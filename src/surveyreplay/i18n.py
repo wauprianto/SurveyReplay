@@ -34,6 +34,10 @@ TEXT = {
     "positive": ("Positive code", "Kode positif"),
     "weight": ("Weight column", "Kolom bobot"),
     "group": ("Group column", "Kolom kelompok"),
+    "min_group_size": (
+        "Minimum subgroup cell (optional)",
+        "Minimum sel kelompok (opsional)",
+    ),
     "mean_hint": (
         "Leave the code empty for a numeric mean.",
         "Kosongkan kode untuk rata-rata numerik.",
@@ -105,8 +109,8 @@ TEXT = {
     ),
     "hash": ("Input fingerprints", "Sidik berkas masukan"),
     "warn_form_id": (
-        "Form IDs differ. Verify the pairing.",
-        "ID formulir berbeda. Periksa pasangannya.",
+        "Form IDs differ. Difference withheld; verify the pairing.",
+        "ID formulir berbeda. Selisih ditahan; periksa pasangannya.",
     ),
     "warn_semantics": (
         "Change withheld. Review altered types, codes or labels in",
@@ -135,6 +139,10 @@ TEXT = {
     "warn_entered": (
         "New eligibility does not supply a historical answer.",
         "Responden yang baru memenuhi syarat belum tentu memiliki jawaban historis.",
+    ),
+    "warn_small_groups": (
+        "Group breakdown withheld: a cell is below the requested minimum.",
+        "Rincian kelompok ditahan: ada sel di bawah batas minimum.",
     ),
     "warn_empty": (
         "An estimate has no valid answers.",

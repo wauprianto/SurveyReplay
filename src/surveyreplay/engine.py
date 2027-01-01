@@ -5,11 +5,21 @@ from __future__ import annotations
 import hashlib
 from collections import Counter
 from dataclasses import dataclass, field
+from fractions import Fraction
 from graphlib import CycleError, TopologicalSorter
 
 from . import __version__
 from .forms import Form, compare, load_form, read, responses
-from .logic import ReplayError, both, compile_rule, evaluate, number, refs, truth
+from .logic import (
+    ReplayError,
+    both,
+    compile_rule,
+    evaluate,
+    number,
+    refs,
+    report_number,
+    truth,
+)
 
 NUMERIC = {"decimal", "integer", "calculate"}
 SUPPORTED = NUMERIC | {
@@ -41,7 +51,7 @@ def validated(raw, kind, choices):
         return "missing", None
     if kind in {"integer", "decimal"}:
         x = number(raw)
-        if x is None or (kind == "integer" and not x.is_integer()):
+        if x is None or (kind == "integer" and x.denominator != 1):
             return "invalid", None
         return "valid", x
     if kind == "select_one" and raw not in choices:
@@ -145,9 +155,9 @@ class Plan:
 @dataclass
 class Summary:
     counts: Counter = field(default_factory=Counter)
-    eligible_weight: float = 0
-    weight: float = 0
-    total: float = 0
+    eligible_weight: Fraction = Fraction(0)
+    weight: Fraction = Fraction(0)
+    total: Fraction = Fraction(0)
 
     def add(self, result, weight, positive, kind):
         if result.visible is not True:
@@ -158,6 +168,8 @@ class Summary:
         self.counts["required_missing"] += int(result.required_missing)
         if result.status != "valid":
             self.counts[result.status] += 1
+            if number(self.eligible_weight) is None:
+                raise ReplayError("Numeric range limit in eligible weight")
             return
         if positive is None:
             value = number(result.value)
@@ -170,7 +182,7 @@ class Summary:
                 value = int(positive in str(raw).split())
             elif kind in {"integer", "decimal"} or (
                 kind == "calculate"
-                and isinstance(raw, (int, float))
+                and isinstance(raw, (int, float, Fraction))
                 and not isinstance(raw, bool)
             ):
                 value = int(number(positive) == raw)
@@ -180,8 +192,15 @@ class Summary:
         self.counts["valid"] += 1
         self.weight += weight
         self.total += weight * value
-        if number(self.total) is None:
-            raise ReplayError("Numeric overflow in weighted outcome")
+        if any(
+            number(v) is None for v in (self.total, self.weight, self.eligible_weight)
+        ):
+            raise ReplayError("Numeric range limit in weighted outcome")
+
+    def estimate(self, binary):
+        return (
+            (self.total / self.weight) * (100 if binary else 1) if self.weight else None
+        )
 
     def finish(self, binary):
         keys = [
@@ -195,16 +214,18 @@ class Summary:
             "unchecked",
         ] + (["positive"] if binary else [])
         output = {key: self.counts[key] for key in keys}
-        output["weight_eligible"] = self.eligible_weight
-        output["weight_valid"] = self.weight
-        output["weighted_sum"] = self.total
-        output["estimate"] = (
-            (self.total / self.weight) * (100 if binary else 1) if self.weight else None
-        )
+        output["weight_eligible"] = report_number(self.eligible_weight)
+        output["weight_valid"] = report_number(self.weight)
+        output["weighted_sum"] = report_number(self.total)
+        estimate = self.estimate(binary)
+        output["estimate"] = report_number(estimate) if estimate is not None else None
         if binary and self.eligible_weight:
             low = self.total / self.eligible_weight
             high = low + (1 - self.weight / self.eligible_weight)
-            output["bounds"] = [low * 100, min(1, high) * 100]
+            output["bounds"] = [
+                report_number(low * 100),
+                report_number(min(Fraction(1), high) * 100),
+            ]
         return output
 
 
@@ -230,9 +251,10 @@ class Paired:
         b = self.after.finish(binary)
         delta = None
         if not blocked and a["estimate"] is not None and b["estimate"] is not None:
-            delta = b["estimate"] - a["estimate"]
-            if number(delta) is None:
-                raise ReplayError("Estimate difference exceeds numeric range")
+            # Subtract the underlying exact estimates before JSON conversion.
+            delta = report_number(
+                self.after.estimate(binary) - self.before.estimate(binary)
+            )
         return {
             "n": self.flow.total(),
             "before": a,
@@ -261,7 +283,15 @@ def _columns(form, headers):
 
 
 def audit(
-    before, after, data=None, *, target=None, positive=None, weight=None, group=None
+    before,
+    after,
+    data=None,
+    *,
+    target=None,
+    positive=None,
+    weight=None,
+    group=None,
+    min_group_size=None,
 ):
     """Return a serializable, aggregate-only form comparison or indicator report.
 
@@ -283,13 +313,24 @@ def audit(
         "groups": [],
         "result": None,
     }
-    if a.id and b.id and a.id != b.id:
+    mismatch = bool(a.id and b.id and a.id != b.id)
+    if mismatch:
         info["warnings"].append("form_id")
+    if min_group_size is not None and (
+        not group
+        or type(min_group_size) is not int
+        or not 2 <= min_group_size <= 100_000
+    ):
+        raise ReplayError(
+            "Minimum group size requires a group and an integer in 2..100000"
+        )
     if data is not None:
         inputs["data"] = read(data)
     info["sha256"] = {k: hashlib.sha256(v).hexdigest() for k, v in inputs.items()}
     if data is None:
-        if any(v is not None for v in (target, positive, weight, group)):
+        if any(
+            v is not None for v in (target, positive, weight, group, min_group_size)
+        ):
             raise ReplayError("Replay options need response data")
         return info
     if not target or any(target not in f.fields for f in (a, b)):
@@ -319,8 +360,12 @@ def audit(
             choices = form.fields[target]["choices"]
             if choices and positive not in choices:
                 raise ReplayError("Positive code must exist in both forms")
-            if kind in {"integer", "decimal"} and number(positive) is None:
-                raise ReplayError("Numeric outcome needs a numeric positive code")
+            if kind in {"integer", "decimal"}:
+                code = number(positive)
+                if code is None or (kind == "integer" and code.denominator != 1):
+                    raise ReplayError(
+                        "Numeric outcome needs a valid numeric positive code"
+                    )
     binary = positive is not None
     info["options"] = {
         "target": target,
@@ -329,11 +374,21 @@ def audit(
         "group": group,
         "metric": "proportion" if binary else "mean",
     }
+    if min_group_size is not None:
+        info["options"]["min_group_size"] = min_group_size
+    info["numeric_policy"] = "bounded_exact_rational_then_json_number"
     deps = set(old.nodes) | set(new.nodes) | covered
     info["blocked_by"] = sorted(
         {c["field"] for c in changes if c["field"] in deps and c["change"] in SEMANTIC}
     )
     rows = responses(inputs["data"])
+    planned_nodes = (
+        len(old.nodes) + len(new.nodes) + sum(len(plan.nodes) for plan in extra)
+    )
+    if len(rows) * planned_nodes > 10_000_000:
+        raise ReplayError(
+            "Replay exceeds the row-by-rule work budget; narrow the input"
+        )
     headers = set(rows[0])
     mapping = _columns(a, headers)
     if target not in mapping and not a.fields[target]["calculation"]:
@@ -354,8 +409,8 @@ def audit(
     totals = Paired()
     groups = {}
     for i, record in enumerate(rows, 2):
-        w = number(record[weight]) if weight else 1.0
-        if w is None or w <= 0 or w > 1e100:
+        w = number(record[weight]) if weight else Fraction(1)
+        if w is None or w <= 0 or w > 10**100:
             raise ReplayError(f"Response row {i}: weight must be finite in (0, 1e100]")
         row = {k: record[v] for k, v in mapping.items() if k in deps}
         original = old.run(row)
@@ -373,11 +428,47 @@ def audit(
                     )
                 groups[label] = Paired()
             groups[label].add(*pair)
-    info["result"] = totals.finish(binary, info["blocked_by"])
-    info["groups"] = [
-        {"label": label, **summary.finish(binary, info["blocked_by"])}
-        for label, summary in groups.items()
-    ]
+    blocked = mismatch or bool(info["blocked_by"])
+    info["result"] = totals.finish(binary, blocked)
+
+    # Suppress the entire breakdown if a group has a small denominator or
+    # nonzero outcome cell; partial suppression can reveal values by subtraction.
+    def small(summary):
+        counts = [summary.flow.total(), *(n for n in summary.flow.values() if n)]
+        for side in (summary.before, summary.after):
+            counts.extend(side.counts[key] for key in ("eligible", "valid"))
+            counts.extend(
+                side.counts[key]
+                for key in (
+                    "missing",
+                    "required_missing",
+                    "invalid",
+                    "unchecked",
+                    "unknown",
+                    "outside",
+                )
+                if side.counts[key]
+            )
+            if binary:
+                counts.extend(
+                    n
+                    for n in (
+                        side.counts["positive"],
+                        side.counts["valid"] - side.counts["positive"],
+                    )
+                    if n
+                )
+        return any(n < min_group_size for n in counts)
+
+    if min_group_size is not None and any(
+        small(summary) for summary in groups.values()
+    ):
+        info["warnings"].append("small_groups")
+    else:
+        info["groups"] = [
+            {"label": label, **summary.finish(binary, blocked)}
+            for label, summary in groups.items()
+        ]
     if info["blocked_by"]:
         info["warnings"].append("semantics")
     if missing_fields:
