@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Verify only, or explicitly publish a separately approved alpha tag
+        description: Verify only, or explicitly publish a separately approved beta tag
         type: choice
         options: [verify, testpypi, pypi]
         default: verify
@@ -44,7 +44,7 @@ jobs:
           commit="$(git rev-parse HEAD)"
           if [[ "$MODE" != verify ]]; then
             [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REPOSITORY" == wauprianto/SurveyReplay ]]
-            [[ "$GITHUB_REF" == refs/tags/v0.1.0a3 ]]
+            [[ "$GITHUB_REF" == refs/tags/v0.2.0b1 ]]
             [[ "$APPROVED_SHA" =~ ^[0-9a-f]{40}$ && "$APPROVED_SHA" == "$commit" && "$GITHUB_SHA" == "$commit" ]]
             git merge-base --is-ancestor "$commit" origin/main
           fi
@@ -67,7 +67,7 @@ jobs:
             check="$RUNNER_TEMP/release-check/bin"
             "$check/python" -m pip install "$artifact"
             "$check/python" -m pip check
-            "$check/python" -c 'from importlib.metadata import version; import surveyreplay; assert version("surveyreplay") == surveyreplay.__version__ == "0.1.0a3"'
+            "$check/python" -c 'from importlib.metadata import version; import surveyreplay; assert version("surveyreplay") == surveyreplay.__version__ == "0.2.0b1"'
             "$check/surveyreplay" demo --format html > "$RUNNER_TEMP/preview.html"
             grep -q '45%' "$RUNNER_TEMP/preview.html"
           done
@@ -99,7 +99,7 @@ jobs:
     needs: validate-release
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.mode == 'testpypi' &&
-      github.repository == 'wauprianto/SurveyReplay' && github.ref == 'refs/tags/v0.1.0a3'
+      github.repository == 'wauprianto/SurveyReplay' && github.ref == 'refs/tags/v0.2.0b1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -128,8 +128,8 @@ jobs:
           cd transfer
           [[ "$(cat COMMIT.txt)" == "$GITHUB_SHA" ]]
           [[ "$(find dist -maxdepth 1 -type f | wc -l)" == 2 ]]
-          test -f dist/surveyreplay-0.1.0a3-py3-none-any.whl
-          test -f dist/surveyreplay-0.1.0a3.tar.gz
+          test -f dist/surveyreplay-0.2.0b1-py3-none-any.whl
+          test -f dist/surveyreplay-0.2.0b1.tar.gz
           sha256sum -c SHA256SUMS.txt
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
@@ -141,7 +141,7 @@ jobs:
     needs: validate-release
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.mode == 'pypi' &&
-      github.repository == 'wauprianto/SurveyReplay' && github.ref == 'refs/tags/v0.1.0a3'
+      github.repository == 'wauprianto/SurveyReplay' && github.ref == 'refs/tags/v0.2.0b1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -171,8 +171,8 @@ jobs:
           cd transfer
           [[ "$(cat COMMIT.txt)" == "$GITHUB_SHA" ]]
           [[ "$(find dist -maxdepth 1 -type f | wc -l)" == 2 ]]
-          test -f dist/surveyreplay-0.1.0a3-py3-none-any.whl
-          test -f dist/surveyreplay-0.1.0a3.tar.gz
+          test -f dist/surveyreplay-0.2.0b1-py3-none-any.whl
+          test -f dist/surveyreplay-0.2.0b1.tar.gz
           sha256sum -c SHA256SUMS.txt
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:

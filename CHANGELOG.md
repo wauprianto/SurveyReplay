@@ -23,3 +23,11 @@ Pratinjau awal kode sumber. Bandingkan XLSForm atau JSON, simulasikan aturan pad
 - Separate manually approved TestPyPI/PyPI Trusted Publishing preparation from source releases. Verify-only is the default.
 - Validate tag, commit, build contents, installation and SHA-256 manifest before any approved publishing job.
 - No new analysis engine functionality or registry publication in this candidate.
+
+## 0.2.0b1 — Local Beta candidate (unreleased)
+
+- Preserve explicit all-missing CSV records; do not trust optional workbook sheet dimensions to hide form identity or choice metadata.
+- Reject unsafe aggregate magnitudes and exact fractional outputs rounded to integers.
+- Normalize top-level form keys consistently and reject whitespace in multi-select codes.
+- Add generated exact-reference and boundary regressions.
+- Prepare an exact-version release gate; registry publication and environment changes require separate approval.

@@ -4,7 +4,7 @@
 
 [![Verify SurveyReplay](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)
-![Alpha](https://img.shields.io/badge/alpha-0.1.0a3-6754dc)
+![Beta candidate](https://img.shields.io/badge/beta_candidate-0.2.0b1-6754dc)
 [![MIT](https://img.shields.io/badge/license-MIT-087962)](LICENSE)
 
 **How much can a survey estimate move when only the questionnaire changes?**
@@ -14,7 +14,7 @@ SurveyReplay compares two XLSForms and applies both sets of rules to the same hi
 
 In the synthetic example, 200 respondents leave the eligible group, including 50 who said yes. The estimate rises even though every recorded answer stays fixed. Use this check **before a new survey wave** or when reviewing breaks in a time series.
 
-> 0.1.0a3 is a source candidate for release-pipeline verification. No package registry publication is implied. See [release procedure](docs/release.md).
+> 0.2.0b1 is a **local beta candidate**, not a registry release. The published [0.1.0a3 Alpha](https://pypi.org/project/surveyreplay/0.1.0a3/) remains available. See [release procedure](docs/release.md), [candidate validation](docs/beta-validation.md) and [ecosystem drafts](docs/expansion/README.md).
 
 ## Try it locally
 
@@ -70,7 +70,7 @@ assert report["result"]["delta"] == 5
 print(render(report, "text", "en").decode())
 ```
 
-## What the alpha covers
+## What the candidate covers
 
 | Task | Included |
 |---|---|
@@ -80,7 +80,7 @@ print(render(report, "text", "en").decode())
 | Delivery | Local browser UI with two languages and two themes, Python API, CLI, offline HTML, PDF, JSON and text |
 | Data sources | XLSForm or JSON, UTF-8 CSV/TSV or XLSX, optional read-only KoboToolbox and ODK Central downloads |
 
-**Scope.** This alpha interprets a documented subset of XLSForm. Repeats need preprocessing. Unknown expressions on the indicator path stop replay. A newly eligible respondent may have no historical answer. A changed label, type or code list on the relevant path suppresses the difference pending review. The tool does not predict new answers or establish causal effects. See [methods and limits](docs/methods.en.md).
+**Scope.** This candidate interprets a documented subset of XLSForm. Repeats need preprocessing. Unknown expressions on the indicator path stop replay. A newly eligible respondent may have no historical answer. A changed label, type or code list on the relevant path suppresses the difference pending review. The tool does not predict new answers or establish causal effects. See [methods and limits](docs/methods.en.md).
 
 **Privacy.** The analysis runs locally. Only explicit `kobo` and `odk` commands connect to your server. Reports contain form content, input digests and optional group labels. Review small cells before sharing. See [security](SECURITY.md).
 

@@ -9,6 +9,7 @@ import re
 import zipfile
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
+from itertools import chain
 from pathlib import Path
 
 from defusedxml.ElementTree import iterparse
@@ -69,7 +70,9 @@ def mappings(rows, *, max_rows, sheet, rectangular=False):
         values = [cell(v) for v in line]
         if rectangular and values and len(values) != len(headers):
             raise ReplayError(f"{sheet} row {i}: inconsistent column count")
-        if not any(values):
+        # An explicit rectangular CSV record (e.g. ",,") is a row
+        # with missing values, not a physical blank separator line.
+        if not any(values) and not (rectangular and values):
             continue
         if any(values[len(headers) :]):
             raise ReplayError(f"{sheet} row {i}: values without headers")
@@ -204,14 +207,19 @@ def workbook(data: bytes, *, forms: bool) -> dict[str, list]:
                             )
                         yield [c.value for c in row]
 
-                if (
-                    sheet.max_row == 1
-                    and sheet.max_column == 1
-                    and key in {"settings", "choices"}
-                ):
-                    continue
+                # Do not trust the declared worksheet dimensions to decide
+                # whether settings/choices are absent. A false A1 dimension
+                # must not silently hide form identity or choice metadata.
+                rows = lines()
+                if key in {"settings", "choices"}:
+                    first = next(rows, [])
+                    if not any(cell(v) for v in first):
+                        if any(any(cell(v) for v in row) for row in rows):
+                            raise ReplayError(f"{key}: data without headers")
+                        continue
+                    rows = chain([first], rows)
                 output[key] = list(
-                    mappings(lines(), max_rows=10000 if forms else MAX_ROWS, sheet=key)
+                    mappings(rows, max_rows=10000 if forms else MAX_ROWS, sheet=key)
                 )
                 if not forms:
                     break
@@ -333,6 +341,7 @@ def parse_form(obj: dict) -> Form:
     keys = [k.strip() for k in obj if isinstance(k, str)]
     if len(keys) != len(obj) or "" in keys or len(set(keys)) != len(keys):
         raise ReplayError("Duplicate or invalid normalized form keys")
+    obj = {key.strip(): value for key, value in obj.items()}
     lists = {}
     for row in _clean(obj.get("choices", []), "choices"):
         key = row.get("list_name") or row.get("list name")
@@ -369,6 +378,12 @@ def parse_form(obj: dict) -> Form:
             if len(parts) != 2 or parts[1] not in lists:
                 raise ReplayError(f"{name}: supply a single, existing choice list")
             choices = lists[parts[1]]
+            if kind.startswith("select_multiple ") and any(
+                len(code.split()) != 1 for code in choices
+            ):
+                raise ReplayError(
+                    f"{name}: multi-select choice codes cannot contain whitespace"
+                )
         fields[name] = {
             "type": kind,
             "labels": labels(row),

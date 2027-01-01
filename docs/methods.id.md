@@ -56,4 +56,6 @@ Versi ini memakai sebagian aturan XLSForm untuk memeriksa data historis. Perband
 
 Simpan berkas masukan, perintah, laporan JSON, dan ID commit secara privat agar pemeriksaan dapat diulang.
 
-Versi 0.1.0a2 menghitung literal desimal, bobot, hasil, dan selisih dengan rasional eksak terbatas (128 digit, eksponen ≤500, magnitudo ≤10³⁰⁰, pembilang/penyebut ≤4096 bit). Tampilan JSON dibulatkan ke float kecuali integer aman; underflow nonnol dan integer agregat di luar ±(2⁵³−1) ditolak. ID formulir berbeda menahan selisih. Opsi `min_group_size` (CLI `--min-group-size`, 2–100000) menahan seluruh rincian kelompok jika satu sel atau denominator kecil; tidak menganonimkan keseluruhan laporan.
+Engine menghitung literal desimal, bobot, hasil, dan selisih dengan rasional eksak terbatas (128 digit, eksponen ≤500, magnitudo ≤10³⁰⁰, pembilang/penyebut ≤4096 bit). Tampilan JSON dibulatkan ke float kecuali integer aman; underflow nonnol, magnitudo agregat di luar ±(2⁵³−1), dan pecahan yang dibulatkan menjadi bilangan bulat (termasuk batas 100% palsu) ditolak. ID formulir berbeda menahan selisih. Opsi `min_group_size` (CLI `--min-group-size`, 2–100000) menahan seluruh rincian kelompok jika satu sel atau denominator kecil; tidak menganonimkan keseluruhan laporan.
+
+Baris CSV eksplisit berisi kolom kosong dihitung sebagai rekaman hilang, sedangkan baris kosong pemisah diabaikan. Baris XLSX tanpa nilai tidak bisa dibedakan dari spasi tata letak; gunakan kunci baris nonidentitas saat mengekspor rekaman yang seluruh nilainya hilang.

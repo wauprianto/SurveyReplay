@@ -4,7 +4,7 @@
 
 [![Verifikasi SurveyReplay](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)
-![Alfa](https://img.shields.io/badge/alfa-0.1.0a3-6754dc)
+![Kandidat Beta](https://img.shields.io/badge/kandidat_beta-0.2.0b1-6754dc)
 [![MIT](https://img.shields.io/badge/lisensi-MIT-087962)](LICENSE)
 
 **Seberapa besar hasil survei bisa berubah ketika hanya aturan kuesionernya yang diubah?**
@@ -68,7 +68,7 @@ assert laporan["result"]["delta"] == 5
 print(render(laporan, "text", "id").decode())
 ```
 
-## Kemampuan versi alfa
+## Kemampuan kandidat
 
 | Kebutuhan | Fitur |
 |---|---|
@@ -78,7 +78,7 @@ print(render(laporan, "text", "id").decode())
 | Hasil kerja | Studio lokal dengan dua bahasa dan tema, API Python, CLI, HTML luring, PDF, JSON, dan teks |
 | Sumber data | XLSForm atau JSON, CSV/TSV UTF-8 atau XLSX, unduhan opsional dari KoboToolbox dan ODK Central |
 
-**Cakupan.** Versi alfa mendukung sebagian sintaks XLSForm. Grup berulang perlu disiapkan terlebih dahulu. Ekspresi yang tidak didukung pada jalur indikator akan menghentikan simulasi. Responden baru mungkin tidak memiliki jawaban historis. Perubahan label, tipe, atau daftar kode pada jalur indikator menahan selisih sampai ditinjau. Alat ini tidak memprediksi jawaban baru maupun membuktikan hubungan sebab akibat. Baca [metode dan batasan](docs/methods.id.md).
+**Cakupan.** Kandidat ini mendukung sebagian sintaks XLSForm. Grup berulang perlu disiapkan terlebih dahulu. Ekspresi yang tidak didukung pada jalur indikator akan menghentikan simulasi. Responden baru mungkin tidak memiliki jawaban historis. Perubahan label, tipe, atau daftar kode pada jalur indikator menahan selisih sampai ditinjau. Alat ini tidak memprediksi jawaban baru maupun membuktikan hubungan sebab akibat. Baca [metode dan batasan](docs/methods.id.md).
 
 **Privasi.** Analisis berlangsung di perangkat sendiri. Hanya perintah `kobo` dan `odk` yang menghubungi server pilihan pengguna. Laporan memuat isi formulir, sidik berkas, dan label kelompok jika dipilih. Periksa kelompok kecil sebelum membagikan laporan. Baca [panduan keamanan](SECURITY.md#bahasa-indonesia).
 
@@ -92,4 +92,4 @@ print(render(laporan, "text", "id").decode())
 Tersedia dengan [lisensi MIT](LICENSE). Proyek komunitas independen tanpa afiliasi dengan KoboToolbox atau ODK.
 
 
-Versi 0.1.0a3 adalah kandidat sumber untuk validasi jalur rilis. Belum tersedia sebagai publikasi registry; lihat [prosedur rilis](docs/release.md).
+Versi 0.2.0b1 adalah **kandidat Beta lokal**, belum diterbitkan. [0.1.0a3 Alpha](https://pypi.org/project/surveyreplay/0.1.0a3/) tetap tersedia; lihat [prosedur rilis](docs/release.md), [validasi kandidat](docs/beta-validation.md) dan [rancangan ekosistem](docs/expansion/README.md).
