@@ -1,0 +1,25 @@
+{
+  "title": "SurveyReplay",
+  "upload_type": "software",
+  "description": "SurveyReplay compares questionnaire versions and replays a documented subset of XLSForm rules against fixed historical responses. This metadata is a draft. It does not assert design-based inference, causal effects, or support for all XLSForm operations.",
+  "creators": [
+    {
+      "name": "Wau, Prianto Sanema"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "XLSForm",
+    "survey methodology",
+    "reproducibility",
+    "descriptive statistics"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/wauprianto/SurveyReplay",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

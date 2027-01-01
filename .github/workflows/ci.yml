@@ -49,6 +49,11 @@ jobs:
       - run: python -m build
       - run: python -m twine check --strict dist/*
       - run: python tools/verify_dist.py
+      - name: Chromium desktop and mobile Studio smoke-test
+        run: |
+          python -m pip install ".[studio]" playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          python tools/verify_studio.py
       - name: Smoke-test both package formats
         run: |
           for pkg in dist/*.whl dist/*.tar.gz; do

@@ -94,14 +94,17 @@ def number(value: Any) -> Fraction | None:
 
 
 def report_number(value: Fraction) -> int | float:
-    """JSON numeric presentation; never erase a nonzero or unsafe integer."""
+    """JSON numeric presentation; reject unsafe magnitudes and integral rounding."""
     if value.denominator == 1 and abs(value.numerator) <= 2**53 - 1:
         return value.numerator
     result = float(value)
     if (
         not math.isfinite(result)
         or (value and not result)
-        or (value.denominator == 1 and abs(value.numerator) > 2**53 - 1)
+        or abs(value) > 2**53 - 1
+        # A fractional exact result must not be presented as an integer
+        # (notably a proportion or bound spuriously equal to 100%).
+        or (value.denominator != 1 and result.is_integer())
     ):
         raise ReplayError(
             "Aggregate is outside safe JSON numeric range; rescale inputs"

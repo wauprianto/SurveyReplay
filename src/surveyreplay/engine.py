@@ -165,11 +165,11 @@ class Summary:
             return
         self.counts["eligible"] += 1
         self.eligible_weight += weight
+        if number(self.eligible_weight) is None:
+            raise ReplayError("Numeric range limit in eligible weight")
         self.counts["required_missing"] += int(result.required_missing)
         if result.status != "valid":
             self.counts[result.status] += 1
-            if number(self.eligible_weight) is None:
-                raise ReplayError("Numeric range limit in eligible weight")
             return
         if positive is None:
             value = number(result.value)

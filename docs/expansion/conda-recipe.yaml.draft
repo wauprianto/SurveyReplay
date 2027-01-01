@@ -1,0 +1,53 @@
+# DRAFT ONLY — not a buildable or submitted conda-forge recipe.
+# Replace the version/hash using the verified, separately approved stable sdist.
+context:
+  version: "__APPROVED_STABLE_VERSION__"
+
+package:
+  name: surveyreplay
+  version: ${{ version }}
+
+source:
+  url: https://pypi.org/packages/source/s/surveyreplay/surveyreplay-${{ version }}.tar.gz
+  sha256: "__VERIFIED_STABLE_SDIST_SHA256__"
+
+build:
+  number: 0
+  noarch: python
+  script: python -m pip install . --no-deps --no-build-isolation -vv
+  python:
+    entry_points:
+      - surveyreplay = surveyreplay.cli:main
+
+requirements:
+  host:
+    - python >=3.11
+    - pip
+    - setuptools >=77
+    - wheel
+  run:
+    - python >=3.11
+    - openpyxl >=3.1.5,<4
+    - defusedxml >=0.7.1,<1
+    - jinja2 >=3.1.6,<4
+
+tests:
+  - python:
+      imports:
+        - surveyreplay
+      pip_check: true
+  - script:
+      - surveyreplay --help
+      - surveyreplay demo --format text
+
+about:
+  homepage: https://github.com/wauprianto/SurveyReplay
+  repository: https://github.com/wauprianto/SurveyReplay
+  documentation: https://github.com/wauprianto/SurveyReplay/tree/main/docs
+  summary: Descriptive replay of questionnaire changes on fixed historical responses.
+  license: MIT
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - wauprianto
