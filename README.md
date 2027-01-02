@@ -2,12 +2,13 @@
 
 **Compare survey questionnaires. Replay historical answers. Explain changes in indicators.**
 
-[**Bahasa Indonesia**](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/README.id.md) · [User guide](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/guide.en.md) · [Methods](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/methods.en.md) · [Releases](https://github.com/wauprianto/SurveyReplay/releases) · [Contribute](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/CONTRIBUTING.md)
+[**Bahasa Indonesia**](https://github.com/wauprianto/SurveyReplay/blob/main/README.id.md) · [User guide](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/guide.en.md) · [Methods](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/methods.en.md) · [Releases](https://github.com/wauprianto/SurveyReplay/releases) · [Contribute](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/CONTRIBUTING.md)
 
 [![PyPI](https://img.shields.io/pypi/v/surveyreplay)](https://pypi.org/project/surveyreplay/)
 [![CI](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)](https://pypi.org/project/surveyreplay/)
 [![MIT](https://img.shields.io/badge/license-MIT-087962)](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/LICENSE)
+[![DOI: 10.5281/zenodo.25887478](https://zenodo.org/badge/DOI/10.5281/zenodo.25887478.svg)](https://doi.org/10.5281/zenodo.25887478)
 
 SurveyReplay is an offline-first Python toolkit for evaluating how revisions to XLSForms affect estimates using the **same historical records**. It helps researchers distinguish a changed eligibility rule or questionnaire from a changed answer, making revisions easier to audit and reproduce.
 
@@ -107,8 +108,27 @@ Processing happens locally except explicit connector downloads. Report metadata,
 
 The [1.1.0 GitHub release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.0) includes independently checked synthetic examples, CI matrix, Chromium desktop/mobile viewport and R bridge checks. This does not establish live connector, physical device, full accessibility or all survey methodology validation.
 
+## Research citation and distribution
+
+| Channel | Status |
+| --- | --- |
+| [PyPI 1.1.1](https://pypi.org/project/surveyreplay/1.1.1/) | Stable Python core |
+| [GitHub v1.1.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1) | Immutable source release |
+| [Zenodo 1.1.1](https://zenodo.org/records/25887478) | Public MIT-licensed source archive |
+| [conda-forge PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480) | Submitted; not yet published on the conda-forge channel |
+
+If you use SurveyReplay 1.1.1 in research, cite **the exact version used**:
+
+> Wau, P. S. (2027). *SurveyReplay: Survey Auditing and Reproducibility Toolkit* (Version 1.1.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25887478
+
+- **Version 1.1.1 DOI:** [10.5281/zenodo.25887478](https://doi.org/10.5281/zenodo.25887478) identifies the exact archived release (first published 1 January 2027 UTC).
+- **All-versions concept DOI:** [10.5281/zenodo.25887477](https://doi.org/10.5281/zenodo.25887477) identifies the evolving archive series, not a substitute for the version DOI in reproducible research.
+- [CITATION.cff](https://github.com/wauprianto/SurveyReplay/blob/main/CITATION.cff) provides machine-readable citation metadata. [Archive verification evidence](https://github.com/wauprianto/SurveyReplay/blob/main/docs/expansion/zenodo-1.1.1-publication.md) records DataCite registration and the source checksum.
+
+The Zenodo archive contains source and synthetic examples, not actual respondents' records. A DOI identifies an archived artifact; it does not certify methodology or research outcomes. These documentation updates postdate the 1.1.1 release; the published GitHub and PyPI artifacts are unchanged.
+
 ## Documentation and project
 
-[Core API contract](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/api-contract.md) · [Changelog](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/CHANGELOG.md) · [Security](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/SECURITY.md) · [Ecosystem roadmap](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/ecosystem-roadmap.md) · [Issues](https://github.com/wauprianto/SurveyReplay/issues)
+[Core API contract](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/api-contract.md) · [Changelog](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/CHANGELOG.md) · [Security](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/SECURITY.md) · [Ecosystem roadmap](https://github.com/wauprianto/SurveyReplay/blob/main/docs/ecosystem-roadmap.md) · [Issues](https://github.com/wauprianto/SurveyReplay/issues)
 
 Maintained by Prianto Sanema Wau. MIT-licensed independent community project, not affiliated with KoboToolbox or ODK. Contributions of synthetic reproducible cases and documentation improvements are welcome. [Sponsor development](https://github.com/sponsors/wauprianto).

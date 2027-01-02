@@ -1,11 +1,14 @@
 # SurveyReplay 1.1.1: conda-forge preparation
 
-**Local build only. Not submitted, accepted, reserved, or published.** This
+**Status update:** [staged-recipes PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480)
+was submitted after separate owner approval and is awaiting external review.
+No public channel package or feedstock is claimed. The original below
+records local build and pre-submission evidence. This
 version-specific directory is independent of the historical 1.0.0 rehearsal.
 The Python core is Stable; optional Studio and PDF support are experimental
 and intentionally not dependencies of this recipe.
 
-## Submission candidate
+## Submitted recipe (original preparation instructions)
 
 The only staged-recipes submission content is
 `recipes/surveyreplay/recipe.yaml` in this directory. Copy that directory into
@@ -75,7 +78,7 @@ experimental extras or add unreviewed native dependencies.
   installation and synthetic CLI results above are Rattler's independent
   test environments.
 
-## Remaining external gates
+## Original pre-submission gates (historical)
 
 - Maintainer `wauprianto` must explicitly accept ongoing maintenance
   responsibility and community review obligations.
@@ -91,3 +94,10 @@ experimental extras or add unreviewed native dependencies.
   No public fork, PR, feedstock, package upload, account or setting was
   created in this preparation. Do not advertise a conda installation
   command from the public channel until it actually exists.
+
+## Current remaining gates
+
+Review/acceptance by conda-forge, feedstock creation, build/upload of actual
+channel artifacts and independently verified installation remain necessary.
+Passing PR checks is not registry publication; do not advertise a public
+conda-forge installation command until the package exists.

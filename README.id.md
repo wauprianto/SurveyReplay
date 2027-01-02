@@ -2,12 +2,13 @@
 
 **Bandingkan kuesioner. Putar ulang jawaban historis. Jelaskan perubahan indikator.**
 
-[**English**](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/README.md) · [Panduan](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/guide.id.md) · [Metode](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/methods.id.md) · [Rilis](https://github.com/wauprianto/SurveyReplay/releases) · [Kontribusi](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/CONTRIBUTING.md#bahasa-indonesia)
+[**English**](https://github.com/wauprianto/SurveyReplay/blob/main/README.md) · [Panduan](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/guide.id.md) · [Metode](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/methods.id.md) · [Rilis](https://github.com/wauprianto/SurveyReplay/releases) · [Kontribusi](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/CONTRIBUTING.md#bahasa-indonesia)
 
 [![PyPI](https://img.shields.io/pypi/v/surveyreplay)](https://pypi.org/project/surveyreplay/)
 [![CI](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)](https://pypi.org/project/surveyreplay/)
 [![MIT](https://img.shields.io/badge/lisensi-MIT-087962)](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/LICENSE)
+[![DOI: 10.5281/zenodo.25887478](https://zenodo.org/badge/DOI/10.5281/zenodo.25887478.svg)](https://doi.org/10.5281/zenodo.25887478)
 
 SurveyReplay adalah toolkit Python offline-first untuk mengukur dampak revisi XLSForm terhadap indikator menggunakan **data historis yang sama**. Peneliti dapat membedakan perubahan aturan kelayakan dan kuesioner dari perubahan jawaban serta mereproduksi pemeriksaan.
 
@@ -105,8 +106,27 @@ Pemrosesan berlangsung di perangkat sendiri kecuali unduhan konektor eksplisit. 
 
 [Rilis GitHub 1.1.0](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.0) memiliki validasi contoh sintetis independen, matriks CI, Chromium desktop/mobile viewport dan bridge R. Ini bukan validasi konektor live, perangkat fisik, seluruh aksesibilitas, atau seluruh metode survei.
 
+## Sitasi penelitian dan distribusi
+
+| Kanal | Status |
+| --- | --- |
+| [PyPI 1.1.1](https://pypi.org/project/surveyreplay/1.1.1/) | Core Python Stable |
+| [GitHub v1.1.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1) | Rilis sumber versi tetap |
+| [Zenodo 1.1.1](https://zenodo.org/records/25887478) | Arsip kode sumber publik, lisensi MIT |
+| [conda-forge PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480) | Diajukan; belum diterbitkan ke kanal conda-forge |
+
+Jika menggunakan SurveyReplay 1.1.1 dalam penelitian, sitasi **versi yang digunakan**:
+
+> Wau, P. S. (2027). *SurveyReplay: Survey Auditing and Reproducibility Toolkit* (Versi 1.1.1) [Perangkat lunak komputer]. Zenodo. https://doi.org/10.5281/zenodo.25887478
+
+- **DOI versi 1.1.1:** [10.5281/zenodo.25887478](https://doi.org/10.5281/zenodo.25887478), menunjuk arsip rilis yang tepat (tanggal publikasi pertama: 1 Januari 2027 UTC).
+- **DOI seluruh versi:** [10.5281/zenodo.25887477](https://doi.org/10.5281/zenodo.25887477), menunjuk seri arsip yang dapat bertambah dan bukan pengganti DOI versi dalam penelitian reproducible.
+- [CITATION.cff](https://github.com/wauprianto/SurveyReplay/blob/main/CITATION.cff) menyediakan metadata sitasi yang dapat dibaca mesin. [Bukti verifikasi arsip](https://github.com/wauprianto/SurveyReplay/blob/main/docs/expansion/zenodo-1.1.1-publication.md) mencatat DOI terdaftar di DataCite dan checksum sumber.
+
+Arsip Zenodo memuat kode dan contoh sintetis, bukan data responden asli. DOI mengidentifikasi artefak yang diarsipkan; bukan sertifikasi metode atau hasil penelitian. Dokumentasi ini ditambahkan setelah rilis 1.1.1; arsip rilis GitHub dan PyPI yang telah diterbitkan tetap tidak berubah.
+
 ## Dokumentasi dan proyek
 
-[Kontrak API core](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/api-contract.md) · [Riwayat perubahan](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/CHANGELOG.md) · [Keamanan](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/SECURITY.md) · [Roadmap ekosistem](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/ecosystem-roadmap.md) · [Isu](https://github.com/wauprianto/SurveyReplay/issues)
+[Kontrak API core](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/docs/api-contract.md) · [Riwayat perubahan](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/CHANGELOG.md) · [Keamanan](https://github.com/wauprianto/SurveyReplay/blob/v1.1.1/SECURITY.md) · [Roadmap ekosistem](https://github.com/wauprianto/SurveyReplay/blob/main/docs/ecosystem-roadmap.md) · [Isu](https://github.com/wauprianto/SurveyReplay/issues)
 
 Dikelola oleh Prianto Sanema Wau. Proyek komunitas independen berlisensi MIT tanpa afiliasi dengan KoboToolbox atau ODK. Kontribusi contoh sintetis reproducible dan dokumentasi disambut baik. [Dukung pengembangan](https://github.com/sponsors/wauprianto).
