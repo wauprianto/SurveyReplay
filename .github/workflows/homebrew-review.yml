@@ -1,0 +1,116 @@
+name: Homebrew native verification only
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - packaging/homebrew/**
+      - .github/workflows/homebrew-review.yml
+permissions:
+  contents: read
+
+jobs:
+  native-homebrew:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/surveyreplay-homebrew-111'
+    name: Homebrew local formula (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            prefix: /home/linuxbrew/.linuxbrew
+          - runner: macos-15
+            prefix: /opt/homebrew
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    env:
+      CHECKED_SHA: ${{ github.event.pull_request.head.sha }}
+      BREW_PREFIX_EXPECTED: ${{ matrix.prefix }}
+      FORMULA: ci-local/surveyreplay-review/surveyreplay
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_ENV_HINTS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Prepare actual Homebrew supported-prefix local-only tap
+        id: prepare
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CHECKED_SHA"
+          test -x "$BREW_PREFIX_EXPECTED/bin/brew"
+          eval "$("$BREW_PREFIX_EXPECTED/bin/brew" shellenv)"
+          echo "$BREW_PREFIX_EXPECTED/bin" >> "$GITHUB_PATH"
+          echo "$BREW_PREFIX_EXPECTED/sbin" >> "$GITHUB_PATH"
+          test "$(brew --prefix)" = "$BREW_PREFIX_EXPECTED"
+          brew --version
+          brew tap-new --no-git ci-local/surveyreplay-review
+          tap_path=$(brew --repo ci-local/surveyreplay-review)
+          mkdir -p "$tap_path/Formula"
+          cp packaging/homebrew/stable-1.1.1/Formula/surveyreplay.rb "$tap_path/Formula/surveyreplay.rb"
+          cmp packaging/homebrew/stable-1.1.1/Formula/surveyreplay.rb "$tap_path/Formula/surveyreplay.rb"
+          ruby -c "$tap_path/Formula/surveyreplay.rb"
+          # Trust only the exact copied and reviewed local formula on this ephemeral runner.
+          brew trust --formula "$FORMULA"
+          brew info --json=v2 --formula "$FORMULA" > "$RUNNER_TEMP/brew-info.json"
+          python3 - <<'PY'
+          import json, os
+          f = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "brew-info.json")))["formulae"][0]
+          assert f["versions"]["stable"] == "1.1.1"
+          assert f["urls"]["stable"]["checksum"] == "eb200fff46b590027f90aa816e952f398a77ea0e85247b379446aaff21671630"
+          PY
+      - name: Actual Homebrew source install (no bottle or publication)
+        id: install
+        timeout-minutes: 15
+        run: brew install --formula --build-from-source "$FORMULA"
+      - name: Actual installed formula test and exact version
+        if: steps.install.outcome == 'success'
+        id: test
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          brew test "$FORMULA"
+          prefix=$(brew --prefix "$FORMULA")
+          # Homebrew's virtualenv helper removes pip after installation. Verify
+          # the installed runtime itself, not a nonexistent installer command.
+          "$prefix/libexec/bin/python" - <<'PY'
+          from importlib import import_module, metadata, util
+          from packaging.requirements import Requirement
+          from packaging.utils import canonicalize_name
+          expected = {"surveyreplay": "1.1.1", "defusedxml": "0.7.1", "et-xmlfile": "2.0.0",
+                      "openpyxl": "3.1.5", "markupsafe": "3.0.4", "jinja2": "3.1.6"}
+          build_tools = {"packaging": "26.4", "setuptools": "84.2.1", "wheel": "0.48.0", "flit-core": "3.12.0"}
+          actual = {canonicalize_name(d.metadata["Name"]): d.version for d in metadata.distributions()}
+          assert all(actual.get(n) == v for n, v in expected.items()), actual
+          assert all((expected | build_tools).get(n) == v for n, v in actual.items()), actual
+          for n in expected:
+              for raw in metadata.requires(n) or []:
+                  req = Requirement(raw)
+                  if req.marker is None or req.marker.evaluate({"extra": ""}):
+                      v = actual.get(canonicalize_name(req.name))
+                      assert v is not None and req.specifier.contains(v, prereleases=True), (n, raw, v)
+          for module in ("surveyreplay", "defusedxml", "et_xmlfile", "openpyxl", "markupsafe", "jinja2"):
+              import_module(module)
+          for module in ("pip", "PIL", "fastapi"):
+              assert util.find_spec(module) is None, module
+          print("Verified installed core metadata, dependencies, imports and no pip/Pillow/FastAPI:", actual)
+          PY
+          test "$("$prefix/bin/surveyreplay" --version)" = "surveyreplay 1.1.1"
+      # Run the separate policy checks even if an earlier installation failed;
+      # their own non-zero status remains a red verification gate.
+      - name: Homebrew formula audit (strict and online)
+        if: always() && steps.prepare.outcome == 'success'
+        timeout-minutes: 5
+        run: brew audit --strict --online --formula "$FORMULA"
+      - name: Homebrew formula style
+        if: always() && steps.prepare.outcome == 'success'
+        timeout-minutes: 4
+        run: brew style --formula "$FORMULA"
+      - name: Homebrew livecheck
+        if: always() && steps.prepare.outcome == 'success'
+        timeout-minutes: 3
+        run: brew livecheck --formula "$FORMULA"
