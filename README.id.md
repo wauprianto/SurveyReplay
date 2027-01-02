@@ -39,6 +39,8 @@ py -3.12 -m venv .venv
 
 Sesuaikan interpreter yang tersedia. Cek versi di [PyPI](https://pypi.org/project/surveyreplay/#history). Untuk instalasi dari kode sumber, pilih arsip rilis GitHub [v1.1.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1), ekstrak, lalu jalankan `python -m pip install .` pada folder hasil ekstraksi.
 
+Untuk CLI inti di macOS atau Linux, ikuti [panduan tap Homebrew proyek](https://github.com/wauprianto/homebrew-surveyreplay#install). Tap ini memasang CLI 1.1.1 tanpa Studio dan PDF. Jalankan `surveyreplay demo --format json` untuk memeriksa hasilnya.
+
 ## Mulai cepat
 
 ```sh
@@ -77,7 +79,7 @@ print(render(laporan, "text", "id").decode())
 | Desain survei eksperimental | Estimator stratifikasi/klaster dengan asumsi ultimate PSU with-replacement dan poststratifikasi sel gabungan; bukan FPC, raking umum atau varians pascakalibrasi |
 | Review eksperimental | Snapshot agregat, timeline hash lokal dan laporan berbagian; bukan kolaborasi terautentikasi |
 | Studio / PDF eksperimental | UI lokal dwibahasa, tema terang/gelap, replay individu sintetis, hasil unggahan agregat saja |
-| SDK R | Bridge [packages/r](https://github.com/wauprianto/SurveyReplay/tree/v1.1.1/packages/r) Alpha 0.2.x dengan versi independen, belum dirilis ke CRAN |
+| SDK R | [surveyreplayr 0.3.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) tersedia di GitHub. Tag Python v1.1.1 menyertakan sumber R 0.2.x Alpha terdahulu. Paket R belum terbit di CRAN. |
 
 Core menerima formulir XLSForm/XLSX atau JSON dan data historis CSV/TSV UTF-8 atau XLSX. Konektor baca-saja KoboToolbox dan ODK Central opsional membutuhkan akses layanan yang diizinkan. Kompatibilitas live belum diklaim.
 
@@ -113,7 +115,9 @@ Pemrosesan berlangsung di perangkat sendiri kecuali unduhan konektor eksplisit. 
 | [PyPI 1.1.1](https://pypi.org/project/surveyreplay/1.1.1/) | Core Python Stable |
 | [GitHub v1.1.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1) | Rilis sumber versi tetap |
 | [Zenodo 1.1.1](https://zenodo.org/records/25887478) | Arsip kode sumber publik, lisensi MIT |
-| [conda-forge PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480) | Diajukan; belum diterbitkan ke kanal conda-forge |
+| [Homebrew](https://github.com/wauprianto/homebrew-surveyreplay) | Tap proyek untuk CLI inti. [CI Linux dan macOS](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53254799956) lulus. |
+| [SDK R 0.3.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) | Unduh arsip R dari GitHub. Fungsi analisis memerlukan Python yang dikonfigurasi terpisah. |
+| [conda-forge PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480) | [Build Linux, macOS, dan Windows](https://github.com/conda-forge/staged-recipes/pull/36480/checks) lulus. Menunggu tinjauan. Paket belum terbit di kanal publik. |
 
 Jika menggunakan SurveyReplay 1.1.1 dalam penelitian, sitasi **versi yang digunakan**:
 

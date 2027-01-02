@@ -1,6 +1,8 @@
-# SurveyReplay R SDK — 0.3.0 Beta candidate
+# SurveyReplay R SDK 0.3.0 Beta
 
-This prototype keeps the SurveyReplay Python engine as the sole source of
+Download `surveyreplayr_0.3.0.tar.gz` and `SHA256SUMS.txt` from the [GitHub prerelease](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta). Check the archive against the manifest before installing it with `install.packages("surveyreplayr_0.3.0.tar.gz", repos = NULL, type = "source")` after installing `jsonlite` and `processx`. Use `replay_overview()` to read a saved report in R alone. Engine calls need the Python setup below.
+
+This R package keeps the SurveyReplay Python engine as the sole source of
 statistical calculations. It is not on CRAN or R-universe, and is not a
 replacement for the R survey-analysis ecosystem.
 
@@ -67,9 +69,9 @@ percentage points. The fixture is not real research data.
   all schema 1. Report version must match the subprocess version probe.
   Engine upgrades require fresh fixtures and compatibility tests. Python
   1.1.1 compatibility does not make the R package Stable; the R SDK remains
-  the Beta 0.3.0 candidate with an independently reviewed release gate.
+  a separate Beta release.
 
-## New in 0.3.0 Beta candidate
+## New in 0.3.0 Beta
 
 Run static form diagnostics using the Python 1.1.0 or 1.1.1 engine:
 
@@ -98,7 +100,7 @@ metadata and raw records. Its small aggregate counts can still disclose
 information. Inspect the full report and provenance before sharing.
 
 0.3.0 uses a numeric version compatible with R package version syntax. Beta
-is the explicit maturity label, not a CRAN prerelease or public release;
+describes the GitHub prerelease. There is no CRAN release.
 Python core 1.1.1 and its published artifacts are unchanged.
 
 ## Tests
@@ -133,12 +135,11 @@ occur during package tests or examples.
    including path encodings, process timeout/cleanup, and independently
    validated survey cases. Confirm all dependencies resolve without paid
    services. Verify package naming, provenance and maintainer obligations.
-5. Obtain explicit owner approval for any distribution. No submission, new
-   registry, DOI, or release is part of this local prototype.
+5. Obtain owner approval before submitting to CRAN. The GitHub Beta has its own version and no separate DOI.
 
 ## Bahasa Indonesia
 
-Paket R ini adalah prototipe untuk menjalankan engine SurveyReplay Python
+Unduh [surveyreplayr 0.3.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) dari GitHub dan cocokkan arsip dengan `SHA256SUMS.txt`. Fungsi `replay_overview()` dapat membaca laporan yang tersimpan tanpa Python. Fungsi analisis menjalankan engine SurveyReplay Python
 secara lokal. Siapkan Python dan paket engine yang sesuai secara manual.
 Gunakan replay_diff() untuk membandingkan dua formulir dan replay_audit()
 untuk mengukur perubahan pada data historis yang sama. Tidak ada komputasi
@@ -199,7 +200,7 @@ Recheck before submitting.
 See [CRAN repository policy](https://cran.r-project.org/web/packages/policies.html),
 [submission checklist](https://cran.r-project.org/web/packages/submission_checklist.html),
 and [external software guidance](https://cran.r-project.org/web/packages/external_libs.html).
-The Beta candidate uses an existing repository noreply address, not a
+The Beta uses an existing repository noreply address, not a
 verified public maintainer contact. An owner-approved, monitored address,
 current R-devel/Windows/macOS checks, external Python runtime review and
 CRAN incoming review remain publication gates. No package, email or account
@@ -222,4 +223,4 @@ checklist is 22 December 2026–7 January 2027. Recheck policy before submission
 
 For the underlying Python research software, cite Wau (2027),
 <https://doi.org/10.5281/zenodo.25887478>. This DOI identifies the archived
-Python 1.1.1 release, not this R Beta candidate.
+Python 1.1.1 release, not the separate R Beta.
