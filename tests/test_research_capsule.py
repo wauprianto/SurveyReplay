@@ -6,8 +6,9 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
-from surveyreplay import ReplayError
+from surveyreplay import ReplayError, __version__
 from surveyreplay.cli import main
 from surveyreplay.research import (
     MAX_CAPSULE_BYTES,
@@ -30,6 +31,7 @@ class ResearchCapsuleTests(unittest.TestCase):
             self.assertEqual(archive.namelist(), sorted(archive.namelist()))
             manifest = json.loads(archive.read("manifest.json"))
             self.assertTrue(manifest["synthetic"])
+            self.assertEqual(manifest["engine_version"], __version__)
             self.assertEqual(
                 set(manifest["files"]), set(archive.namelist()) - {"manifest.json"}
             )
@@ -62,6 +64,14 @@ class ResearchCapsuleTests(unittest.TestCase):
         ):
             with self.assertRaises(ReplayError):
                 verify_research_capsule(blob)
+
+    def test_verification_is_version_scoped(self):
+        # A scientific match is not an exact archive match across versions.
+        with patch("surveyreplay.research.__version__", "1.5.0rc1"):
+            historical_identity = research_capsule()
+        self.assertNotEqual(historical_identity, self.blob)
+        with self.assertRaises(ReplayError):
+            verify_research_capsule(historical_identity)
 
     def test_cli_file_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as d:

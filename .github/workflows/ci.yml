@@ -104,10 +104,11 @@ jobs:
       - name: Check resolved core and optional runtime environments
         run: |
           set -e
-          for profile in core studio; do
+          for profile in core studio test; do
             python -m venv "$RUNNER_TEMP/$profile"
             requirement=.
             if [[ "$profile" == studio ]]; then requirement=".[studio]"; fi
+            if [[ "$profile" == test ]]; then requirement=".[test]"; fi
             "$RUNNER_TEMP/$profile/bin/python" -m pip install "$requirement"
             "$RUNNER_TEMP/$profile/bin/python" -m pip check
             "$RUNNER_TEMP/$profile/bin/python" -m pip freeze --exclude surveyreplay > "$RUNNER_TEMP/$profile.txt"
@@ -123,4 +124,5 @@ jobs:
             ${{ runner.temp }}/*-audit.json
             ${{ runner.temp }}/core.txt
             ${{ runner.temp }}/studio.txt
+            ${{ runner.temp }}/test.txt
           if-no-files-found: error
