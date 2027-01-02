@@ -1,6 +1,6 @@
-# SurveyReplay R SDK 0.4.0 Beta candidate
+# SurveyReplay R SDK 0.4.0 Beta
 
-The currently published R package remains 0.3.0 Beta (Python 1.1.1). Download `surveyreplayr_0.3.0.tar.gz` and `SHA256SUMS.txt` from the [GitHub prerelease](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta). Check the archive against the manifest before installing it with `install.packages("surveyreplayr_0.3.0.tar.gz", repos = NULL, type = "source")` after installing `jsonlite` and `processx`. Use `replay_overview()` to read a saved report in R alone. Engine calls need the Python setup below. The local candidate must be installed from the checkout; the published 0.3.0 does not support Python 1.5.0.
+Download `surveyreplayr_0.4.0.tar.gz` and `SHA256SUMS.txt` from the [GitHub Beta release](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta). Verify the archive against the manifest. The published file is 35,454 bytes with SHA-256 `5f631137df304a968c75ef64892bf223ea282857b3dfb98627d0b2a52d0f0d7a`. Install `jsonlite` and `processx`, then run `install.packages("surveyreplayr_0.4.0.tar.gz", repos = NULL, type = "source")` from the download directory. Use `replay_overview()` to read a saved report in R alone. Engine calls require the Python setup below.
 
 This R package keeps the SurveyReplay Python engine as the sole source of
 statistical calculations. It is not on CRAN or R-universe, and is not a
@@ -10,8 +10,7 @@ replacement for the R survey-analysis ecosystem.
 
 - R >= 4.1; R dependencies: jsonlite and processx.
 - Python >= 3.11, with exactly **SurveyReplay 0.2.0b1, 0.2.0rc1, 1.0.0, 1.1.0, 1.1.1 or 1.5.0**
-  installed in a dedicated environment. The recommended engine for new users
-  for this candidate is [public Python 1.5.0](https://pypi.org/project/surveyreplay/1.5.0/); [Python 1.1.1](https://pypi.org/project/surveyreplay/1.1.1/) remains supported;
+  installed in a dedicated environment. The recommended engine for new users is [public Python 1.5.0](https://pypi.org/project/surveyreplay/1.5.0/); [Python 1.1.1](https://pypi.org/project/surveyreplay/1.1.1/) remains supported;
   the older allowlist is retained for existing reviewed installations, not a
   recommendation to install prerelease engines. The compatibility allowlist must be reviewed
   again with every new engine version before adding it.
@@ -67,12 +66,11 @@ percentage points. The fixture is not real research data.
   tests or publish report contents with the software.
 - Compatibility is explicitly limited to Python 0.2.0b1, 0.2.0rc1, 1.0.0, 1.1.0, 1.1.1 and 1.5.0,
   all schema 1. Report version must match the subprocess version probe.
-  Engine upgrades require fresh fixtures and compatibility tests. Python 1.5.0 compatibility does not make the R package Stable; the R SDK remains a separate Beta candidate.
+  Engine upgrades require fresh fixtures and compatibility tests. Python 1.5.0 compatibility does not make the R package Stable; the R SDK has its own Beta release.
 
 ## 0.4.0 Beta compatibility
 
-The candidate extends the exact version allowlist, not the numerical engine or
-report schema. The Python 1.5.0 Research Capsule may be run using the Python
+This release adds Python 1.5.0 to the list of compatible versions. The numerical engine and report schema are unchanged. The Python 1.5.0 Research Capsule may be run using the Python
 SDK or CLI; no R capsule wrapper is included.
 
 ## Diagnostics and local overview (introduced in 0.3.0 Beta)
@@ -103,9 +101,7 @@ recalculation or hash verification. It excludes labels, group details, form
 metadata and raw records. Its small aggregate counts can still disclose
 information. Inspect the full report and provenance before sharing.
 
-0.4.0 uses a numeric version compatible with R package version syntax. Beta
-describes this candidate, not a published release. There is no CRAN release.
-Existing published Python and R artifacts are unchanged.
+0.4.0 uses a numeric version compatible with R package version syntax. The GitHub release is marked Beta. The package has not been submitted to CRAN.
 
 ## Tests
 
@@ -143,15 +139,14 @@ occur during package tests or examples.
 
 ## Bahasa Indonesia
 
-Versi R yang sudah dirilis tetap [surveyreplayr 0.3.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) dari GitHub dan cocokkan arsip dengan `SHA256SUMS.txt`. Kandidat lokal 0.4.0 mendukung Python tepat 1.5.0 dan mempertahankan 1.1.1; instal dari checkout secara eksplisit. Fungsi `replay_overview()` dapat membaca laporan yang tersimpan tanpa Python. Fungsi analisis menjalankan engine SurveyReplay Python
+Unduh `surveyreplayr_0.4.0.tar.gz` dan `SHA256SUMS.txt` dari [rilis GitHub 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta). Cocokkan SHA-256 sebelum menginstal. Versi ini mendukung Python SurveyReplay 1.5.0 dan tetap kompatibel dengan 1.1.1. Fungsi `replay_overview()` dapat membaca laporan tersimpan tanpa Python. Fungsi analisis menjalankan mesin SurveyReplay Python
 secara lokal. Siapkan Python dan paket engine yang sesuai secara manual.
 Gunakan replay_diff() untuk membandingkan dua formulir dan replay_audit()
 untuk mengukur perubahan pada data historis yang sama. Tidak ada komputasi
 statistik terpisah di R, instalasi otomatis, unggahan, maupun akses konektor.
 Hasil adalah list R yang mempertahankan struktur JSON engine. Periksa
 peringatan, batasan metodologi, dan keamanan data sebelum membagikan hasil.
-CRAN belum diajukan; validasi lintas sistem operasi dan persetujuan pemilik
-masih diperlukan.
+Pengujian GitHub telah lulus di Linux, Windows, dan macOS. Pengajuan ke CRAN masih memerlukan pemeriksaan lanjutan dan persetujuan pemilik.
 
 ## Experimental design integration (0.2.0 Alpha candidate)
 

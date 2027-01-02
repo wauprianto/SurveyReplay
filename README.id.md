@@ -52,7 +52,7 @@ surveyreplay research-bundle -o out/research.zip
 surveyreplay research-verify out/research.zip
 ```
 
-Gunakan versi dan lingkungan Python/dependensi yang sama untuk verifikasi kapsul historis: 1.5.0 sengaja menolak kapsul 1.5.0rc1 meskipun hasil ilmiah sama. Gunakan [pre-release RC](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0rc1) untuk arsip RC. Lihat [panduan kapsul](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/docs/research-capsule.md) dan [checklist tujuh target](https://github.com/wauprianto/SurveyReplay/blob/main/docs/research-1.5-status.md). Homebrew menyediakan 1.5.0. SDK R 0.3.0 Beta yang telah dirilis dan resep conda-forge yang masih ditinjau tetap mengacu Python 1.1.1.
+Gunakan versi dan lingkungan Python/dependensi yang sama untuk verifikasi kapsul historis: 1.5.0 sengaja menolak kapsul 1.5.0rc1 meskipun hasil ilmiah sama. Gunakan [pre-release RC](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0rc1) untuk arsip RC. Lihat [panduan kapsul](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/docs/research-capsule.md) dan [checklist tujuh target](https://github.com/wauprianto/SurveyReplay/blob/main/docs/research-1.5-status.md). Homebrew menyediakan 1.5.0. [SDK R 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) mendukung Python 1.5.0 dan 1.1.1. Pengajuan conda-forge masih menggunakan 1.1.1.
 
 ## Mulai cepat
 
@@ -93,7 +93,7 @@ print(render(laporan, "text", "id").decode())
 | Desain survei eksperimental | Estimator stratifikasi/klaster dengan asumsi ultimate PSU with-replacement dan poststratifikasi sel gabungan; bukan FPC, raking umum atau varians pascakalibrasi |
 | Review eksperimental | Snapshot agregat, timeline hash lokal dan laporan berbagian; bukan kolaborasi terautentikasi |
 | Studio / PDF eksperimental | UI lokal dwibahasa, tema terang/gelap, replay individu sintetis, hasil unggahan agregat saja |
-| SDK R | [surveyreplayr 0.3.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) tersedia di GitHub. [Kandidat sumber SDK R](https://github.com/wauprianto/SurveyReplay/tree/main/packages/r) 0.4.0 Beta menambahkan kompatibilitas Python 1.5.0 yang diuji sambil mempertahankan 1.1.1. Kandidat belum dirilis di GitHub maupun CRAN; perlu CI lintas platform dan persetujuan terpisah. |
+| SDK R | [surveyreplayr 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) tersedia di GitHub. Dukungan Python 1.5.0 dan 1.1.1 telah diuji di Linux, Windows, dan macOS. SDK R belum terbit di CRAN. |
 
 Core menerima formulir XLSForm/XLSX atau JSON dan data historis CSV/TSV UTF-8 atau XLSX. Konektor baca-saja KoboToolbox dan ODK Central opsional membutuhkan akses layanan yang diizinkan. Kompatibilitas live belum diklaim.
 
@@ -133,8 +133,9 @@ Pemrosesan berlangsung di perangkat sendiri kecuali unduhan konektor eksplisit. 
 | [Zenodo 1.5.0](https://zenodo.org/records/25892851) | Arsip kode sumber tepat, lisensi MIT; [bukti verifikasi](https://github.com/wauprianto/SurveyReplay/blob/main/docs/expansion/zenodo-1.5.0-publication.md) |
 | [Zenodo 1.1.1](https://zenodo.org/records/25887478) | Arsip kode sumber publik, lisensi MIT |
 | [Homebrew](https://github.com/wauprianto/homebrew-surveyreplay) | Tap proyek untuk CLI inti dan Kapsul Penelitian 1.5.0. [CI Linux dan macOS](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53274182774) lulus. |
+| [SDK R 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) | [Panduan instalasi](https://github.com/wauprianto/SurveyReplay/blob/main/packages/r/README.md) dan verifikasi arsip. Siapkan Python secara terpisah untuk analisis. |
 | [SDK R 0.3.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) | Unduh arsip R dari GitHub. Fungsi analisis memerlukan Python yang dikonfigurasi terpisah. |
-| [conda-forge PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480) | [Build Linux, macOS, dan Windows](https://github.com/conda-forge/staged-recipes/pull/36480/checks) lulus. Menunggu tinjauan. Paket belum terbit di kanal publik. |
+| [conda-forge PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480) | [Build Linux, macOS, dan Windows](https://github.com/conda-forge/staged-recipes/pull/36480/checks) lulus untuk 1.1.1. [Uji paket 1.5.0](https://github.com/wauprianto/SurveyReplay/tree/main/docs/expansion/conda-stable-1.5.0) dilakukan terpisah. Paket masih menunggu peninjauan kanal. |
 
 Jika menggunakan SurveyReplay dalam penelitian, sitasi **versi yang digunakan**:
 

@@ -52,7 +52,7 @@ surveyreplay research-bundle -o out/research.zip
 surveyreplay research-verify out/research.zip
 ```
 
-Install the matching version and resolved Python/dependency environment to verify a historical capsule: 1.5.0 deliberately rejects 1.5.0rc1 capsules even when the scientific results agree. Use the [RC pre-release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0rc1) for RC archives. See the [capsule guide](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/docs/research-capsule.md) and [seven-target checklist](https://github.com/wauprianto/SurveyReplay/blob/main/docs/research-1.5-status.md). Homebrew now provides 1.5.0. The released R SDK 0.3.0 Beta and pending conda-forge recipe still reference Python 1.1.1.
+Install the matching version and resolved Python/dependency environment to verify a historical capsule: 1.5.0 deliberately rejects 1.5.0rc1 capsules even when the scientific results agree. Use the [RC pre-release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0rc1) for RC archives. See the [capsule guide](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/docs/research-capsule.md) and [seven-target checklist](https://github.com/wauprianto/SurveyReplay/blob/main/docs/research-1.5-status.md). Homebrew now provides 1.5.0. The [R SDK 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) supports Python 1.5.0 and 1.1.1. The pending conda-forge recipe still targets 1.1.1.
 
 ## Quickstart
 
@@ -95,7 +95,7 @@ print(render(report, "text", "en").decode())
 | Experimental survey design | Explicit stratified/clustered with-replacement ultimate PSU estimator and joint-cell poststratification; no FPC, general raking or post-calibration variance claims |
 | Experimental review | Minimized aggregate snapshots, local hash-linked timeline and sectioned reports; not authenticated collaboration |
 | Experimental Studio / PDF | Local bilingual interface, light/dark themes, synthetic individual replay and aggregate-only uploaded studies |
-| R SDK | [surveyreplayr 0.3.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) is available on GitHub. The separate [R SDK source candidate](https://github.com/wauprianto/SurveyReplay/tree/main/packages/r) 0.4.0 Beta adds reviewed Python 1.5.0 compatibility while retaining 1.1.1. It is not a GitHub release or CRAN package; cross-platform CI and separate approval are required. |
+| R SDK | [surveyreplayr 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) is available on GitHub. Its bridge was tested with Python 1.5.0 and 1.1.1 on Linux, Windows and macOS. CRAN submission remains pending. |
 
 The core accepts XLSForm/XLSX or JSON forms, and UTF-8 CSV/TSV or XLSX historical records. Optional explicit read-only KoboToolbox and ODK Central download commands require your own authorized service access; live connector compatibility is not claimed.
 
@@ -135,8 +135,9 @@ The [1.1.0 GitHub release](https://github.com/wauprianto/SurveyReplay/releases/t
 | [Zenodo 1.5.0](https://zenodo.org/records/25892851) | Public MIT-licensed exact source archive; [verification evidence](https://github.com/wauprianto/SurveyReplay/blob/main/docs/expansion/zenodo-1.5.0-publication.md) |
 | [Zenodo 1.1.1](https://zenodo.org/records/25887478) | Public MIT-licensed source archive |
 | [Homebrew](https://github.com/wauprianto/homebrew-surveyreplay) | Project tap for the core CLI and Research Capsule 1.5.0. [Linux and macOS CI](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53274182774) passed. |
+| [R SDK 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) | [Installation and archive checks](https://github.com/wauprianto/SurveyReplay/blob/main/packages/r/README.md). Configure a separate Python engine for analysis. |
 | [R SDK 0.3.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) | Download the R archive from GitHub. Analysis functions require a separately configured Python engine. |
-| [conda-forge PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480) | [Linux, macOS and Windows builds](https://github.com/conda-forge/staged-recipes/pull/36480/checks) passed. Awaiting review and channel publication. |
+| [conda-forge PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480) | [Linux, macOS and Windows builds](https://github.com/conda-forge/staged-recipes/pull/36480/checks) passed for 1.1.1. The [separate 1.5.0 package check](https://github.com/wauprianto/SurveyReplay/tree/main/docs/expansion/conda-stable-1.5.0) is independent of the pending channel review. |
 
 If you use SurveyReplay in research, cite **the exact version used**:
 
