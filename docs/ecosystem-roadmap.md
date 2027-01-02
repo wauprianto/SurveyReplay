@@ -14,8 +14,9 @@ Alpha, Beta and RC artifacts remain separate; future releases require approval.
 | RC (compatibility) | 0.2.0rc1 with numerical display, CSV quoting, supported type corrections; 65 local tests | Exact PR/main CI, real desktop/mobile automated browser and advisory review |
 | Stable Python SDK | Published PyPI 1.1.1 core; advanced modules remain experimental | Reviewed schema/API, security, tests and owner-approved release chain |
 | conda-forge / Zenodo | [1.1.1 local conda build and submitted PR](expansion/conda-stable-1.1.1/README.md); [verified public Zenodo record](expansion/zenodo-1.1.1-publication.md) | Conda community review, acceptance, actual channel artifact and install verification; independent checks for future Zenodo versions |
-| R SDK / CRAN | Separate R Alpha package source and compatibility checks, with its own version | Explicit compatible Python versions, independent R tests/check and CRAN policies; no automatic package setup/network in check or ordinary calls |
-| Docker / Homebrew | [Local Docker preparation](../packaging/docker/README.md), [Homebrew draft](../packaging/homebrew/README.md) | Stable source/lock review, actual Docker multiarch runtime and OS scan, actual macOS/Linux Brew validation; owner approval |
+| R SDK / CRAN | [surveyreplayr 0.3.0 Beta on GitHub](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) with a separate release cycle | Explicit compatible Python versions, independent R tests/check and CRAN policies; no automatic package setup/network in check or ordinary calls |
+| Homebrew | [Project tap](https://github.com/wauprianto/homebrew-surveyreplay) for 1.1.1 with [macOS and Linux checks](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53254799956) | Keep resources pinned and verify each version. Homebrew Core inclusion is separate. |
+| Docker | [Candidate checks](https://github.com/wauprianto/SurveyReplay/actions/runs/53250890634) failed on AMD64 and ARM64 | Resolve full-image findings and retest both platforms before publication. |
 | Reproducible research / JOSS | [Offline synthetic dossier](../research/README.md), [manuscript outline](expansion/joss-outline.md) | Independent review, actual research usefulness, citations, limitations, archival stable release and consent before submission |
 | Advanced toolkit (future) | [RC validation/advanced roadmap](rc-validation.md) | New methods require numerical reference validation, privacy/schema review and separate release; 2.0.0 not implemented |
 
@@ -36,7 +37,7 @@ The separate innovation runner covers explicit limited-design variance and a
 fictional three-version aggregate review timeline; neither is field evidence.
 Availability of a recipe, Dockerfile, R package or outline does not establish
 registry acceptance or a production deployment. No actual user records, live
-ODK/Kobo tests, CRAN release, Docker image publication, Homebrew tap or
+ODK/Kobo tests, CRAN release, Docker image publication or
 JOSS submission is implied. Zenodo DOI registration verifies archival identity,
 not scientific validity.
 

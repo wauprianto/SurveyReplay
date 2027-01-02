@@ -39,6 +39,8 @@ py -3.12 -m venv .venv
 
 Use the Python interpreter available on your machine. Registry availability and earlier versions are listed on [PyPI](https://pypi.org/project/surveyreplay/#history). For source installation, choose the corresponding GitHub [v1.1.1 release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1), extract its source archive, and run `python -m pip install .` in the extracted directory.
 
+For the core CLI on macOS or Linux, follow the [project Homebrew tap instructions](https://github.com/wauprianto/homebrew-surveyreplay#install). The tap installs CLI 1.1.1 without Studio or PDF. Run `surveyreplay demo --format json` to check the result.
+
 ## Quickstart
 
 Run a synthetic example or compare exported forms with a historical dataset.
@@ -79,7 +81,7 @@ print(render(report, "text", "en").decode())
 | Experimental survey design | Explicit stratified/clustered with-replacement ultimate PSU estimator and joint-cell poststratification; no FPC, general raking or post-calibration variance claims |
 | Experimental review | Minimized aggregate snapshots, local hash-linked timeline and sectioned reports; not authenticated collaboration |
 | Experimental Studio / PDF | Local bilingual interface, light/dark themes, synthetic individual replay and aggregate-only uploaded studies |
-| R SDK | Independently versioned 0.2.x Alpha bridge under [packages/r](https://github.com/wauprianto/SurveyReplay/tree/v1.1.1/packages/r), not a CRAN release |
+| R SDK | [surveyreplayr 0.3.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) is available on GitHub. Python tag v1.1.1 bundles the older 0.2.x Alpha source. There is no CRAN release. |
 
 The core accepts XLSForm/XLSX or JSON forms, and UTF-8 CSV/TSV or XLSX historical records. Optional explicit read-only KoboToolbox and ODK Central download commands require your own authorized service access; live connector compatibility is not claimed.
 
@@ -115,7 +117,9 @@ The [1.1.0 GitHub release](https://github.com/wauprianto/SurveyReplay/releases/t
 | [PyPI 1.1.1](https://pypi.org/project/surveyreplay/1.1.1/) | Stable Python core |
 | [GitHub v1.1.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1) | Immutable source release |
 | [Zenodo 1.1.1](https://zenodo.org/records/25887478) | Public MIT-licensed source archive |
-| [conda-forge PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480) | Submitted; not yet published on the conda-forge channel |
+| [Homebrew](https://github.com/wauprianto/homebrew-surveyreplay) | Project tap for the core CLI. [Linux and macOS CI](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53254799956) passed. |
+| [R SDK 0.3.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) | Download the R archive from GitHub. Analysis functions require a separately configured Python engine. |
+| [conda-forge PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480) | [Linux, macOS and Windows builds](https://github.com/conda-forge/staged-recipes/pull/36480/checks) passed. Awaiting review and channel publication. |
 
 If you use SurveyReplay 1.1.1 in research, cite **the exact version used**:
 

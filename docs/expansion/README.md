@@ -49,9 +49,9 @@ Alpha/1.0.0 drafts below are retained as historical evidence.
   version and DOI before citing. Avoid duplicate records; use the existing version series.
 - Official docs: https://help.zenodo.org/docs/vcs/describe-software/ and https://developers.zenodo.org/
 
-## R / CRAN wrapper — Alpha source, not submitted
+## R SDK on GitHub and CRAN preparation
 
-The independently versioned Alpha R source implements a thin bridge with
+The [0.3.0 Beta release](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) adds `replay_validate()` and an R-only `replay_overview()` for saved reports. It keeps a bridge with
 explicit user-configured Python. APIs `replay_diff()` / `replay_audit()` and
 experimental `replay_estimate()` / `replay_poststratify()` accept local inputs;
 validate schema and propagate errors. Do not duplicate the statistics engine

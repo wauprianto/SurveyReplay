@@ -2,7 +2,15 @@
 
 **Status update:** [staged-recipes PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480)
 was submitted after separate owner approval and is awaiting external review.
-No public channel package or feedstock is claimed. The original below
+[Eight upstream checks](https://github.com/conda-forge/staged-recipes/pull/36480/checks) passed on the submitted commit `391a5c6`, including the linter and builds for Linux, macOS and Windows. The PyPI source checksum in the PR matches the archive used here. After merge, verify the feedstock build and test the published package in a new environment before announcing availability.
+
+```sh
+conda create -n surveyreplay-111 --override-channels -c conda-forge python=3.11 surveyreplay=1.1.1
+conda run -n surveyreplay-111 surveyreplay --version
+conda run -n surveyreplay-111 surveyreplay demo --format json
+```
+
+The synthetic demo should report 1,000 historical records, 45% before, 50% after and 200 leaving the eligible population. No public channel package or feedstock is claimed. The original below
 records local build and pre-submission evidence. This
 version-specific directory is independent of the historical 1.0.0 rehearsal.
 The Python core is Stable; optional Studio and PDF support are experimental

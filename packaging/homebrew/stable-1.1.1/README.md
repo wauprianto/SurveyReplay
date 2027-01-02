@@ -1,9 +1,6 @@
-# SurveyReplay 1.1.1: local Homebrew tap candidate
+# SurveyReplay 1.1.1 Homebrew verification
 
-**Status:** local candidate only. Neither a public tap nor Homebrew core
-submission, name reservation, bottle or distribution has been created.
-Do not advertise a Homebrew install command as available. The prior 1.0.0
-rehearsal and original incomplete draft are historical and remain unchanged.
+The [project tap](https://github.com/wauprianto/homebrew-surveyreplay#install) now distributes the core CLI. [Public tap CI](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53254799956) passed on Linux and macOS. The local checks and submission plan below describe the earlier rehearsal. They do not describe the live tap.
 
 ## Package scope and exact sources
 

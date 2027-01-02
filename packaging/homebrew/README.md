@@ -1,6 +1,12 @@
-# Homebrew formula preparation
+# Homebrew for SurveyReplay
 
-**Current 1.1.1 source-verified local tap candidate:**
+Install the stable 1.1.1 CLI from the [project-maintained tap](https://github.com/wauprianto/homebrew-surveyreplay#install). The [tap tests](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53254799956) passed on Linux and macOS. The files in this directory document preparation and are retained for comparison.
+
+**Bahasa Indonesia.** Panduan instalasi CLI inti tersedia di [tap proyek](https://github.com/wauprianto/homebrew-surveyreplay#install). Studio dan PDF tetap opsional melalui Python.
+
+## Preparation history
+
+**Original 1.1.1 local tap candidate:**
 [Formula](stable-1.1.1/Formula/surveyreplay.rb),
 [locked sources](stable-1.1.1/sources.lock.json) and
 [validation evidence](stable-1.1.1/README.md). It packages the Stable CLI
