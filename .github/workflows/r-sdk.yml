@@ -85,14 +85,14 @@ jobs:
       - name: Build and check R SDK with actual Python integration
         run: |
           R CMD build packages/r
-          R CMD check --no-manual surveyreplayr_0.2.1.tar.gz
+          R CMD check --no-manual surveyreplayr_0.3.0.tar.gz
           # Warnings or notes are not silently accepted; explicitly require
           # the actual integration test (not the offline-only skip).
           python - <<'PY'
           from pathlib import Path
           import tarfile
 
-          with tarfile.open("surveyreplayr_0.2.1.tar.gz", "r:gz") as archive:
+          with tarfile.open("surveyreplayr_0.3.0.tar.gz", "r:gz") as archive:
               vignette = archive.getmember("surveyreplayr/inst/doc/local-replay.html")
               if vignette.size < 1000:
                   raise SystemExit("Missing built HTML tutorial")
@@ -101,6 +101,8 @@ jobs:
               ("00check.log", "Status: OK"),
               ("tests/integration.Rout", "Actual Python CLI integration passed: 1.1.1"),
               ("tests/offline.Rout", "Offline R SDK tests passed."),
+              ("tests/diagnostics.Rout", "Offline R diagnostics and aggregate overview passed."),
+              ("tests/diagnostics.Rout", "Actual Python logic diagnostics integration passed: 1.1.1"),
               ("tests/design.Rout", "Actual Python experimental design integration passed: 1.1.1"),
               ("tests/design.Rout", "Offline design input, result, version and temporary cleanup checks passed."),
           ):

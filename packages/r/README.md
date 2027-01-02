@@ -1,4 +1,4 @@
-# SurveyReplay R SDK — local alpha 0.2.1 candidate
+# SurveyReplay R SDK — 0.3.0 Beta candidate
 
 This prototype keeps the SurveyReplay Python engine as the sole source of
 statistical calculations. It is not on CRAN or R-universe, and is not a
@@ -8,11 +8,10 @@ replacement for the R survey-analysis ecosystem.
 
 - R >= 4.1; R dependencies: jsonlite and processx.
 - Python >= 3.11, with exactly **SurveyReplay 0.2.0b1, 0.2.0rc1, 1.0.0, 1.1.0 or 1.1.1**
-  installed in a dedicated environment. Install from a trusted checkout,
-  reviewed local wheel or verified registry release. Confirm which specific
-  versions are published before selecting an artifact: an approved 1.1.1
-  Python source candidate does not imply a registry upload. The older public
-  Alpha is not a substitute. The compatibility allowlist must be reviewed
+  installed in a dedicated environment. The recommended engine for new users
+  is the verified [public Python 1.1.1 release](https://pypi.org/project/surveyreplay/1.1.1/);
+  the older allowlist is retained for existing reviewed installations, not a
+  recommendation to install prerelease engines. The compatibility allowlist must be reviewed
   again with every new engine version before adding it.
 - From the repository checkout, install the R package yourself:
 
@@ -68,12 +67,44 @@ percentage points. The fixture is not real research data.
   all schema 1. Report version must match the subprocess version probe.
   Engine upgrades require fresh fixtures and compatibility tests. Python
   1.1.1 compatibility does not make the R package Stable; the R SDK remains
-  Alpha 0.2.1 with an independently reviewed release gate.
+  the Beta 0.3.0 candidate with an independently reviewed release gate.
+
+## New in 0.3.0 Beta candidate
+
+Run static form diagnostics using the Python 1.1.0 or 1.1.1 engine:
+
+    diagnostics <- replay_validate(before, python = python)
+    diagnostics$status
+    diagnostics$issues
+
+This is a supported-subset review, not a full XPath, repeated group or ODK
+runtime validation. Findings expose form field names, not respondent records.
+
+Review an existing aggregate report entirely in R, without invoking Python:
+
+    saved <- jsonlite::fromJSON(
+      system.file("extdata", "expected-audit.json", package = "surveyreplayr"),
+      simplifyVector = FALSE
+    )
+    view <- replay_overview(saved)
+    view$summary
+    view$delta
+    view$comparison_available
+
+This offline view retains counts and estimates and reports whether a comparison
+is withheld. It performs shape and invariant checks but not authentication,
+recalculation or hash verification. It excludes labels, group details, form
+metadata and raw records. Its small aggregate counts can still disclose
+information. Inspect the full report and provenance before sharing.
+
+0.3.0 uses a numeric version compatible with R package version syntax. Beta
+is the explicit maturity label, not a CRAN prerelease or public release;
+Python core 1.1.1 and its published artifacts are unchanged.
 
 ## Tests
 
     R CMD build packages/r
-    R CMD check --no-manual surveyreplayr_0.2.1.tar.gz
+    R CMD check --no-manual surveyreplayr_0.3.0.tar.gz
 
 The default tests use synthetic fixtures and mock execution without needing
 Python. To also test the real installed interpreter, set the test-only
@@ -168,9 +199,27 @@ Recheck before submitting.
 See [CRAN repository policy](https://cran.r-project.org/web/packages/policies.html),
 [submission checklist](https://cran.r-project.org/web/packages/submission_checklist.html),
 and [external software guidance](https://cran.r-project.org/web/packages/external_libs.html).
-The current prototype uses an existing repository noreply address, not a
+The Beta candidate uses an existing repository noreply address, not a
 verified public maintainer contact. An owner-approved, monitored address,
 current R-devel/Windows/macOS checks, external Python runtime review and
 CRAN incoming review remain publication gates. No package, email or account
 was submitted. The bundled HTML tutorial is built offline; install Python
 and any desired engine manually before exercising its illustrative engine calls.
+
+CRAN is not a Beta development registry. Before requesting submission,
+complete R-release/R-devel checks including native Windows/macOS, and
+resolve CRAN's external software requirements (the exact SDK allowlist
+is intentional schema compatibility, not a build dependency, but still
+requires editorial review). Package tests/examples/vignette run offline
+without Python by default. The opt-in actual engine tests are additional,
+not a prerequisite for installing or checking the R package.
+
+The official checklist also requires reviewed maintainer contact, license,
+no significant notes/warnings/errors, and publication-quality software.
+No external submission (including win-builder/R-hub), account creation or
+mail was performed. The winter CRAN closure announced in the official
+checklist is 22 December 2026–7 January 2027. Recheck policy before submission.
+
+For the underlying Python research software, cite Wau (2027),
+<https://doi.org/10.5281/zenodo.25887478>. This DOI identifies the archived
+Python 1.1.1 release, not this R Beta candidate.

@@ -10,7 +10,8 @@
 
 .scalar_text <- function(x, label, nullable = FALSE) {
     if (is.null(x) && nullable) return(NULL)
-    if (!is.character(x) || length(x) != 1L || is.na(x) ||
+    if (!is.character(x) || is.object(x) || !is.null(dim(x)) ||
+        !is.null(names(x)) || length(x) != 1L || is.na(x) ||
         !nzchar(trimws(x)) || grepl("[[:cntrl:]]", x)) {
         .fail(paste0(label, " must be a nonempty character scalar."))
     }
@@ -25,6 +26,9 @@
     }
     x <- tryCatch(normalizePath(path.expand(x), winslash = "/", mustWork = TRUE),
                   error = function(e) .fail(paste0(label, " file does not exist.")))
+    if (startsWith(x, "//") || startsWith(x, "\\\\")) {
+        .fail(paste0(label, " must resolve to a local file, not a UNC share."))
+    }
     if (!isTRUE(utils::file_test("-f", x)) || file.access(x, 4L) != 0L) {
         .fail(paste0(label, " must be a readable regular file."))
     }
@@ -55,7 +59,9 @@
 }
 
 .timeout <- function(timeout) {
-    if (!is.numeric(timeout) || length(timeout) != 1L || !is.finite(timeout) ||
+    if (!is.numeric(timeout) || is.complex(timeout) || is.object(timeout) ||
+        !is.null(dim(timeout)) || !is.null(names(timeout)) ||
+        length(timeout) != 1L || !is.finite(timeout) ||
         timeout < 1 || timeout > 600) {
         .fail("timeout must be between 1 and 600 seconds.")
     }
@@ -64,7 +70,9 @@
 
 .group_size <- function(min_group_size, group) {
     if (is.null(min_group_size)) return(NULL)
-    if (is.null(group) || !is.numeric(min_group_size) ||
+    if (is.null(group) || !is.numeric(min_group_size) || is.complex(min_group_size) ||
+        is.object(min_group_size) || !is.null(dim(min_group_size)) ||
+        !is.null(names(min_group_size)) ||
         length(min_group_size) != 1L || !is.finite(min_group_size) ||
         min_group_size != floor(min_group_size) ||
         min_group_size < 2 || min_group_size > 100000) {
@@ -114,7 +122,8 @@
 .array <- function(x) is.list(x) && is.null(names(x))
 .text <- function(x) is.character(x) && length(x) == 1L && !is.na(x)
 .text_array <- function(x) .array(x) && all(vapply(x, .text, logical(1L)))
-.finite <- function(x) is.numeric(x) && length(x) == 1L && is.finite(x)
+.finite <- function(x) is.numeric(x) && !is.complex(x) && !is.object(x) &&
+    is.null(dim(x)) && is.null(names(x)) && length(x) == 1L && is.finite(x)
 .count <- function(x) .finite(x) && x >= 0 && x == floor(x) && x <= 100000
 .nd <- function(x) is.null(x) || .finite(x)
 .hex <- function(x) .text(x) && grepl("^[a-f0-9]{64}$", x)
@@ -267,16 +276,7 @@
     out <- runner(python, args, dir, timeout)
     if (isTRUE(out$timeout)) .fail("SurveyReplay exceeded the local process timeout.")
     if (!.finished(out)) .fail("SurveyReplay rejected the input or exited unsuccessfully; no report was returned.")
-    if (!isTRUE(utils::file_test("-f", report))) .fail("SurveyReplay produced no report.")
-    size <- file.info(report)$size
-    if (!is.finite(size) || size <= 0 || size > .report_limit) {
-        .fail("SurveyReplay report is empty or exceeds the R SDK size limit.")
-    }
-    # Retain JSON nulls, arrays and object keys rather than flattening them.
-    decoded <- tryCatch(
-        jsonlite::fromJSON(report, simplifyVector = FALSE),
-        error = function(e) .fail("SurveyReplay did not produce valid JSON.")
-    )
+    decoded <- .read_private_report(report, dir)
     .validate_report(decoded, operation, options, engine_version)
 }
 

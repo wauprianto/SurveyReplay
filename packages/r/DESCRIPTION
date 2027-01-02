@@ -1,6 +1,6 @@
 Package: surveyreplayr
 Title: Local Survey Form Auditing and Indicator Replay
-Version: 0.2.1
+Version: 0.3.0
 Authors@R: person("Prianto Sanema", "Wau", role = c("aut", "cre", "cph"),
     email = "63186322+wauprianto@users.noreply.github.com")
 Description: Compare survey form versions and replay indicators on the same
@@ -8,9 +8,11 @@ Description: Compare survey form versions and replay indicators on the same
     Inspect changes in eligibility, weighted indicators, and input provenance
     through structured reports. Experimental functions estimate selected
     survey-design quantities and post-stratification weights using explicitly
-    declared assumptions. The interface invokes an explicitly configured
+    declared assumptions. Static form logic diagnostics and offline aggregate
+    report summaries assist review without independent calculations. The interface invokes an explicitly configured
     Python interpreter without implementing independent statistical
-    calculations or downloading software.
+    calculations or downloading software. The underlying Python research
+    software is described by Wau (2027) <doi:10.5281/zenodo.25887478>.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1)

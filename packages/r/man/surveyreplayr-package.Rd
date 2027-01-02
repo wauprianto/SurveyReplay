@@ -11,6 +11,8 @@ post-stratified weights. There is no independent R statistical engine.
 }
 \details{
 \itemize{
+\item \code{\link{replay_validate}} inspects supported form rules without responses.
+\item \code{\link{replay_overview}} presents a saved aggregate report without Python.
 \item \code{\link{replay_diff}} compares local form snapshots.
 \item \code{\link{replay_audit}} replays a historical response indicator.
 \item \code{\link{replay_estimate}} calculates a limited design-based aggregate.

@@ -47,8 +47,7 @@ timeouts, unsupported versions and unexpected report schemas are errors.
 }
 \details{
 The input paths are passed as argument vectors to the configured interpreter
-without shell command interpolation. Only the form comparison and replay
-commands are exposed; the R SDK does not launch a server, invoke connectors,
+without shell command interpolation. Only fixed local engine commands are exposed; the R SDK does not launch a server, invoke connectors,
 or retrieve remote files. The child process runs in a private temporary
 directory; its report is read into memory and removed on exit. Logs from the
 engine are suppressed to limit inadvertent disclosure of labels and paths.
@@ -65,8 +64,8 @@ before <- system.file("extdata", "before.json", package = "surveyreplayr")
 after <- system.file("extdata", "after.json", package = "surveyreplayr")
 data <- system.file("extdata", "responses.csv", package = "surveyreplayr")
 stopifnot(file.exists(before), file.exists(after), file.exists(data))
-# Only run the engine with an explicitly configured trusted environment.
-if (nzchar(Sys.getenv("SURVEYREPLAY_PYTHON"))) {
+# Run manually only with an explicitly configured trusted environment.
+\dontrun{
 result <- replay_audit(before, after, data, target = "working",
   positive = "yes", weight = "weight")
   result$result$delta

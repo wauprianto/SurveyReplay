@@ -49,6 +49,36 @@ before using results. Group labels and small subgroup counts can reveal private
 information; suppression is not a guarantee of anonymization. The report is
 a retrospective audit, not a causal estimate.
 
+## Review existing reports without Python
+
+The frozen synthetic report can be summarized entirely in R. The overview
+does not recalculate quantities or authenticate provenance, and does not
+copy group labels or record-level details.
+
+```{r overview}
+saved <- jsonlite::fromJSON(
+  system.file("extdata", "expected-audit.json", package = "surveyreplayr"),
+  simplifyVector = FALSE
+)
+view <- replay_overview(saved)
+view$summary
+view$comparison_available
+```
+
+Review the full report and its input hashes before drawing conclusions.
+The compact output still contains counts that can disclose small samples.
+
+The experimental static logic validator uses the explicit local Python
+1.1.0 or 1.1.1 engine, and has no respondent input.
+
+```{r diagnostics, eval=FALSE}
+diagnostics <- replay_validate(before, python = python)
+diagnostics$status
+diagnostics$issues
+```
+
+This validates only the supported rule subset, not full XPath or ODK.
+
 ## Experimental survey-design API
 The synthetic weighted mean below is independently calculable in base R.
 The local engine additionally implements a ratio-linearized with-replacement
