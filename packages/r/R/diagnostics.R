@@ -18,7 +18,7 @@
              error = function(e) .fail("SurveyReplay did not produce valid JSON."))
 }
 
-.logic_versions <- c("1.1.0", "1.1.1", "1.5.0")
+.logic_versions <- c("1.1.0", "1.1.1", "1.5.0", "1.5.1")
 
 .validate_logic_report <- function(x, engine_version) {
     bad <- function() .fail("SurveyReplay returned an unexpected logic report schema.")
@@ -64,7 +64,7 @@
     allowed <- paste("surveyreplay", .logic_versions)
     if (!.finished(probe) || !.text(probe$stdout) ||
         !(trimws(probe$stdout) %in% allowed)) {
-        .fail("Logic validation requires trusted SurveyReplay 1.1.0, 1.1.1 or 1.5.0.")
+        .fail("Logic validation requires trusted SurveyReplay 1.1.0, 1.1.1, 1.5.0 or 1.5.1.")
     }
     version <- .logic_versions[match(trimws(probe$stdout), allowed)]
     output <- file.path(dir, "report.json")

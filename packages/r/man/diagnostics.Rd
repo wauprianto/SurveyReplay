@@ -16,7 +16,7 @@ replay_overview(report)
 \arguments{
   \item{form}{Readable local form file of at most 16 MiB.}
   \item{python}{Absolute path to a trusted Python interpreter with SurveyReplay
-  1.1.0, 1.1.1 or 1.5.0 already installed.}
+  1.1.0, 1.1.1, 1.5.0 or 1.5.1 already installed.}
   \item{timeout}{Maximum seconds per external process, between 1 and 600.}
   \item{report}{A schema-1 indicator replay list returned by
   \code{replay_audit}, or decoded using \code{jsonlite::fromJSON} with

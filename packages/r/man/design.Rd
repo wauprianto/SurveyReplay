@@ -26,7 +26,7 @@ replay_poststratify(weights, cells, unit_ids, population_totals,
   \item{population_totals}{Numeric vector named by cell, with positive totals.}
   \item{min_cell_size}{Minimum sample count per cell, at least two.}
   \item{python}{Absolute path to a trusted Python interpreter with exactly
-    SurveyReplay 1.1.0, 1.1.1 or 1.5.0 installed. No automatic installation.}
+    SurveyReplay 1.1.0, 1.1.1, 1.5.0 or 1.5.1 installed. No automatic installation.}
   \item{timeout}{Timeout per local subprocess in seconds, from 1 to 600.}
 }
 \value{A nested list with exact bridge schema, engine version, operation and

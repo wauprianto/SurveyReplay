@@ -38,7 +38,7 @@ jobs:
           use-public-rspm: false
           install-macos-utils: false
           cran: https://cloud.r-project.org
-      - name: Install exact released Python 1.1.1 and 1.5.0 cores
+      - name: Install exact released Python 1.1.1, 1.5.0 and 1.5.1 cores
         run: |
           python - <<'PY'
           import hashlib
@@ -50,6 +50,7 @@ jobs:
           engines = {
               "1.1.1": "38c2ed90f7c7ad158204a72e6560794a3e63326ba98c23380430aa8693c765bc",
               "1.5.0": "1ed9ee4b90c73576b47048b486701231e36bb1903aca594b2d5954ffe2694f16",
+              "1.5.1": "286546b6d1397b8cd59043fa490d61ada8259caac6cf351e623868c8532dffe2",
           }
           for expected, digest in engines.items():
               venv = pathlib.Path(os.environ["RUNNER_TEMP"]) / f"surveyreplay-r-python-{expected}"
@@ -90,7 +91,7 @@ jobs:
       - name: Install R check dependencies from CRAN
         run: |
           Rscript --vanilla -e 'install.packages(c("jsonlite", "processx", "knitr", "rmarkdown"), repos = "https://cloud.r-project.org", dependencies = NA); stopifnot(requireNamespace("jsonlite", quietly = TRUE), requireNamespace("processx", quietly = TRUE), requireNamespace("knitr", quietly = TRUE), requireNamespace("rmarkdown", quietly = TRUE), rmarkdown::pandoc_available()); print(sessionInfo()); print(packageVersion("jsonlite")); print(packageVersion("processx"))'
-      - name: Build and check R SDK with both actual published Python engines
+      - name: Build and check R SDK offline and with all three exact published Python engines
         run: |
           R CMD build packages/r
           python - <<'PY'
@@ -100,7 +101,7 @@ jobs:
           import subprocess
           import tarfile
 
-          source = Path("surveyreplayr_0.4.0.tar.gz").resolve()
+          source = Path("surveyreplayr_0.4.1.tar.gz").resolve()
           with tarfile.open(source, "r:gz") as archive:
               vignette = archive.getmember("surveyreplayr/inst/doc/local-replay.html")
               if vignette.size < 1000:
@@ -110,24 +111,35 @@ jobs:
           r = shutil.which("R")
           if r is None:
               raise SystemExit("R executable missing")
-          for version in ("1.1.1", "1.5.0"):
+          for version in ("offline", "1.1.1", "1.5.0", "1.5.1"):
               work = Path(f"r-check-{version}").resolve()
               work.mkdir()
-              venv = Path(os.environ["RUNNER_TEMP"]) / f"surveyreplay-r-python-{version}"
-              python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-              env = dict(os.environ, SURVEYREPLAY_TEST_ENGINE_VERSION=version,
-                         SURVEYREPLAY_TEST_PYTHON=str(python))
+              env = dict(os.environ)
+              for key in ("SURVEYREPLAY_PYTHON", "SURVEYREPLAY_TEST_ENGINE_VERSION",
+                          "SURVEYREPLAY_TEST_PYTHON"):
+                  env.pop(key, None)
+              if version != "offline":
+                  venv = Path(os.environ["RUNNER_TEMP"]) / f"surveyreplay-r-python-{version}"
+                  python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+                  env.update(SURVEYREPLAY_TEST_ENGINE_VERSION=version,
+                             SURVEYREPLAY_TEST_PYTHON=str(python))
               subprocess.run([r, "CMD", "check", "--no-manual", str(source)],
                              check=True, cwd=work, env=env)
-              for file, expected in (
+              markers = [
                   ("00check.log", "Status: OK"),
-                  ("tests/integration.Rout", f"Actual Python CLI integration passed: {version}"),
                   ("tests/offline.Rout", "Offline R SDK tests passed."),
                   ("tests/diagnostics.Rout", "Offline R diagnostics and aggregate overview passed."),
-                  ("tests/diagnostics.Rout", f"Actual Python logic diagnostics integration passed: {version}"),
-                  ("tests/design.Rout", f"Actual Python experimental design integration passed: {version}"),
                   ("tests/design.Rout", "Offline design input, result, version and temporary cleanup checks passed."),
-              ):
+              ]
+              if version == "offline":
+                  markers.append(("tests/integration.Rout", "Python integration not requested; set SURVEYREPLAY_TEST_PYTHON explicitly."))
+              else:
+                  markers.extend([
+                      ("tests/integration.Rout", f"Actual Python CLI integration passed: {version}"),
+                      ("tests/diagnostics.Rout", f"Actual Python logic diagnostics integration passed: {version}"),
+                      ("tests/design.Rout", f"Actual Python experimental design integration passed: {version}"),
+                  ])
+              for file, expected in markers:
                   lines = (work / "surveyreplayr.Rcheck" / file).read_text(
                       encoding="utf-8", errors="replace"
                   ).splitlines()

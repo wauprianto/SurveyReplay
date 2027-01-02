@@ -1,18 +1,18 @@
-# Citation for the exact archived v1.5.0 release, not 1.5.1 or subsequent main commits.
-# No version DOI is claimed for 1.5.1. Use the concept DOI for the project collection.
+# Citation for the exact archived v1.5.1 release, not subsequent main commits.
+# Use the concept DOI for the project collection.
 cff-version: 1.2.0
-message: "If you use SurveyReplay 1.5.0, cite this archived version. For all versions, use the concept DOI https://doi.org/10.5281/zenodo.25887477."
+message: "If you use SurveyReplay 1.5.1, cite this archived version. For all versions, use the concept DOI https://doi.org/10.5281/zenodo.25887477."
 title: "SurveyReplay: Survey Auditing and Reproducibility Toolkit"
-version: 1.5.0
-doi: 10.5281/zenodo.25892851
+version: 1.5.1
+doi: 10.5281/zenodo.25901873
 date-released: "2027-01-02"
-commit: 1bc4920c6d01bb10e2431bff8079fe023a629402
+commit: 29c5c23254344c44db53ee1e64d5a2bc4e00019a
 type: software
 authors:
   - given-names: Prianto Sanema
     family-names: Wau
 repository-code: https://github.com/wauprianto/SurveyReplay
-url: https://doi.org/10.5281/zenodo.25892851
+url: https://doi.org/10.5281/zenodo.25901873
 license: MIT
 abstract: >-
   Offline retrospective questionnaire comparison and descriptive replay of

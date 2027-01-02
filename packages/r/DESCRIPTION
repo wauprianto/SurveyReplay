@@ -1,6 +1,6 @@
 Package: surveyreplayr
 Title: Local Survey Form Auditing and Indicator Replay
-Version: 0.4.0
+Version: 0.4.1
 Authors@R: person("Prianto Sanema", "Wau", role = c("aut", "cre", "cph"),
     email = "63186322+wauprianto@users.noreply.github.com")
 Description: Compare survey form versions and replay indicators on the same
@@ -19,7 +19,7 @@ Depends: R (>= 4.1)
 Imports: jsonlite (>= 1.8.0), processx (>= 3.8.0)
 Suggests: knitr, rmarkdown
 VignetteBuilder: knitr
-SystemRequirements: Python (>= 3.11), SurveyReplay Python engine (0.2.0b1, 0.2.0rc1, 1.0.0, 1.1.0, 1.1.1 or 1.5.0; design APIs require 1.1.0, 1.1.1 or 1.5.0)
+SystemRequirements: Python (>= 3.11), SurveyReplay Python engine (0.2.0b1, 0.2.0rc1, 1.0.0, 1.1.0, 1.1.1, 1.5.0 or 1.5.1; design APIs require 1.1.0, 1.1.1, 1.5.0 or 1.5.1)
 URL: https://github.com/wauprianto/SurveyReplay
 BugReports: https://github.com/wauprianto/SurveyReplay/issues
 NeedsCompilation: no

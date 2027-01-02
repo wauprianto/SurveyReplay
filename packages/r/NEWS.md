@@ -1,3 +1,9 @@
+# surveyreplayr 0.4.1 (Beta candidate, not published)
+
+- Extend the reviewed exact core, logic and fixed design bridge allowlists to Python 1.5.1; retain all prior explicitly supported engines.
+- Preserve schema, transport, privacy and numeric behavior; reject mismatched report versions and unreviewed versions (including 1.5.2).
+- Run released-wheel compatibility checks for Python 1.1.1, 1.5.0 and 1.5.1, plus the independent no-engine R check. This does not change the Python distribution or authorize CRAN submission.
+
 # surveyreplayr 0.4.0 ([GitHub Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta))
 
 - Extend only the reviewed engine-version allowlists to exact Python 1.5.0
