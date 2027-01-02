@@ -1,0 +1,20 @@
+{
+  "title": "SurveyReplay: Survey Auditing and Reproducibility Toolkit",
+  "upload_type": "software",
+  "description": "<p>SurveyReplay 1.1.1 is an open-source, offline-first Python toolkit for retrospectively comparing questionnaire versions and replaying a documented subset of XLSForm rules against fixed historical responses. It reports eligibility and denominator changes, descriptive weighted or unweighted estimates, missing outcomes and changes in supported indicator definitions. The Stable core includes the Python API, command-line interface and text, JSON (schema 1) and offline HTML reports. The 1.1.1 release updates documentation and distribution metadata without changing numerical logic or the public API.</p><p>Advanced methodology, normalized single-level repeat units, specified survey-design estimators, local review, Studio and PDF are experimental. Optional Studio/PDF has a documented open Pillow advisory at release verification; the core/HTML path does not depend on Pillow. The independently versioned R bridge is 0.2.1 Alpha. The source includes synthetic examples only, not real survey microdata. Retrospective sensitivity analysis is not causal inference or forecasting, full XLSForm/XPath interpretation or general complex-survey inference. Live KoboToolbox/ODK connectivity is not claimed.</p><p>The source archive corresponds exactly to GitHub tag v1.1.1, commit d763973d54fe7b47056e743f63e7c8a5062c6844. Python distributions of the same version are publicly available on PyPI.</p>",
+  "creators": [
+    {"name": "Wau, Prianto Sanema"}
+  ],
+  "publication_date": "2027-01-01",
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "XLSForm", "survey methodology", "survey auditing", "reproducible research", "descriptive statistics", "questionnaire revision", "Python"
+  ],
+  "related_identifiers": [
+    {"identifier": "https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1", "relation": "isIdenticalTo", "scheme": "url"},
+    {"identifier": "https://pypi.org/project/surveyreplay/1.1.1/", "relation": "isAlternateIdentifier", "scheme": "url"},
+    {"identifier": "https://github.com/wauprianto/SurveyReplay/tree/v1.1.1/docs", "relation": "isDocumentedBy", "scheme": "url"}
+  ],
+  "notes": "Software version 1.1.1; MIT; exact reviewed Git commit d763973d54fe7b47056e743f63e7c8a5062c6844. First public GitHub release timestamp: 2027-01-01T23:47:07Z (2 January 2027 in WIB). Independent Python package provenance and test results are recorded in the linked release workflow. No DOI, ORCID or affiliation is asserted here."
+}
