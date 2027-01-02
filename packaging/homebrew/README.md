@@ -1,4 +1,15 @@
-# Homebrew formula preparation (draft, not installable)
+# Homebrew formula preparation
+
+**Current 1.1.1 source-verified local tap candidate:**
+[Formula](stable-1.1.1/Formula/surveyreplay.rb),
+[locked sources](stable-1.1.1/sources.lock.json) and
+[validation evidence](stable-1.1.1/README.md). It packages the Stable CLI
+core only; Studio and PDF dependencies are intentionally excluded. This is
+not a submitted or published tap, bottle, or official Homebrew formula.
+The previous blocked draft and 1.0.0 rehearsal below are retained as
+historical evidence, not future setup instructions.
+
+## Historical draft (not installable)
 
 `surveyreplay.rb.draft` is intentionally not a formula Homebrew can install.
 The project is a Beta candidate, so this does not invent the future stable
