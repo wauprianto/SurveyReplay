@@ -21,6 +21,50 @@ def segment(value):
     return quote(value, safe="")
 
 
+def _expected_length(response):
+    """Validate framing before consuming an export (HTTP/1.1 RFC 9112 §6.3)."""
+    headers = response.headers
+    # The standard email-based parser can otherwise treat malformed header
+    # lines as payload and silently miss the intended framing information.
+    if headers.defects:
+        raise ReplayError("Invalid HTTP response headers")
+    lengths = headers.get_all("Content-Length", [])
+    encodings = headers.get_all("Transfer-Encoding", [])
+    if lengths and encodings:
+        raise ReplayError("Conflicting HTTP response framing")
+    if encodings:
+        # http.client decodes chunked, not arbitrary transfer-coding chains.
+        if (
+            len(encodings) != 1
+            or encodings[0].strip(" \t").lower() != "chunked"
+            or not response.chunked
+        ):
+            raise ReplayError("Unsupported or invalid HTTP transfer encoding")
+        return None
+    if not lengths:
+        # The response is close-delimited: no exact completeness guarantee.
+        if response.chunked or response.length is not None:
+            raise ReplayError("Invalid HTTP response framing")
+        return None
+    # Reject even identical duplicates and comma lists rather than repair
+    # them: our decoder must agree with the validated header value.
+    if len(lengths) != 1:
+        raise ReplayError("Duplicate HTTP Content-Length")
+    value = lengths[0].strip(" \t")
+    if not re.fullmatch(r"[0-9]+", value):
+        raise ReplayError("Invalid HTTP Content-Length")
+    significant = value.lstrip("0") or "0"
+    # Bound conversion before int(), including extremely long numerals.
+    if len(significant) > len(str(MAX_FILE)):
+        raise ReplayError("Unexpected response or file over 16 MiB")
+    expected = int(significant)
+    if expected > MAX_FILE:
+        raise ReplayError("Unexpected response or file over 16 MiB")
+    if response.chunked or response.length != expected:
+        raise ReplayError("Invalid HTTP response framing")
+    return expected
+
+
 def download(host, path, variable, scheme):
     try:
         url = urlsplit(host)
@@ -42,13 +86,22 @@ def download(host, path, variable, scheme):
         raise ReplayError(f"Set {variable} in your environment")
     connection = HTTPSConnection(url.hostname, port=port, timeout=40)
     deadline = time.monotonic() + 60
+    response = None
     try:
         connection.request("GET", path, headers={"Authorization": f"{scheme} {token}"})
-        response = connection.getresponse()
+        try:
+            response = connection.getresponse()
+        except ValueError:
+            # Some Python versions raise during header parsing itself (e.g.
+            # an oversized Content-Length numeral); never expose raw details.
+            raise ReplayError("Invalid HTTP response framing") from None
         if response.status != 200:
             raise ReplayError(
                 f"Download returned HTTP {response.status}. Redirects are disabled"
             )
+        # HTTPResponse.read1 can return EOF at a clean row boundary even when
+        # Content-Length promised more bytes. Its length decreases on each read.
+        expected = _expected_length(response)
         chunks = bytearray()
         while len(chunks) <= MAX_FILE:
             left = deadline - time.monotonic()
@@ -62,6 +115,8 @@ def download(host, path, variable, scheme):
             chunks.extend(chunk)
         if time.monotonic() >= deadline:
             raise ReplayError("HTTPS request time budget exhausted")
+        if expected is not None and len(chunks) != expected:
+            raise ReplayError("Incomplete download. Retry the export")
         body = bytes(chunks)
         if len(body) > MAX_FILE or not body or body.lstrip().startswith((b"<", b"{")):
             raise ReplayError("Unexpected response or file over 16 MiB")
@@ -71,7 +126,11 @@ def download(host, path, variable, scheme):
             "HTTPS request failed. Verify your server and network"
         ) from None
     finally:
-        connection.close()
+        try:
+            if response is not None:
+                response.close()
+        finally:
+            connection.close()
 
 
 def kobo(host, asset, export_id):
