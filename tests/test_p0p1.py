@@ -5,6 +5,7 @@ import json
 import os
 import unittest
 import zipfile
+from email.message import Message
 from fractions import Fraction
 from unittest.mock import patch
 
@@ -219,6 +220,9 @@ class ConnectorBudget(unittest.TestCase):
         client = connection.return_value
         response = client.getresponse.return_value
         response.status = 200
+        response.headers = Message()
+        response.length = None
+        response.chunked = False
         response.read1.side_effect = [b"x\n1\n", b""]
         with (
             patch("surveyreplay.connectors.time.monotonic", side_effect=[0, 1, 61]),

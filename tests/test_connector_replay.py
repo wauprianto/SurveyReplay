@@ -27,6 +27,17 @@ DATA = (
 )
 
 
+def raw_response(body, header):
+    """Use the real HTTP parser without a network connection."""
+    sock = Mock()
+    sock.makefile.return_value = io.BytesIO(
+        b"HTTP/1.1 200 OK\r\n" + header + b"\r\n\r\n" + body
+    )
+    result = HTTPResponse(sock)
+    result.begin()
+    return result
+
+
 def response(body, *, length=None, chunked=False):
     """Use the real HTTP parser without a network connection."""
     if chunked:
@@ -35,13 +46,7 @@ def response(body, *, length=None, chunked=False):
     else:
         size = len(body) if length is None else length
         header = f"Content-Length: {size}".encode()
-    sock = Mock()
-    sock.makefile.return_value = io.BytesIO(
-        b"HTTP/1.1 200 OK\r\n" + header + b"\r\n\r\n" + body
-    )
-    result = HTTPResponse(sock)
-    result.begin()
-    return result
+    return raw_response(body, header)
 
 
 @patch.dict(os.environ, TOKENS)
@@ -121,3 +126,82 @@ class ConnectorReplayTests(unittest.TestCase):
         with self.assertRaisesRegex(ReplayError, "Incomplete"):
             connectors.kobo(HOST, "asset", "export")
         self.assertEqual(conn.close.call_count, 2)
+
+    def test_ambiguous_or_unsupported_http_framing_fails_closed(self, https):
+        size = str(len(DATA)).encode()
+        cases = (
+            (b"Content-Length: invalid-framing-secret", DATA),
+            (b"Content-Length: -1", DATA),
+            (b"Content-Length: +" + size, DATA),
+            (b"Content-Length: 1_00", DATA),
+            (b"Content-Length:", DATA),
+            (b"Content-Length: " + b"9" * 5000, DATA),
+            (b"Content-Length: " + size + b", " + size, DATA),
+            (b"Content-Length: " + size + b"\r\nContent-Length: " + size, DATA),
+            (b"Content-Length: " + size + b"\r\nContent-Length: 999", DATA),
+            (b"Content-Length : " + size, DATA),
+            (b"Transfer-Encoding: gzip", DATA),
+            (b"Transfer-Encoding: identity", DATA),
+            (b"Content-Length: 1\r\n 2", DATA),
+            (b"Transfer-Encoding: gzip, chunked", DATA),
+            (b"Transfer-Encoding: chunked, chunked", DATA),
+            (b"Transfer-Encoding: chunked\r\nTransfer-Encoding: gzip", DATA),
+            (
+                b"Transfer-Encoding: chunked\r\nContent-Length: " + size,
+                b"%x\r\n" % len(DATA) + DATA + b"\r\n0\r\n\r\n",
+            ),
+        )
+        conn = https.return_value
+        for header, body in cases:
+            with self.subTest(framing=header[:100]):
+                for download in (
+                    lambda: connectors.kobo(HOST, "asset", "export"),
+                    lambda: connectors.odk(HOST, "123", "youth_work"),
+                ):
+                    raw = raw_response(body, header)
+                    conn.getresponse.return_value = raw
+                    with self.assertRaises(ReplayError) as caught:
+                        download()
+                    self.assertNotIn("fixture-", str(caught.exception))
+                    self.assertNotIn("invalid-framing-secret", str(caught.exception))
+                    self.assertTrue(raw.isclosed())
+        self.assertEqual(conn.close.call_count, len(cases) * 2)
+
+    def test_supported_framing_and_truncated_chunks(self, https):
+        conn = https.return_value
+        size = str(len(DATA)).encode()
+        chunk = b"%x\r\n" % len(DATA) + DATA + b"\r\n"
+        valid = (
+            (b"Content-Length: 000" + size, DATA),
+            (b"Content-Length: " + size + b" \t", DATA),
+            (b"Transfer-Encoding: Chunked", chunk + b"0\r\n\r\n"),
+            (b"Connection: close", DATA),
+        )
+        for header, body in valid:
+            conn.getresponse.return_value = raw_response(body, header)
+            self.assertEqual(connectors.odk(HOST, "123", "youth_work"), DATA)
+        for incomplete in (chunk, b"%x\r\n" % (len(DATA) + 10) + DATA):
+            conn.getresponse.return_value = raw_response(
+                incomplete, b"Transfer-Encoding: chunked"
+            )
+            with self.assertRaises(ReplayError):
+                connectors.odk(HOST, "123", "youth_work")
+        self.assertEqual(conn.close.call_count, len(valid) + 2)
+
+    def test_size_limit_before_and_during_body_read(self, https):
+        conn = https.return_value
+        with patch("surveyreplay.connectors.MAX_FILE", len(DATA)):
+            conn.getresponse.return_value = response(DATA)
+            self.assertEqual(connectors.odk(HOST, "123", "youth_work"), DATA)
+            oversized = (
+                response(DATA, length=len(DATA) + 1),
+                raw_response(DATA + b"x", b"Connection: close"),
+                response(DATA + b"x", chunked=True),
+            )
+            for raw in oversized:
+                with self.subTest(chunked=raw.chunked, length=raw.length):
+                    conn.getresponse.return_value = raw
+                    with self.assertRaisesRegex(ReplayError, "over 16 MiB"):
+                        connectors.odk(HOST, "123", "youth_work")
+                    self.assertTrue(raw.isclosed())
+        self.assertEqual(conn.close.call_count, 4)

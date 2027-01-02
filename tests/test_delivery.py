@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import zipfile
 from contextlib import redirect_stderr, redirect_stdout
+from email.message import Message
 from pathlib import Path
 from unittest.mock import patch
 
@@ -106,6 +107,9 @@ class ConnectorTests(unittest.TestCase):
         client = connection.return_value
         response = client.getresponse.return_value
         response.status = 200
+        response.headers = Message()
+        response.length = None
+        response.chunked = False
         response.read1.side_effect = [sample(), b"", sample(), b"", sample(), b""]
         host = "https://survey.example.org"
         self.assertEqual(connectors.kobo(host, "abc", "s01"), sample())
