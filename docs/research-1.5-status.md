@@ -25,6 +25,12 @@ and bounded benchmark in `research/`, and current [JOSS criteria](https://joss.r
 [review criteria](https://joss.readthedocs.io/en/latest/review_criteria.html).
 The package is not a substitute for scientific peer review.
 
+## Patch 1.5.1 scope and distribution boundary
+
+The 1.5.1 source incorporates [PR #19](https://github.com/wauprianto/SurveyReplay/pull/19)'s HTTP export integrity fix and [PR #20](https://github.com/wauprianto/SurveyReplay/pull/20)'s documentation/independent released-source conda check. These were combined and validated on main (commit `ebd19958eeb6d12e86a18added0bbba7da9e355e`, [CI](https://github.com/wauprianto/SurveyReplay/actions/runs/53295405070)): 116 tests on eight Python/OS configurations and 17 successful main jobs. Release preparation is separately verified. No change to the statistical engine, API or report schema 1 is intended, and the capsule remains version-scoped. See [connector replay](connector-replay.md).
+
+Check GitHub Releases and PyPI for the exact 1.5.1 release. The following verified ecosystem evidence is version-specific to 1.5.0 or earlier. R SDK 0.4.0 Beta does not support 1.5.1; Homebrew and Zenodo still identify 1.5.0, and the conda noarch check still builds the immutable 1.5.0 PyPI source, not 1.5.1. The 1.1.1 conda-forge PR remains independent. CRAN, Docker Hub and JOSS remain gated. Each registry or archive requires its own authorization and verification.
+
 ## Stable 1.5.0 publication evidence
 
 Exact immutable release commit `1bc4920c6d01bb10e2431bff8079fe023a629402`,

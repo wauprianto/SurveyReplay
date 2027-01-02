@@ -67,11 +67,13 @@ class ResearchCapsuleTests(unittest.TestCase):
 
     def test_verification_is_version_scoped(self):
         # A scientific match is not an exact archive match across versions.
-        with patch("surveyreplay.research.__version__", "1.5.0rc1"):
-            historical_identity = research_capsule()
-        self.assertNotEqual(historical_identity, self.blob)
-        with self.assertRaises(ReplayError):
-            verify_research_capsule(historical_identity)
+        for version in ("1.5.0rc1", "1.5.0"):
+            with self.subTest(version=version):
+                with patch("surveyreplay.research.__version__", version):
+                    historical_identity = research_capsule()
+                self.assertNotEqual(historical_identity, self.blob)
+                with self.assertRaises(ReplayError):
+                    verify_research_capsule(historical_identity)
 
     def test_cli_file_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as d:

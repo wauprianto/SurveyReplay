@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "surveyreplay"
-version = "1.5.0"
+version = "1.5.1"
 description = "Offline XLSForm replay, survey eligibility and indicator audits, and reproducible reports."
 readme = "README.md"
 license = "MIT"
@@ -34,10 +34,10 @@ test = ["httpx>=0.27,<1", "pypdf>=7.2,<8"]
 [project.urls]
 Repository = "https://github.com/wauprianto/SurveyReplay"
 Homepage = "https://github.com/wauprianto/SurveyReplay"
-Documentation = "https://github.com/wauprianto/SurveyReplay/tree/v1.5.0/docs"
-Changelog = "https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/CHANGELOG.md"
-Security = "https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/SECURITY.md"
-Releases = "https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0"
+Documentation = "https://github.com/wauprianto/SurveyReplay/tree/v1.5.1/docs"
+Changelog = "https://github.com/wauprianto/SurveyReplay/blob/v1.5.1/CHANGELOG.md"
+Security = "https://github.com/wauprianto/SurveyReplay/blob/v1.5.1/SECURITY.md"
+Releases = "https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.1"
 Issues = "https://github.com/wauprianto/SurveyReplay/issues"
 Funding = "https://github.com/sponsors/wauprianto"
 
