@@ -3,7 +3,7 @@
 **GO for local conda packaging and academic preparation; NO-GO for external
 submission, archive deposit, or publication.** Exact reviewed main is
 `5a6f75094dab5c6c662fbdaea93025cd913cf823` (GitHub 1.1.0), whereas PyPI
-Stable is 1.0.0. A later metadata patch 1.1.1 is a separate candidate.
+Stable was 1.0.0 at this historical check. A later metadata patch 1.1.1 was a separate candidate at that point; see its [subsequent verified archival status](zenodo-1.1.1-publication.md).
 Do not publish an older recipe as latest or assign a PyPI checksum to
 an unpublished version.
 

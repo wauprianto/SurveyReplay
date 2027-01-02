@@ -1,19 +1,19 @@
 # SurveyReplay ecosystem integration roadmap
 
-Published on PyPI: Python **1.0.0 Stable core**. GitHub/tag 1.1.0
+Published on PyPI: Python **1.1.1 Stable core**. GitHub/tag 1.1.1
 contains reviewed additive innovation modules with experimental limitations.
-A 1.1.1 metadata patch is locally prepared, not published in this round.
-The historical Alpha, Beta and RC artifacts are separate. No new account,
-paid service, registry submission, deployment or external archival deposit
-follows from this preparation.
+The [Zenodo 1.1.1 archive and DOI](expansion/zenodo-1.1.1-publication.md)
+are verified. The [conda-forge staged-recipes PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480)
+is submitted for review, not a published conda-forge package. Historical
+Alpha, Beta and RC artifacts remain separate; future releases require approval.
 
 | Track | Current local work | Gate before external release |
 |---|---|---|
 | Alpha (security) | Input limits, exact arithmetic, local-only Studio and protected publishing already implemented | Preserve previous versions; keep security review current |
 | Beta (methods) | 60 previous regression tests and validated Beta CI; independent descriptive estimates and bounds | Verify source/semantic limitations; no claim of full XLSForm/XPath or design-based inference |
 | RC (compatibility) | 0.2.0rc1 with numerical display, CSV quoting, supported type corrections; 65 local tests | Exact PR/main CI, real desktop/mobile automated browser and advisory review |
-| Stable Python SDK | Published PyPI 1.0.0 core; GitHub 1.1.0 innovation modules remain experimental | Reviewed schema/API, security, tests and owner-approved release chain |
-| conda-forge / Zenodo | [Actual Linux conda build of published 1.0.0 and citation drafts](expansion/stable-1.0.0-validation.md) | Latest exact archive/hash; repeat build/install and Windows/macOS tests; separate owner approval for recipe submission and archive DOI |
+| Stable Python SDK | Published PyPI 1.1.1 core; advanced modules remain experimental | Reviewed schema/API, security, tests and owner-approved release chain |
+| conda-forge / Zenodo | [1.1.1 local conda build and submitted PR](expansion/conda-stable-1.1.1/README.md); [verified public Zenodo record](expansion/zenodo-1.1.1-publication.md) | Conda community review, acceptance, actual channel artifact and install verification; independent checks for future Zenodo versions |
 | R SDK / CRAN | Separate R Alpha package source and compatibility checks, with its own version | Explicit compatible Python versions, independent R tests/check and CRAN policies; no automatic package setup/network in check or ordinary calls |
 | Docker / Homebrew | [Local Docker preparation](../packaging/docker/README.md), [Homebrew draft](../packaging/homebrew/README.md) | Stable source/lock review, actual Docker multiarch runtime and OS scan, actual macOS/Linux Brew validation; owner approval |
 | Reproducible research / JOSS | [Offline synthetic dossier](../research/README.md), [manuscript outline](expansion/joss-outline.md) | Independent review, actual research usefulness, citations, limitations, archival stable release and consent before submission |
@@ -36,8 +36,9 @@ The separate innovation runner covers explicit limited-design variance and a
 fictional three-version aggregate review timeline; neither is field evidence.
 Availability of a recipe, Dockerfile, R package or outline does not establish
 registry acceptance or a production deployment. No actual user records, live
-ODK/Kobo tests, DOI, CRAN release, Docker image publication, Homebrew tap or
-JOSS submission is implied.
+ODK/Kobo tests, CRAN release, Docker image publication, Homebrew tap or
+JOSS submission is implied. Zenodo DOI registration verifies archival identity,
+not scientific validity.
 
 Retain the existing Alpha artifacts and version history. Owner approves one
 exact candidate at a time: push, review/merge, tag/pre-release, TestPyPI,

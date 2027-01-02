@@ -1,11 +1,16 @@
-# Multi-ecosystem preparation — local draft
+# Multi-ecosystem expansion — readiness and evidence
 
-No external account, feedstock, DOI, deposit, registry submission or CI integration
-was created in this round. PyPI Stable 1.0.0 and GitHub 1.1.0 exist; the latter
-is not available on PyPI at this check. 1.1.1 is a gated metadata candidate.
-See [actual Stable conda build and archive validation](stable-1.0.0-validation.md).
+The public Python core is [1.1.1 on PyPI](https://pypi.org/project/surveyreplay/1.1.1/).
+The [Zenodo archive and DOI](zenodo-1.1.1-publication.md) are published and
+verified. [conda-forge staged-recipes PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480)
+is submitted, awaiting review; the channel package is not published. Earlier
+Alpha/1.0.0 drafts below are retained as historical evidence.
 
 ## conda-forge
+
+- [1.1.1 exact recipe and local build](conda-stable-1.1.1/README.md); see the
+  open PR above for current external status. No feedstock or public package
+  installation is claimed.
 
 - Published Stable 1.0.0 [local recipe](conda-stable-1.0.0/recipe.yaml) is buildable and
   passed actual Linux Rattler package installation/import/pip check and CLI smoke.
@@ -16,26 +21,32 @@ See [actual Stable conda build and archive validation](stable-1.0.0-validation.m
   MIT license. Optional Studio/PDF dependencies are excluded until reviewed
   and tested. Owner reviews the maintainer identity and maintenance obligation.
 - Separate `conda-alpha-dry-run.yaml.draft` uses the already-published Alpha 0.1.0a3 sdist and its independently checked SHA-256. It tests recipe structure and upstream metadata, not a solver or package build. Do not submit Alpha.
-- After stable: verify source artifact provenance, download actual sdist, fill
+- For a future approved version: verify source artifact provenance, download actual sdist, fill
   exact version and SHA-256, check dependency availability for Python versions,
   review snake-case/normalized package naming and solver compatibility; build
   in rattler-build and verify package on Linux/Windows/macOS before submitting
-  the staged-recipes PR. No name reservation or approval is asserted.
+  a new or updated staged-recipes/feedstock PR as appropriate. No name reservation or acceptance is asserted.
 - Official guide: https://conda-forge.org/docs/maintainer/example_recipes/pure-python/
 - [Local validation results and instructions](validation.md). This historical Alpha run did not use a conda builder; the separate Stable test now passed.
 
 ## Zenodo citation / archival
 
+- **Published 1.1.1:** [version DOI](https://doi.org/10.5281/zenodo.25887478)
+  and [all-versions concept DOI](https://doi.org/10.5281/zenodo.25887477).
+  [Verification evidence](zenodo-1.1.1-publication.md) and root
+  [CITATION.cff](../../CITATION.cff). The earlier [1.1.1 preflight](zenodo-1.1.1-deposit.md)
+  and draft files are historical, not instructions to submit again.
+
 - Published 1.0.0 version-specific drafts (not deposits): [Zenodo](zenodo-1.0.0.json.draft)
-  and [CFF](CITATION-1.0.0.cff.draft). See exact-source and schema validation above.
+  and [CFF](CITATION-1.0.0.cff.draft). See the [historical 1.0.0 validation](stable-1.0.0-validation.md).
 
 - `zenodo.json.draft` and `CITATION.cff.draft` are metadata only. Both passed offline validation using their official schemas. Creator matches the existing
   package author; confirm name ordering and any ORCID/affiliation with the owner.
   No fabricated ORCID, DOI, release date or version.
-- After stable, review exact GitHub release/tag, license, citation text and files.
+- For future versions, review exact GitHub release/tag, license, citation text and files.
   Add reviewed metadata as `.zenodo.json` only if the owner approves integration.
   If both active files exist, Zenodo uses its JSON for release archiving, so review metadata consistency. Use stable revision URL and exclude private data; verify actual deposited
-  version and DOI before citing. Do not submit a DOI for this candidate.
+  version and DOI before citing. Avoid duplicate records; use the existing version series.
 - Official docs: https://help.zenodo.org/docs/vcs/describe-software/ and https://developers.zenodo.org/
 
 ## R / CRAN wrapper — Alpha source, not submitted
@@ -62,5 +73,6 @@ Current [review criteria](https://joss.readthedocs.io/en/latest/review_criteria.
 
 ## Decision
 
-GO local draft only. NO-GO external submissions, feeds, deposits, DOI or new
-registry publication until stable release criteria and separate owner approval.
+GO for the verified existing 1.1.1 PyPI/Zenodo release and review of the submitted
+conda-forge PR. Other channels, future versions, and new submissions still
+require their own readiness criteria and separate owner approval.

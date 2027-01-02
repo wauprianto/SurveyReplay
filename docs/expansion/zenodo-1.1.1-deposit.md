@@ -1,5 +1,9 @@
 # SurveyReplay 1.1.1 — manual Zenodo archival preflight
 
+> Historical preflight: the approved record has since been published. See
+> [public DOI and verification evidence](zenodo-1.1.1-publication.md). Do not
+> submit this version again. The original preflight below is preserved.
+
 **GO for owner review of a local deposit package only. No Zenodo deposit,
 registration, DOI, account linkage or external publication has been performed.**
 

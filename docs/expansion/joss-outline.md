@@ -1,6 +1,6 @@
 # JOSS readiness dossier — outline only, not a submission
 
-**Decision: NO-GO for submission now.** PyPI 1.0.0 Stable and GitHub 1.1.0 exist. The new methods remain experimental; the first repository commit is dated 2026-12-31. A documented public history of substantial development and external engagement is not yet established.
+**Decision: NO-GO for submission now.** Python core 1.1.1 is on PyPI and GitHub; the [Zenodo archive and DOI](zenodo-1.1.1-publication.md) are verified. The new methods remain experimental; the first repository commit is dated 2026-12-31. A documented public history of substantial development and external engagement is not yet established.
 This is a planning outline, not a complete manuscript, not a DOI, and not
 an acceptance promise. Review the current [submission guide](https://joss.readthedocs.io/en/latest/submitting.html),
 [paper format](https://joss.readthedocs.io/en/latest/paper.html), and

@@ -1,4 +1,4 @@
-include README.id.md CONTRIBUTING.md SECURITY.md CHANGELOG.md
+include README.id.md CONTRIBUTING.md SECURITY.md CHANGELOG.md CITATION.cff
 recursive-include docs *.md *.svg *.draft
 recursive-include docs/expansion *.yaml
 recursive-include examples *.json *.py
