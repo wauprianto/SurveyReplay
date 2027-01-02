@@ -1,8 +1,10 @@
 include README.id.md CONTRIBUTING.md SECURITY.md CHANGELOG.md CITATION.cff
 recursive-include docs *.md *.svg *.draft
-recursive-include docs/expansion *.yaml
+recursive-include docs/expansion *.yaml *.bib
 recursive-include examples *.json *.py
 recursive-include tests *.py
 recursive-include tools *.py
 
 recursive-include research *.py *.md
+
+include research/evidence/benchmark-2027-01-02.json

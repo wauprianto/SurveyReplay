@@ -67,6 +67,13 @@ with zipfile.ZipFile(wheel) as z, tarfile.open(sdist, "r:gz") as t:
         "docs/innovation-validation.md",
         "docs/expansion/conda-stable-1.0.0/recipe.yaml",
         "research/reproduce_innovation.py",
+        "research/benchmark_replay.py",
+        "research/evidence/benchmark-2027-01-02.json",
+        "docs/research-capsule.md",
+        "docs/research-1.5-status.md",
+        "docs/expansion/joss-paper-1.5.0rc1.md",
+        "docs/expansion/joss-paper-1.5.0rc1.bib",
+        "tests/test_research_capsule.py",
         "tests/test_innovation_cli.py",
     ):
         assert t.extractfile(f"{stem}/{path}").read() == (ROOT / path).read_bytes()

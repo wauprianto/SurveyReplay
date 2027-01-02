@@ -1,7 +1,7 @@
 # JOSS readiness dossier — outline only, not a submission
 
 **Decision: NO-GO for submission now.** Python core 1.1.1 is on PyPI and GitHub; the [Zenodo archive and DOI](zenodo-1.1.1-publication.md) are verified. The new methods remain experimental; the first repository commit is dated 2026-12-31. A documented public history of substantial development and external engagement is not yet established.
-This is a planning outline, not a complete manuscript, not a DOI, and not
+See the local [candidate manuscript](joss-paper-1.5.0rc1.md) and [bibliography](joss-paper-1.5.0rc1.bib). This is a planning outline, not a DOI, and not
 an acceptance promise. Review the current [submission guide](https://joss.readthedocs.io/en/latest/submitting.html),
 [paper format](https://joss.readthedocs.io/en/latest/paper.html), and
 [review criteria](https://joss.readthedocs.io/en/latest/review_criteria.html)
@@ -10,8 +10,10 @@ again at submission.
 The current paper format requests a concise article (750–1750 words) with
 summary, need, field comparison, design choices, research impact evidence,
 AI use disclosure, acknowledgements and references. A recent public project
-must establish a credible history of open development, generally at least
-six months, including releases and public review activity. Solo-maintainer
+must establish a credible history of open development, more than six months of
+actual iterative public development, including releases and public review activity.
+Current JOSS pre-review criteria also require demonstrated research use, at least
+in the developers own research; synthetic engineering fixtures alone do not meet that gate. Solo-maintainer
 projects need evidence of community engagement, external use, or collaborative
 input. An accelerated one-month development plan is not a substitute for this
 evidence. Do not fabricate adoption, collaborators, authors, affiliations,

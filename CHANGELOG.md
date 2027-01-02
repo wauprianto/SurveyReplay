@@ -1,5 +1,13 @@
 # Change log / Riwayat perubahan
 
+## 1.5.0rc1 — local research candidate
+
+- Add bounded deterministic fixed-synthetic research capsules and exact offline verification.
+- Strengthen independent methodology validation and add measured synthetic benchmark entry point.
+- Document seven ecosystem targets and public 1.1.1 Homebrew tap; draft JOSS manuscript only.
+- Established paired APIs, report schema and engine computations unchanged; R 0.3.0 Beta continues to target exact published 1.1.1.
+- Registry and archive publication require separate authorization; this candidate is verification-only.
+
 ## 1.1.1 — Documentation and distribution metadata
 
 - Release-neutral bilingual README, versioned links, package metadata and Stable/experimental scope.

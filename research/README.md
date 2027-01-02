@@ -86,3 +86,29 @@ The generator writes deterministic JSON, HTML, synthetic fixture inputs
 and a manifest of exact expectations, engine version and checksums.
 Hashes do not establish reviewer identity; results do not prove real
 survey representativeness or complete complex-design support.
+
+## 1.5.0rc1 research capsule and measured benchmark
+
+From the reviewed local candidate, use `surveyreplay research-bundle -o out/research.zip` and `surveyreplay research-verify out/research.zip`. No real input, network or ZIP extraction is supported. See [capsule contract](../docs/research-capsule.md). The weighted and unweighted references and experimental explicit-design fixture are independently checked at generation.
+
+Measure a bounded single-process synthetic replay with `python research/benchmark_replay.py --sizes 1000 10000 50000 --repeats 3`. Timing and traced allocations are machine-dependent and not part of the deterministic capsule. Each run checks the fixed 45→50% result and 20% eligibility decline; no causal/design variance claim is implied.
+
+### Measured checkpoint: 2 January 2027
+
+Actual candidate CPython 3.12.16, Linux x86_64 cloud worker (AMD EPYC 7763,
+9 logical CPUs reported, single replay process; shared environment may
+have competing work). One warmup, three independent wall-clock repetitions,
+one separate `tracemalloc` run, fixed CSV data. No network, XLSX parse, rendering,
+browser or real-record performance claimed. Traced Python allocations are not
+resident-memory measurements.
+
+| Rows | Median seconds | Peak Python-traced bytes | Verified result |
+| ---: | ---: | ---: | --- |
+| 1,000 | 0.200 | 342,142 | 45% → 50%, 200 leave |
+| 10,000 | 2.278 | 3,232,461 | 45% → 50%, 2,000 leave |
+| 50,000 | 10.722 | 16,098,943 | 45% → 50%, 10,000 leave |
+
+[Raw benchmark output](evidence/benchmark-2027-01-02.json), SHA-256
+`f6e78b80a594d5a69c2d4e6f509d6290742728c892f77cec5a1076e1df267b9c`.
+No timing threshold is asserted; reruns on other environments can vary.
+Observed scaling is roughly linear for this specific homogeneous replay.

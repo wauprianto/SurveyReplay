@@ -22,6 +22,8 @@ Alpha, Beta and RC artifacts remain separate; future releases require approval.
 
 ## Integration policy
 
+See the dated [seven-target 1.5.0rc1 checkpoint](research-1.5-status.md) for independent GO/NO-GO and public release evidence.
+
 The core Python wheel distributes only its Python package, templates and
 license; R, container/formula, research and archive work are separate
 source tracks, not install-time actions. The Python source distribution
