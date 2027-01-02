@@ -1,5 +1,14 @@
 # Change log / Riwayat perubahan
 
+## 1.5.1 — Stable connector-integrity patch
+
+- Reject short length-delimited KoboToolbox and ODK exports, malformed or duplicate lengths, conflicting or unsupported transfer encodings, and HTTP parser disagreements, including cross-version parsing errors.
+- Preserve the trusted HTTPS, read-only request, size/deadline and no-redirect boundaries; close response and connection on errors without exposing credentials.
+- Six offline connector tests use in-memory HTTP parser fixtures and synthetic records, including the exact weighted 5/7 to 3/4 replay. Close-delimited transport and source dataset completeness still require independent export counts; no live service test.
+- Preserve report schema 1, statistical algorithms, core API, dependency requirements, and experimental scope. Research capsule verification remains exact-version/environment scoped.
+- R SDK 0.4.0 Beta still supports exact published Python 1.1.1 and 1.5.0 only. Homebrew, conda recipe and Zenodo version DOI remain 1.5.0; future ecosystem updates are separate.
+- Verify-only release preparation; immutable 1.5.0 artifacts remain unchanged.
+
 ## 1.5.0 — Stable core and fixed-synthetic Research Capsule
 
 - Promote the reviewed RC's offline core and fixed-synthetic capsule, preserving report schema 1, APIs, and numerical algorithms.
