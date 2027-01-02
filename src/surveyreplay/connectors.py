@@ -49,6 +49,11 @@ def download(host, path, variable, scheme):
             raise ReplayError(
                 f"Download returned HTTP {response.status}. Redirects are disabled"
             )
+        # HTTPResponse.read1 can return EOF at a clean row boundary even when
+        # Content-Length promised more bytes. Its length decreases on each read.
+        expected = response.length
+        if isinstance(expected, int) and expected > MAX_FILE:
+            raise ReplayError("Unexpected response or file over 16 MiB")
         chunks = bytearray()
         while len(chunks) <= MAX_FILE:
             left = deadline - time.monotonic()
@@ -62,6 +67,8 @@ def download(host, path, variable, scheme):
             chunks.extend(chunk)
         if time.monotonic() >= deadline:
             raise ReplayError("HTTPS request time budget exhausted")
+        if isinstance(expected, int) and len(chunks) != expected:
+            raise ReplayError("Incomplete download. Retry the export")
         body = bytes(chunks)
         if len(body) > MAX_FILE or not body or body.lstrip().startswith((b"<", b"{")):
             raise ReplayError("Unexpected response or file over 16 MiB")
