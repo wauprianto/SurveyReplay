@@ -45,13 +45,15 @@ For the core CLI on macOS or Linux, follow the [project Homebrew tap instruction
 
 The installed public Stable release remains 1.1.1 until a separately approved release. This source candidate adds an offline research capsule for a fixed fictional study: independent exact reference values, source inputs, bilingual HTML, JSON, and a checksum manifest in a deterministic bounded ZIP. It does not accept real survey responses. Verify exact regeneration without opening or extracting untrusted ZIPs.
 
+To try this candidate, use a separate virtual environment in the root of [source snapshot c748f6b](https://github.com/wauprianto/SurveyReplay/tree/c748f6bf5a0b810b9e2b04296f3fe58c5dff43e1). Read the [capsule guide](https://github.com/wauprianto/SurveyReplay/blob/c748f6bf5a0b810b9e2b04296f3fe58c5dff43e1/docs/research-capsule.md) and [status of all seven targets](https://github.com/wauprianto/SurveyReplay/blob/c748f6bf5a0b810b9e2b04296f3fe58c5dff43e1/docs/research-1.5-status.md) for this commit. The Homebrew tap, R SDK 0.3.0 Beta and conda-forge submission still target the **SurveyReplay 1.1.1** Python core.
+
 ```sh
 python -m pip install .
 surveyreplay research-bundle -o out/research.zip
 surveyreplay research-verify out/research.zip
 ```
 
-The future registry command is `python -m pip install surveyreplay==1.5.0rc1` **only if that exact version is published**. For this candidate, the reviewed source checkout is the installation path. Candidate [research guide](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/docs/research-capsule.md) and [seven-target release checklist](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/docs/research-1.5-status.md) resolve after the matching tag; locally see `docs/`.
+Use `python -m pip install surveyreplay==1.5.0rc1` only if this exact version is published on PyPI. The [tagged guide](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/docs/research-capsule.md) and [tagged checklist](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/docs/research-1.5-status.md) will become available once the `v1.5.0rc1` tag is published.
 
 ## Quickstart
 
