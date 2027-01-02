@@ -5,8 +5,8 @@
 | Target | Verified evidence | Remaining gate |
 | --- | --- | --- |
 | PyPI | [Stable 1.5.0](https://pypi.org/project/surveyreplay/1.5.0/) and [GitHub v1.5.0](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0). [TestPyPI run #37](https://github.com/wauprianto/SurveyReplay/actions/runs/53266792498) and [production run #38](https://github.com/wauprianto/SurveyReplay/actions/runs/53270736030) successfully published via Trusted Publishing; independently verified hashes, cryptographic attestations and clean installation. | GO existing release. Future releases need new reviewed exact tag, owner approvals and protected environments; current docs cannot overwrite existing PyPI metadata. |
-| CRAN | [R SDK 0.3.0 Beta pre-release](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) and local/cross-OS R checks; no CRAN submission. | R-devel source checks, supported-platform evidence, owner-approved monitored maintainer email, external-engine eligibility editorial review, nontrivial offline R functionality and separate submission approval. Released R Beta 0.3.0 remains scoped to Python 1.1.1; local 0.4.0 candidate extends compatibility with independently tested exact 1.5.0. Cross-platform CI and separate R release approval remain necessary. |
-| conda-forge | [Staged recipes PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480), submitted exact 1.1.1; local Linux noarch build/install. | Eight staged-recipes checks passed on the reviewed PR, but human maintainer review, accepted feedstock, actual channel artifact and independent install remain pending; no change to upstream in this work. |
+| CRAN | The [R SDK 0.4.0 GitHub Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) passed checks on Linux, Windows and macOS with both the Python 1.5.0 and 1.1.1 wheels. | PDF manual, incoming checks, clean installation without an engine, monitored contact, external dependency review and submission approval remain open. |
+| conda-forge | [Staged recipes PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480), targets 1.1.1. The [1.5.0 recipe](expansion/conda-stable-1.5.0/README.md) is tested separately. | Eight staged-recipes checks passed on the reviewed PR, but human maintainer review, accepted feedstock, actual channel artifact and independent install remain pending; no change to upstream in this work. |
 | Docker Hub | [PR #11](https://github.com/wauprianto/SurveyReplay/pull/11) remains open. [Native AMD64/ARM64 run](https://github.com/wauprianto/SurveyReplay/actions/runs/53250890634) built and passed restricted runtime, exact inventory and zero secrets; strict full-image gate failed for stale database and 54 high, 23 unknown per architecture (0 critical, 107 medium, 71 low). | NO-GO publication. Fresh vulnerability feed and resolution of high/unknown, exact new image evidence, no ignores/degraded checks; no modification to PR #11 or publishing. |
 | Homebrew | [Project-maintained public 1.5.0 tap](https://github.com/wauprianto/homebrew-surveyreplay), [actual native Linux/macOS CI](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53274182774) 2/2 source install, exact dependencies, capsule/test, strict audit/style/livecheck. Commit `fc29d809ace83a3d218d56bf3058b235b641ac72`, verified exact PyPI source. | GO third-party tap only. Not Core or bottle; new releases require refreshed resources and separate verification. |
 | Zenodo | Public [version DOI 10.5281/zenodo.25892851](https://doi.org/10.5281/zenodo.25892851), [concept DOI 10.5281/zenodo.25887477](https://doi.org/10.5281/zenodo.25887477) and immutable prior [version DOI 10.5281/zenodo.25887478](https://doi.org/10.5281/zenodo.25887478). [Archive verification](expansion/zenodo-1.5.0-publication.md). | GO exact version archive only. DOI registration does not establish peer-reviewed research, full methodology validation or adoption. |
@@ -103,13 +103,11 @@ host pdflatex.fmt, texi2dvi and tidy (PDF manual/HTML validation tooling,
 and leftover manual .tex). Complete CRAN submission remains NO-GO pending
 manual tools, monitored owner-approved maintainer email and policy review.
 Prior actual three-platform ordinary checks are historical evidence; no
-external checks or submissions were requested. The R bridge stays at 0.3.0 Beta and requires a
-declared supported Python version. This candidate's CI rechecks the exact
-official Python 1.1.1 wheel rather than falsely adding 1.5.0 to its allowlist.
+external checks or submissions were requested. That historical 0.3.0 Beta build used the official Python 1.1.1 wheel. The subsequent 0.4.0 Beta release extends the supported versions.
 
-## Local R SDK 0.4.0 compatibility candidate
+## R SDK 0.4.0 GitHub Beta
 
-The separately versioned R package candidate extends the reviewed Python
+The separately versioned R package extends the reviewed Python
 bridge to exact released Python 1.5.0, retains historical compatibility and
 does not duplicate the Python statistical engine. The existing GitHub R
 0.3.0 Beta archive remains immutable. In actual isolated R-devel tests,
@@ -126,8 +124,8 @@ CRAN incoming review were not performed. Installed-package examples,
 vignette installation/rebuild and all four test files passed in both runs.
 The checked local R source tarball was 35,454 bytes, SHA-256
 `5f631137df304a968c75ef64892bf223ea282857b3dfb98627d0b2a52d0f0d7a`.
-This is local R-devel evidence only, not a public R artifact or CRAN approval.
-The R workflow retains the same three OS check names and verifies both exact
-wheel checksums, but new hosted CI and a separate R release require approval.
-No CRAN submission, automatic installation by the R package, or new public
-maintainer contact is authorized.
+That exact checksum and size match the [GitHub Beta archive](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta)
+built from commit `127f23a917b71666e7f4779a075c9e3b889011cd`. Hosted Linux,
+macOS and Windows checks passed against the two reviewed Python versions.
+The R release is independent of the Python 1.5.0 DOI. There has been no
+CRAN submission.

@@ -1,4 +1,4 @@
-# surveyreplayr 0.4.0 (local Beta candidate)
+# surveyreplayr 0.4.0 ([GitHub Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta))
 
 - Extend only the reviewed engine-version allowlists to exact Python 1.5.0
   for replay, logic diagnostics and experimental design bridges.
@@ -10,7 +10,7 @@
 - Research Capsule remains available from the Python SDK/CLI, not a new
   R API. Published R 0.3.0 Beta remains immutable. No CRAN submission.
 
-# surveyreplayr 0.3.0 (local Beta candidate)
+# surveyreplayr 0.3.0 (GitHub Beta)
 
 - Add static supported-subset logic diagnostics through the reviewed Python
   1.1.0/1.1.1 CLI and offline aggregate report overview in base R.

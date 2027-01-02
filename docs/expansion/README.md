@@ -8,6 +8,8 @@ Alpha/1.0.0 drafts below are retained as historical evidence.
 
 ## conda-forge
 
+- [1.5.0 isolated package check](conda-stable-1.5.0/README.md) uses the released Python source. The existing 1.1.1 submission remains separate.
+
 - [1.1.1 exact recipe and local build](conda-stable-1.1.1/README.md); see the
   open PR above for current external status. No feedstock or public package
   installation is claimed.
@@ -53,9 +55,10 @@ Alpha/1.0.0 drafts below are retained as historical evidence.
 
 ## R SDK on GitHub and CRAN preparation
 
-The separate 0.4.0 Beta source candidate adds exact Python 1.5.0 support with
-actual direct R-devel integration tests against both official Python versions.
-It remains unreleased; cross-platform CI and CRAN readiness are separate gates.
+The [0.4.0 Beta release](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) supports Python 1.5.0 and retains 1.1.1.
+Both integrations passed hosted checks on Linux, macOS and Windows.
+See the [archive and installation guide](../../packages/r/README.md).
+CRAN submission remains a separate step.
 The [0.3.0 Beta release](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) adds `replay_validate()` and an R-only `replay_overview()` for saved reports. It keeps a bridge with
 explicit user-configured Python. APIs `replay_diff()` / `replay_audit()` and
 experimental `replay_estimate()` / `replay_poststratify()` accept local inputs;
