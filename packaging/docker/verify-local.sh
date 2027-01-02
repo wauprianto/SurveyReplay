@@ -11,7 +11,42 @@ core_id=${SURVEYREPLAY_CORE_IMAGE_ID:-$(docker image inspect surveyreplay-local:
 core=(docker run --pull=never --rm --network none "${common[@]}" "$core_id")
 "${core[@]}" --version
 "${core[@]}" demo --format json | python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["synthetic"] and r["result"]["before"]["estimate"] == 45 and r["result"]["after"]["estimate"] == 50'
-docker run --pull=never --rm --network none "${common[@]}" --entrypoint /opt/surveyreplay/bin/python "$core_id" -c 'import os, importlib.metadata, importlib.util; assert os.getuid()!=0; assert importlib.util.find_spec("PIL") is None; assert importlib.metadata.version("pip") == "26.3"'
+# The core build has already executed pip check before uninstalling the
+# installation-only tool. Verify the final venv's exact distribution metadata,
+# runtime imports, restricted identity, and no leftover installer/Studio.
+tree=$(docker image inspect "$core_id" --format '{{index .Config.Labels "io.github.wauprianto.surveyreplay.source-tree"}}')
+[[ "$tree" =~ ^[a-f0-9]{40}$ ]]
+repo=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
+expected=$(python3 - "$repo" "$tree" <<'PY'
+import json, re, subprocess, sys, tomllib
+repo, tree = sys.argv[1:]
+def show(path):
+    return subprocess.check_output(["git", "-C", repo, "show", f"{tree}:{path}"]).decode()
+version = tomllib.loads(show("pyproject.toml"))["project"]["version"]
+expected = {"surveyreplay": version}
+for line in show("packaging/docker/core.lock").splitlines():
+    if line.strip() and not line.startswith("#"):
+        name, version = line.split()[0].split("==", 1)
+        name = re.sub(r"[-_.]+", "-", name).lower()
+        if name != "pip":
+            expected[name] = version
+print(json.dumps(expected, sort_keys=True))
+PY
+)
+docker run --pull=never --rm --network none "${common[@]}" \
+    --entrypoint /opt/surveyreplay/bin/python "$core_id" -c '
+import importlib.metadata, importlib.util, json, os, re, sys
+import defusedxml, et_xmlfile, jinja2, markupsafe, openpyxl, surveyreplay
+observed = {}
+for dist in importlib.metadata.distributions():
+    name = re.sub(r"[-_.]+", "-", dist.metadata["Name"]).lower()
+    assert name not in observed, name
+    observed[name] = dist.version
+assert observed == json.loads(sys.argv[1]), observed
+assert os.getuid() == 10001 and os.getgid() == 10001
+assert all(importlib.util.find_spec(name) is None for name in ("PIL", "fastapi", "pip"))
+print("Exact final runtime packages and imports, no pip/Pillow/FastAPI:", observed)
+' "$expected"
 docker run --pull=never --rm --network none "${common[@]}" --entrypoint /usr/local/bin/python "$core_id" -c 'import importlib.util; assert importlib.util.find_spec("pip") is None'
 echo "CLI core synthetic smoke passed."
 if [[ "${1:-}" != "--studio-local" ]]; then

@@ -134,9 +134,10 @@ def validate_report(report_dir, lock_path, now=None):
     for line in lock_path.read_text(encoding="utf-8").splitlines():
         if line.strip() and not line.startswith("#"):
             package, version = line.split()[0].split("==", 1)
-            expected[name(package)] = version
+            if name(package) != "pip":
+                expected[name(package)] = version
     if dict(observed) != {package: {version} for package, version in expected.items()}:
-        errors.append("Python inventory differs from exact locked CLI core (including redundant global pip)")
+        errors.append("Python inventory differs from exact locked CLI core (including any leftover pip or vendored packages)")
     components = {
         (name(c["name"]), str(c.get("version", "")))
         for c in sbom.get("components", []) if isinstance(c.get("name"), str)

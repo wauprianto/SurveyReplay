@@ -30,7 +30,6 @@ args=(--pull=never --rm --network none --read-only --cap-drop ALL
       --security-opt no-new-privileges --pids-limit 128 --memory 512m --cpus 2
       --tmpfs /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
       --entrypoint /opt/surveyreplay/bin/python "$core_id")
-docker run "${args[@]}" -m pip check
 expected=$(git show "$commit:pyproject.toml" | python3 -c 'import sys,tomllib; print(tomllib.loads(sys.stdin.read())["project"]["version"])')
 docker run "${args[@]}" -c '
 import importlib.metadata,importlib.util,os,socket,sys,surveyreplay
@@ -39,7 +38,7 @@ assert os.getuid() == 10001 and os.getgid() == 10001
 assert os.statvfs("/work").f_flag & os.ST_RDONLY
 assert {n for _,n in socket.if_nameindex()} == {"lo"}
 assert importlib.util.find_spec("PIL") is None
-assert importlib.metadata.version("pip") == "26.3"
+assert importlib.util.find_spec("pip") is None
 with open("/proc/self/status") as f:
     status=dict(line.split(":",1) for line in f if ":" in line)
 assert int(status["CapEff"].strip(),16)==0 and status["NoNewPrivs"].strip()=="1"

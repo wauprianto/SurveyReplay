@@ -105,6 +105,8 @@ jobs:
           cp packaging/homebrew/stable-1.1.1/Formula/surveyreplay.rb "$tap_path/Formula/surveyreplay.rb"
           cmp packaging/homebrew/stable-1.1.1/Formula/surveyreplay.rb "$tap_path/Formula/surveyreplay.rb"
           ruby -c "$tap_path/Formula/surveyreplay.rb"
+          # Trust only the exact copied and reviewed local formula on this ephemeral runner.
+          brew trust --formula "$FORMULA"
           brew info --json=v2 --formula "$FORMULA" > "$RUNNER_TEMP/brew-info.json"
           python3 - <<'PY'
           import json, os

@@ -108,7 +108,8 @@ The same repository's selected PR branch `codex/surveyreplay-docker-homebrew`
 has a separately authorized verification-only workflow using standard
 Ubuntu 24.04 and macOS 15 runners with Homebrew's supported local prefixes.
 It copies this formula to an ephemeral local tap (`tap-new --no-git`),
-checks its source identity, runs a real source install, functional test
+checks its source identity and explicitly trusts only that copied formula
+(on the ephemeral runner, never the whole tap), runs a real source install, functional test
 and pip check, and independently runs the official strict online audit,
 style and livecheck even if an earlier install step fails. Each failing
 check retains its actual non-zero status. No public tap/core PR, bottle,

@@ -24,7 +24,7 @@ class GateTests(unittest.TestCase):
         self.now = dt.datetime(2027, 1, 2, tzinfo=dt.timezone.utc)
         self.id = "sha256:" + "a" * 64
         self.lock = self.root / "core.lock"
-        self.lock.write_text("pip==26.3 --hash=sha256:dummy\n")
+        self.lock.write_text("pip==26.3 --hash=sha256:dummy\ndefusedxml==0.7.1 --hash=sha256:dummy\n")
         self.write("image-evidence.json", {"image_id": self.id, "version": "1.1.1"})
         self.write("db-metadata.json", {
             "Version": 2, "UpdatedAt": "2027-01-01T22:00:00Z", "NextUpdate": "2027-01-02T06:00:00Z"
@@ -35,13 +35,13 @@ class GateTests(unittest.TestCase):
                 {"Class": "os-pkgs", "Packages": [{"Name": "base-files", "Version": "13"}]},
                 {"Class": "lang-pkgs", "Type": "python-pkg", "Packages": [
                     {"Name": "surveyreplay", "Version": "1.1.1"},
-                    {"Name": "pip", "Version": "26.3"},
+                    {"Name": "defusedxml", "Version": "0.7.1"},
                 ]},
             ],
         }
         self.sbom = {
             "bomFormat": "CycloneDX",
-            "components": [{"name": "surveyreplay", "version": "1.1.1"}, {"name": "pip", "version": "26.3"}],
+            "components": [{"name": "surveyreplay", "version": "1.1.1"}, {"name": "defusedxml", "version": "0.7.1"}],
         }
 
     def write(self, filename, data):
@@ -67,8 +67,8 @@ class GateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing complete OS/Python"):
             self.check()
 
-    def test_redundant_old_pip_fails(self):
-        self.report["Results"][1]["Packages"].append({"Name": "pip", "Version": "25.0.1"})
+    def test_leftover_installer_or_vendored_packages_fail(self):
+        self.report["Results"][1]["Packages"].append({"Name": "pip", "Version": "26.3"})
         with self.assertRaisesRegex(ValueError, "differs from exact locked"):
             self.check()
 

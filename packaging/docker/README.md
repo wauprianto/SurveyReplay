@@ -4,8 +4,7 @@
 1.1.1 core, not a published image. Current preparation is based on exact
 reviewed main `65a07e381d293ff263b9c7ef642177d85c4c8a40`; R Beta and
 Python registry artifacts are unaffected. The previous Bookworm core
-image passed hosted amd64 runtime checks. The new Trixie base and runtime
-pip cleanup require fresh actual native builds/scans. Studio remains a
+image passed hosted amd64 runtime checks. The revised Trixie installer-pruned candidate requires fresh actual native builds/scans. Studio remains a
 separate gated opt-in, never a default release target.
 
 ## Prerequisites and trust boundary
@@ -318,13 +317,27 @@ with listed fixes. No release waiver.
 
 ### Runtime hardening and verification
 
-Only the older redundant system pip is uninstalled in the final runtime
-filesystem, after other stages have built the venv; locked pip 26.3 in
-the application venv is retained. This doesn't erase old lower layers
-or prove that bundled ensurepip or OS findings have disappeared. Runtime
-checks require the system interpreter's pip import to be absent, the venv
-pip version to be exact, no Pillow, non-root identity, read-only filesystem,
-no external network interfaces, no capabilities and no-new-privileges.
+The initial candidate removed only the older redundant system pip. Actual
+hosted full-image scan then identified the remaining venv pip 26.3 and its
+18 bundled libraries, including setuptools 70.3.0 with HIGH CVE-2025-47273.
+Both native images built and ran successfully, but the strict scans were
+NO-GO (stale DB, 55 high, 108 medium, 72 low, 23 unknown, 0 critical, 0
+secrets per architecture, plus unexpected vendored inventory). See the
+initial [native verification run](https://github.com/wauprianto/SurveyReplay/actions/runs/53249963009).
+No findings were ignored.
+
+The revised core prunes the installation-only venv pip **after** the actual
+build-stage `pip check`, metadata installation and CLI smoke test. Other
+build stages retain the tools needed to install packages; Studio remains
+separately gated. Final runtime tests assert the exact six locked application
+distributions, import every core dependency and the engine, repeat actual
+synthetic CLI checks, and require both system and venv pip imports to be
+absent, no Pillow/FastAPI, non-root identity, read-only filesystem, no
+external network interfaces, no capabilities and no-new-privileges.
+This does not erase lower layers or claim that OS/ensurepip advisories have
+disappeared. The full-image scan still sees and rejects any leaked installer
+or vendored packages, and fails on unresolved high/critical/unknown findings
+and stale DB. Native hosted revalidation is mandatory.
 
 A fresh native CPython 3.12 installation of the actual published 1.1.1
 wheel (verified SHA256

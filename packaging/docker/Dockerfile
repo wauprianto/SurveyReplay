@@ -20,6 +20,8 @@ COPY src/surveyreplay src/surveyreplay
 RUN /build-env/bin/python -m pip wheel --no-build-isolation --no-deps --no-index --wheel-dir=/wheels .
 
 FROM base AS core-deps
+# Validate installation and dependency consistency before removing the
+# installer and all its vendored packages from the copied final core venv.
 COPY packaging/docker/core.lock /locks/core.lock
 COPY --from=wheel /wheels /wheels
 RUN python -m venv /opt/surveyreplay && \
@@ -27,7 +29,9 @@ RUN python -m venv /opt/surveyreplay && \
     /opt/surveyreplay/bin/python -m pip install --no-index --no-deps /wheels/*.whl && \
     /opt/surveyreplay/bin/python -m pip check && \
     /opt/surveyreplay/bin/surveyreplay demo --format json > /tmp/demo.json && \
-    /opt/surveyreplay/bin/python -c 'import json; r=json.load(open("/tmp/demo.json")); assert r["synthetic"] and r["result"]["before"]["estimate"] == 45 and r["result"]["after"]["estimate"] == 50' && rm -f /tmp/demo.json
+    /opt/surveyreplay/bin/python -c 'import json; r=json.load(open("/tmp/demo.json")); assert r["synthetic"] and r["result"]["before"]["estimate"] == 45 and r["result"]["after"]["estimate"] == 50' && rm -f /tmp/demo.json && \
+    /opt/surveyreplay/bin/python -m pip uninstall --yes pip && \
+    /opt/surveyreplay/bin/python -c 'import importlib.util; assert importlib.util.find_spec("pip") is None'
 
 FROM base AS studio-deps
 # GHSA-rr9w-vmjp-9cg9: Pillow 13.0.0 remains an open advisory in
@@ -48,7 +52,7 @@ RUN python -m venv /opt/surveyreplay && \
 FROM base AS runtime
 # Builder/venv creation is complete in other stages. Remove the redundant,
 # older global pip distribution only from this final runtime filesystem.
-# The application venv retains the locked pip for its dependency checks.
+# The core venv installer is removed after its actual build-stage pip check.
 # This does not erase lower layers or claim that ensurepip/OS advisories vanish.
 RUN python -m pip uninstall --yes pip && \
     python -c 'import importlib.util; assert importlib.util.find_spec("pip") is None' && \
