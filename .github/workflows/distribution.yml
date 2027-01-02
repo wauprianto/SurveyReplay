@@ -50,7 +50,8 @@ jobs:
                 --security-opt no-new-privileges --pids-limit 128 --memory 512m --cpus 2
                 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
                 --entrypoint /opt/surveyreplay/bin/python surveyreplay-local:core)
-          docker run "${args[@]}" -m pip check
+          # pip check runs in core-deps before installer removal; verify-local.sh
+          # asserts the final exact dependency inventory and imports, and no pip.
           expected=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
           docker run "${args[@]}" -c '
           import importlib.metadata,importlib.util,os,socket,sys
@@ -60,6 +61,7 @@ jobs:
           assert os.statvfs("/work").f_flag & os.ST_RDONLY
           assert {n for _,n in socket.if_nameindex()} == {"lo"}
           assert importlib.util.find_spec("PIL") is None
+          assert importlib.util.find_spec("pip") is None
           with open("/proc/self/status") as f:
               status = dict(line.split(":",1) for line in f if ":" in line)
           assert int(status["CapEff"].strip(),16) == 0

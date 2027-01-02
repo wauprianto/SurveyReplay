@@ -1,4 +1,4 @@
-# Draft lock: CPython 3.12 / Debian 12 linux/amd64 and linux/arm64.
+# Draft lock: CPython 3.12 / glibc linux/amd64 and linux/arm64.
 # Official PyPI per-file SHA256 observed 2027-01-01; wheel-only.
 # Optional Studio/PDF includes known-open Pillow GHSA-rr9w-vmjp-9cg9.
 # Not a security fix. Do not distribute while release gate is closed.

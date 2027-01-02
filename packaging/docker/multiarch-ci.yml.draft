@@ -21,6 +21,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - run: packaging/docker/verify-native-core.sh "$GITHUB_SHA"
+      - run: python3 packaging/docker/test-scan-evidence.py
+      - run: packaging/docker/verify-native-core.sh "$GITHUB_SHA" "$RUNNER_TEMP/core-image-id.txt"
       - run: packaging/docker/fetch-trivy.sh "$RUNNER_TEMP/scanner"
-      - run: packaging/docker/scan-local-core.sh "$RUNNER_TEMP/scanner/trivy" "$RUNNER_TEMP/scan-${{ matrix.arch }}"
+      - run: packaging/docker/scan-local-core.sh "$RUNNER_TEMP/scanner/trivy" "$RUNNER_TEMP/scan-${{ matrix.arch }}" "$(cat "$RUNNER_TEMP/core-image-id.txt")"
