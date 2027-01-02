@@ -114,6 +114,7 @@ Use `surveyreplay --help` for advanced CLI commands. Read the exact assumptions,
 - [Logic validation, multi-version and normalized repeats](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/docs/methodology.md)
 - [Explicit survey designs and poststratification](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/docs/design-analysis.md)
 - [Local review bundles and timelines](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/docs/review.md)
+- [Offline KoboToolbox and ODK test with weighted estimates](https://github.com/wauprianto/SurveyReplay/blob/main/docs/connector-replay.md)
 - [Innovation usage and validation](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/docs/innovation-validation.md)
 
 ## Scientific limitations and data security

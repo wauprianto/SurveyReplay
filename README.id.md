@@ -112,6 +112,7 @@ Gunakan `surveyreplay --help` untuk perintah lanjutan. Pelajari asumsi, format m
 - [Validasi logika, multi-versi, dan repeat ternormalisasi](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/docs/methodology.md)
 - [Desain survei eksplisit dan poststratifikasi](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/docs/design-analysis.md)
 - [Paket review lokal dan timeline](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/docs/review.md)
+- [Pengujian luring KoboToolbox dan ODK dengan estimasi berbobot](https://github.com/wauprianto/SurveyReplay/blob/main/docs/connector-replay.md)
 - [Penggunaan dan validasi inovasi](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/docs/innovation-validation.md)
 
 ## Batasan ilmiah dan keamanan data
