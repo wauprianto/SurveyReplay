@@ -45,13 +45,15 @@ Untuk CLI inti di macOS atau Linux, ikuti [panduan tap Homebrew proyek](https://
 
 Rilis Stable publik tetap 1.1.1 sampai rilis lain disetujui. Kandidat sumber ini menambah kapsul penelitian luring untuk studi fiktif tetap: acuan eksak independen, masukan sintetis, HTML dwibahasa, JSON dan manifest checksum dalam ZIP deterministik berbatas ukuran. Tidak menerima data responden nyata. Verifikasi mengulang pembuatan secara eksak tanpa membuka atau mengekstrak ZIP tak tepercaya.
 
+Untuk mencoba kandidat ini, buka [kode sumber c748f6b](https://github.com/wauprianto/SurveyReplay/tree/c748f6bf5a0b810b9e2b04296f3fe58c5dff43e1) dan jalankan perintah berikut dari direktori utama dalam lingkungan virtual terpisah. [Panduan kapsul](https://github.com/wauprianto/SurveyReplay/blob/c748f6bf5a0b810b9e2b04296f3fe58c5dff43e1/docs/research-capsule.md) dan [status tujuh target](https://github.com/wauprianto/SurveyReplay/blob/c748f6bf5a0b810b9e2b04296f3fe58c5dff43e1/docs/research-1.5-status.md) tersedia untuk commit ini. Tap Homebrew, SDK R 0.3.0 Beta, dan pengajuan conda-forge tetap mengacu pada paket Python **SurveyReplay 1.1.1**.
+
 ```sh
 python -m pip install .
 surveyreplay research-bundle -o out/research.zip
 surveyreplay research-verify out/research.zip
 ```
 
-Perintah registry `python -m pip install surveyreplay==1.5.0rc1` hanya berlaku **jika versi persis tersebut telah dipublikasikan**. Saat ini gunakan checkout sumber yang ditinjau. [Panduan kapsul](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/docs/research-capsule.md) dan [checklist tujuh target](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/docs/research-1.5-status.md) dapat dibuka setelah tag terkait terbit; secara lokal tersedia di `docs/`.
+Gunakan `python -m pip install surveyreplay==1.5.0rc1` hanya jika versi tersebut sudah terbit di PyPI. Tautan [panduan rilis](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/docs/research-capsule.md) dan [daftar periksa rilis](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/docs/research-1.5-status.md) berlaku setelah tag `v1.5.0rc1` terbit.
 
 ## Mulai cepat
 
