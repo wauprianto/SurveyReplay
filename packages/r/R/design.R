@@ -3,7 +3,7 @@
 .design_engines <- c("1.1.0", "1.1.1")
 
 .design_numbers <- function(x, label) {
-    if (!is.numeric(x) || is.object(x) || !is.null(dim(x)) ||
+    if (!is.numeric(x) || is.complex(x) || is.object(x) || !is.null(dim(x)) ||
         !length(x) || length(x) > 100000L || any(!is.finite(x))) {
         .fail(paste0(label, " must be a nonempty finite numeric vector (max 100000)."))
     }
@@ -56,13 +56,7 @@
     out <- runner(python, c(prefix, script, operation, input, output), dir, timeout)
     if (isTRUE(out$timeout)) .fail("SurveyReplay exceeded the local process timeout.")
     if (!.finished(out)) .fail("SurveyReplay rejected the design input or exited unsuccessfully.")
-    if (!isTRUE(utils::file_test("-f", output))) .fail("SurveyReplay produced no report.")
-    size <- file.info(output)$size
-    if (!is.finite(size) || size <= 0 || size > .report_limit) {
-        .fail("SurveyReplay report is empty or exceeds the R SDK size limit.")
-    }
-    decoded <- tryCatch(jsonlite::fromJSON(output, simplifyVector = FALSE),
-                         error = function(e) .fail("SurveyReplay did not produce valid JSON."))
+    decoded <- .read_private_report(output, dir)
     if (!.exact_record(decoded, c("schema", "version", "operation", "result")) ||
         !.finite(decoded$schema) || decoded$schema != 1 ||
         !identical(decoded$version, engine_version) ||

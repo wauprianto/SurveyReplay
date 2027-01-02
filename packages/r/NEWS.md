@@ -1,3 +1,15 @@
+# surveyreplayr 0.3.0 (local Beta candidate)
+
+- Add static supported-subset logic diagnostics through the reviewed Python
+  1.1.0/1.1.1 CLI and offline aggregate report overview in base R.
+- Validate strict scalar inputs and reject complex numeric values, remote
+  resolved UNC paths and linked private output files.
+- Keep the existing exact engine compatibility and report contracts; no
+  underlying Python statistical or package-version changes.
+- Offline examples do not execute an ambient Python interpreter. Additional
+  opt-in integration and malformed-report tests exercise new boundaries.
+- No CRAN or R-universe submission or external check service.
+
 # surveyreplayr 0.2.1 (local Alpha candidate)
 
 - Add separately verified exact Python 1.1.1 compatibility while retaining

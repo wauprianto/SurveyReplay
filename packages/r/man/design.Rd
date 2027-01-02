@@ -55,7 +55,7 @@ psu <- rep(c("p", "p", "q", "q"), 2)
 units <- as.character(seq_along(values))
 # The finite synthetic reference is available even without Python.
 stopifnot(weighted.mean(values, weights) == 4.5)
-if (nzchar(Sys.getenv("SURVEYREPLAY_PYTHON"))) {
+\dontrun{
   estimate <- replay_estimate(values, weights, strata, psu, units,
     design = "with_replacement_ultimate_psu")
   estimate$result$estimate
