@@ -1,6 +1,6 @@
 # Advanced APIs use their own exact version gate. Existing CLI wrappers retain
 # their separately verified compatibility policy.
-.design_engines <- c("1.1.0", "1.1.1")
+.design_engines <- c("1.1.0", "1.1.1", "1.5.0")
 
 .design_numbers <- function(x, label) {
     if (!is.numeric(x) || is.complex(x) || is.object(x) || !is.null(dim(x)) ||

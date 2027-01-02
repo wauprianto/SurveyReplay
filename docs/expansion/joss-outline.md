@@ -1,6 +1,6 @@
 # JOSS readiness dossier — outline only, not a submission
 
-**Decision: NO-GO for submission now.** Python core 1.1.1 is on PyPI and GitHub; the [Zenodo archive and DOI](zenodo-1.1.1-publication.md) are verified. The new methods remain experimental; the first repository commit is dated 2026-12-31. A documented public history of substantial development and external engagement is not yet established.
+**Decision: NO-GO for submission now.** Python core and Research Capsule 1.5.0 are on PyPI and GitHub; the [Zenodo archive and DOI](zenodo-1.5.0-publication.md) are verified. The RC1 manuscript remains a historical draft citing 1.1.1; revise only after research evidence and author review. The new methods remain experimental; the first repository commit is dated 2026-12-31. A documented public history of substantial development and external engagement is not yet established.
 See the local [candidate manuscript](joss-paper-1.5.0rc1.md) and [bibliography](joss-paper-1.5.0rc1.bib). This is a planning outline, not a DOI, and not
 an acceptance promise. Review the current [submission guide](https://joss.readthedocs.io/en/latest/submitting.html),
 [paper format](https://joss.readthedocs.io/en/latest/paper.html), and

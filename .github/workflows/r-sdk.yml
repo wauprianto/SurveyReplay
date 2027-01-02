@@ -23,7 +23,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
-      SURVEYREPLAY_TEST_ENGINE_VERSION: "1.1.1"
       _R_CHECK_CRAN_INCOMING_: "false"
       _R_CHECK_CRAN_INCOMING_REMOTE_: "false"
     steps:
@@ -39,7 +38,7 @@ jobs:
           use-public-rspm: false
           install-macos-utils: false
           cran: https://cloud.r-project.org
-      - name: Install published 1.1.1 Python core for released R Beta compatibility
+      - name: Install exact released Python 1.1.1 and 1.5.0 cores
         run: |
           python - <<'PY'
           import hashlib
@@ -48,38 +47,35 @@ jobs:
           import subprocess
           import sys
 
-          venv = pathlib.Path(os.environ["RUNNER_TEMP"]) / "surveyreplay-r-python"
-          subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
-          python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-          subprocess.run(
-              [str(python), "-m", "pip", "--isolated", "download", "--no-deps",
-               "--only-binary=:all:", "--disable-pip-version-check",
-               "--index-url", "https://pypi.org/simple", "--dest", str(venv),
-               "surveyreplay==1.1.1"],
-              check=True,
-          )
-          wheel = venv / "surveyreplay-1.1.1-py3-none-any.whl"
-          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == (
-              "38c2ed90f7c7ad158204a72e6560794a3e63326ba98c23380430aa8693c765bc"
-          )
-          subprocess.run(
-              [str(python), "-m", "pip", "--isolated", "install",
-               "--disable-pip-version-check", "--index-url", "https://pypi.org/simple", str(wheel)],
-              check=True,
-          )
-          subprocess.run([str(python), "-m", "pip", "check"], check=True)
-          expected = os.environ["SURVEYREPLAY_TEST_ENGINE_VERSION"]
-          subprocess.run(
-              [str(python), "-I", "-c",
-               "import surveyreplay; from importlib.metadata import version; "
-               "assert surveyreplay.__version__ == version('surveyreplay') == "
-               + repr(expected)],
-              check=True,
-          )
-          # Python's native path spelling works on Windows as well. Do not
-          # resolve this executable symlink (it is part of the virtualenv).
-          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as stream:
-              print(f"SURVEYREPLAY_TEST_PYTHON={python}", file=stream)
+          engines = {
+              "1.1.1": "38c2ed90f7c7ad158204a72e6560794a3e63326ba98c23380430aa8693c765bc",
+              "1.5.0": "1ed9ee4b90c73576b47048b486701231e36bb1903aca594b2d5954ffe2694f16",
+          }
+          for expected, digest in engines.items():
+              venv = pathlib.Path(os.environ["RUNNER_TEMP"]) / f"surveyreplay-r-python-{expected}"
+              subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
+              python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+              subprocess.run(
+                  [str(python), "-m", "pip", "--isolated", "download", "--no-deps",
+                   "--only-binary=:all:", "--disable-pip-version-check",
+                   "--index-url", "https://pypi.org/simple", "--dest", str(venv),
+                   f"surveyreplay=={expected}"], check=True,
+              )
+              wheel = venv / f"surveyreplay-{expected}-py3-none-any.whl"
+              if hashlib.sha256(wheel.read_bytes()).hexdigest() != digest:
+                  raise SystemExit(f"Unexpected public wheel digest for {expected}")
+              subprocess.run(
+                  [str(python), "-m", "pip", "--isolated", "install",
+                   "--disable-pip-version-check", "--index-url", "https://pypi.org/simple", str(wheel)],
+                  check=True,
+              )
+              subprocess.run([str(python), "-m", "pip", "check"], check=True)
+              subprocess.run(
+                  [str(python), "-I", "-c",
+                   "import surveyreplay; from importlib.metadata import version; "
+                   "assert surveyreplay.__version__ == version('surveyreplay') == "
+                   + repr(expected)], check=True,
+              )
           PY
       - uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # Verified official action at v2 commit
         with:
@@ -94,40 +90,54 @@ jobs:
       - name: Install R check dependencies from CRAN
         run: |
           Rscript --vanilla -e 'install.packages(c("jsonlite", "processx", "knitr", "rmarkdown"), repos = "https://cloud.r-project.org", dependencies = NA); stopifnot(requireNamespace("jsonlite", quietly = TRUE), requireNamespace("processx", quietly = TRUE), requireNamespace("knitr", quietly = TRUE), requireNamespace("rmarkdown", quietly = TRUE), rmarkdown::pandoc_available()); print(sessionInfo()); print(packageVersion("jsonlite")); print(packageVersion("processx"))'
-      - name: Build and check R SDK with actual Python integration
+      - name: Build and check R SDK with both actual published Python engines
         run: |
           R CMD build packages/r
-          R CMD check --no-manual surveyreplayr_0.3.0.tar.gz
-          # Warnings or notes are not silently accepted; explicitly require
-          # the actual integration test (not the offline-only skip).
           python - <<'PY'
+          import os
           from pathlib import Path
+          import shutil
+          import subprocess
           import tarfile
 
-          with tarfile.open("surveyreplayr_0.3.0.tar.gz", "r:gz") as archive:
+          source = Path("surveyreplayr_0.4.0.tar.gz").resolve()
+          with tarfile.open(source, "r:gz") as archive:
               vignette = archive.getmember("surveyreplayr/inst/doc/local-replay.html")
               if vignette.size < 1000:
                   raise SystemExit("Missing built HTML tutorial")
 
-          for file, expected in (
-              ("00check.log", "Status: OK"),
-              ("tests/integration.Rout", "Actual Python CLI integration passed: 1.1.1"),
-              ("tests/offline.Rout", "Offline R SDK tests passed."),
-              ("tests/diagnostics.Rout", "Offline R diagnostics and aggregate overview passed."),
-              ("tests/diagnostics.Rout", "Actual Python logic diagnostics integration passed: 1.1.1"),
-              ("tests/design.Rout", "Actual Python experimental design integration passed: 1.1.1"),
-              ("tests/design.Rout", "Offline design input, result, version and temporary cleanup checks passed."),
-          ):
-              lines = Path("surveyreplayr.Rcheck", file).read_text(
-                  encoding="utf-8", errors="replace"
-              ).splitlines()
-              if expected not in map(str.strip, lines):
-                  raise SystemExit(f"Missing required R SDK check result in {file}")
+          # Keep required job names while testing independent versions.
+          r = shutil.which("R")
+          if r is None:
+              raise SystemExit("R executable missing")
+          for version in ("1.1.1", "1.5.0"):
+              work = Path(f"r-check-{version}").resolve()
+              work.mkdir()
+              venv = Path(os.environ["RUNNER_TEMP"]) / f"surveyreplay-r-python-{version}"
+              python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+              env = dict(os.environ, SURVEYREPLAY_TEST_ENGINE_VERSION=version,
+                         SURVEYREPLAY_TEST_PYTHON=str(python))
+              subprocess.run([r, "CMD", "check", "--no-manual", str(source)],
+                             check=True, cwd=work, env=env)
+              for file, expected in (
+                  ("00check.log", "Status: OK"),
+                  ("tests/integration.Rout", f"Actual Python CLI integration passed: {version}"),
+                  ("tests/offline.Rout", "Offline R SDK tests passed."),
+                  ("tests/diagnostics.Rout", "Offline R diagnostics and aggregate overview passed."),
+                  ("tests/diagnostics.Rout", f"Actual Python logic diagnostics integration passed: {version}"),
+                  ("tests/design.Rout", f"Actual Python experimental design integration passed: {version}"),
+                  ("tests/design.Rout", "Offline design input, result, version and temporary cleanup checks passed."),
+              ):
+                  lines = (work / "surveyreplayr.Rcheck" / file).read_text(
+                      encoding="utf-8", errors="replace"
+                  ).splitlines()
+                  if expected not in map(str.strip, lines):
+                      raise SystemExit(f"Missing required R SDK check result for {version} in {file}")
           PY
       - name: Print local synthetic check logs
         if: always()
         run: |
-          for file in surveyreplayr.Rcheck/00check.log surveyreplayr.Rcheck/00install.out surveyreplayr.Rcheck/tests/*.Rout surveyreplayr.Rcheck/tests/*.Rout.fail; do
+          for file in r-check-*/surveyreplayr.Rcheck/00check.log r-check-*/surveyreplayr.Rcheck/00install.out r-check-*/surveyreplayr.Rcheck/tests/*.Rout r-check-*/surveyreplayr.Rcheck/tests/*.Rout.fail; do
             if [[ -f "$file" ]]; then
               printf '\n--- %s ---\n' "$file"
               cat "$file"

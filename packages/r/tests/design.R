@@ -1,6 +1,6 @@
 library(surveyreplayr)
 ns <- asNamespace("surveyreplayr")
-stopifnot(identical(ns$.design_engines, c("1.1.0", "1.1.1")))
+stopifnot(identical(ns$.design_engines, c("1.1.0", "1.1.1", "1.5.0")))
 fails <- function(expr) inherits(try(force(expr), silent = TRUE), "try-error")
 y <- c(1,3,5,7,2,4,6,8)
 w <- c(1,2,1,2,2,1,2,1)
@@ -82,6 +82,21 @@ mocked <- ns$.design_invoke("estimate", request, fake, 2, candidate_runner)
 stopifnot(mocked$version == "1.1.1", !dir.exists(record_dir),
           fails(ns$.design_invoke("estimate", request, fake, 2, candidate_mismatch)),
           !dir.exists(record_dir))
+candidate_15 <- function(python, args, wd, timeout, probe = FALSE) {
+    runner(python, args, wd, timeout, probe, version = "1.5.0")
+}
+mocked <- ns$.design_invoke("estimate", request, fake, 2, candidate_15)
+stopifnot(mocked$version == "1.5.0", !dir.exists(record_dir))
+for (pair in list(c("1.5.0", "1.1.1"), c("1.1.1", "1.5.0"))) {
+    cross <- local({
+        v <- pair[[1]]; report_v <- pair[[2]]
+        function(python, args, wd, timeout, probe = FALSE) {
+            runner(python, args, wd, timeout, probe, version = v, report_version = report_v)
+        }
+    })
+    stopifnot(fails(ns$.design_invoke("estimate", request, fake, 2, cross)),
+              !dir.exists(record_dir))
+}
 wrong <- function(python, args, wd, timeout, probe = FALSE) {
     record_dir <<- wd
     stopifnot(probe)
@@ -92,7 +107,7 @@ stopifnot(fails(ns$.design_invoke("estimate", request, fake, 2, wrong)),
 future <- function(python, args, wd, timeout, probe = FALSE) {
     record_dir <<- wd
     stopifnot(probe)
-    list(timeout = FALSE, status = 0L, stdout = "surveyreplay 1.1.2")
+    list(timeout = FALSE, status = 0L, stdout = "surveyreplay 1.5.1")
 }
 stopifnot(fails(ns$.design_invoke("estimate", request, fake, 2, future)),
           !dir.exists(record_dir))
@@ -100,10 +115,19 @@ cat("Offline design input, result, version and temporary cleanup checks passed.\
 
 python <- Sys.getenv("SURVEYREPLAY_TEST_PYTHON", unset = "")
 expected_engine <- Sys.getenv("SURVEYREPLAY_TEST_ENGINE_VERSION", unset = "")
-if (nzchar(python) && expected_engine %in% c("1.1.0", "1.1.1")) {
+if (nzchar(python) && expected_engine %in% c("1.1.0", "1.1.1", "1.5.0")) {
     r <- replay_estimate(y, w, h, p, u, d, python = python)
     # Independent analytic reference; R survey 4.4.2 also validates these
     # synthetic values when run outside the package dependency set.
+    # Independent base-R ratio linearization reference from weighted PSU
+    # scores, grouped within strata. No use of SurveyReplay in this reference.
+    ref_mean <- sum(y * w) / sum(w)
+    scores <- aggregate((y - ref_mean) * w / sum(w), list(h, p), sum)
+    ref_variance <- sum(vapply(split(scores$x, scores$Group.1),
+        function(x) length(x) * stats::var(x), numeric(1L)))
+    stopifnot(ref_mean == 4.5, abs(ref_variance - 2) < 1e-12,
+              abs(r$result$estimate - ref_mean) < 1e-12,
+              abs(r$result$variance - ref_variance) < 1e-12)
     stopifnot(r$version == expected_engine, r$result$estimate == 4.5,
               r$result$variance == 2, abs(r$result$standard_error - sqrt(2)) < 1e-12,
               r$result$design_df == 2, r$result$n_psu == 4, r$result$n_strata == 2,

@@ -142,6 +142,34 @@ expect_error(surveyreplayr:::.invoke("run", before, after, data, options,
     python = mock_python, timeout = 1, runner = patch_mismatch), "invalid report schema")
 stopifnot(!dir.exists(log$dir))
 
+# Exact 1.5.0 is accepted only when the response matches the probe. Reject
+# 1.1.1/1.5.0 mismatch in either direction and reject a neighbouring version.
+candidate_runner <- function(python, args, wd, timeout, probe = FALSE) {
+    rc_runner(python, args, wd, timeout, probe, version = "1.5.0")
+}
+r <- surveyreplayr:::.invoke("run", before, after, data, options,
+    python = mock_python, timeout = 1, runner = candidate_runner)
+stopifnot(identical(r$version, "1.5.0"), close(r$result$delta, 20/3),
+          !dir.exists(log$dir))
+cross_runner <- function(probe_version, report_version) {
+    force(probe_version); force(report_version)
+    function(python, args, wd, timeout, probe = FALSE) {
+        if (probe) return(list(timeout = FALSE, status = 0L,
+                       stdout = paste0("surveyreplay ", probe_version, "\n")))
+        rc_runner(python, args, wd, timeout, probe, version = report_version)
+    }
+}
+for (pair in list(c("1.5.0", "1.1.1"), c("1.1.1", "1.5.0"))) {
+    expect_error(surveyreplayr:::.invoke("run", before, after, data, options,
+         python = mock_python, timeout = 1, runner = cross_runner(pair[[1]], pair[[2]])),
+         "invalid report schema")
+    stopifnot(!dir.exists(log$dir))
+}
+future_15 <- cross_runner("1.5.1", "1.5.1")
+expect_error(surveyreplayr:::.invoke("diff", before, after, python = mock_python,
+     timeout = 1, runner = future_15), "Other engine versions")
+stopifnot(!dir.exists(log$dir))
+
 # Wrong engine version, failed/timeout subprocess and malformed output fail closed.
 bad_version <- function(python, args, wd, timeout, probe = FALSE) {
     log$dir <- wd

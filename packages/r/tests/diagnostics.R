@@ -46,11 +46,12 @@ valid <- list(schema = 1L, version = "1.1.1", form_sha256 = paste(rep("0",64), c
               status = "supported_subset", field_count = 2L,
               dependencies = list(age = list(), working = list("age")),
               issues = list(), full_xpath = FALSE)
+probe_version <- "1.1.1"
 runner <- function(python, args, wd, timeout, probe = FALSE) {
     log$dir <- wd
     stopifnot(identical(python, mock_python),
               identical(args[seq_len(5)], c("-I","-X","utf8","-m","surveyreplay")))
-    if (probe) return(list(timeout = FALSE, status = 0L, stdout = "surveyreplay 1.1.1\n"))
+    if (probe) return(list(timeout = FALSE, status = 0L, stdout = paste0("surveyreplay ", probe_version, "\n")))
     stopifnot(args[[6L]] == "validate-logic", identical(normalizePath(args[[7L]], winslash = "/", mustWork = TRUE),
                         normalizePath(fixture("before.json"), winslash = "/", mustWork = TRUE)))
     output <- sub("^--output=", "", args[[8L]])
@@ -65,6 +66,19 @@ stopifnot(result$status == "supported_subset", !dir.exists(log$dir))
 valid$version <- "1.1.0"
 expect_error(run(), "invalid logic report schema|unexpected logic report schema")
 stopifnot(!dir.exists(log$dir))
+valid$version <- "1.5.0"
+expect_error(run(), "invalid logic report schema|unexpected logic report schema")
+stopifnot(!dir.exists(log$dir))
+probe_version <- "1.5.0"
+stopifnot(run()$version == "1.5.0", !dir.exists(log$dir))
+valid$version <- "1.1.1"
+expect_error(run(), "invalid logic report schema|unexpected logic report schema")
+stopifnot(!dir.exists(log$dir))
+valid$version <- "1.5.0"
+probe_version <- "1.5.1"
+expect_error(run(), "Logic validation requires")
+stopifnot(!dir.exists(log$dir))
+probe_version <- "1.1.1"
 valid$version <- "1.1.1"
 valid$issues <- list(list(code = "synthetic_test", severity = "error"))
 expect_error(run(), "unexpected logic report schema")
@@ -89,7 +103,7 @@ cat("Offline R diagnostics and aggregate overview passed.\n")
 
 python <- Sys.getenv("SURVEYREPLAY_TEST_PYTHON", unset = "")
 version <- Sys.getenv("SURVEYREPLAY_TEST_ENGINE_VERSION", unset = "1.1.1")
-if (nzchar(python) && version %in% c("1.1.0", "1.1.1")) {
+if (nzchar(python) && version %in% c("1.1.0", "1.1.1", "1.5.0")) {
     actual <- replay_validate(fixture("before.json"), python = python)
     stopifnot(actual$status == "supported_subset", actual$field_count == 2,
               identical(actual$version, version), identical(actual$full_xpath, FALSE),

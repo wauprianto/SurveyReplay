@@ -1,15 +1,15 @@
 # SurveyReplay 1.5.0 — seven-target research integration checkpoint
 
-**2 January 2027 checkpoint.** The 1.5.0 Stable candidate follows the verified GitHub-only [RC1 pre-release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0rc1). Registry publication, new archive and ecosystem upgrades require separate approval. Historical 1.1.1 artifacts and findings remain unchanged.
+**2 January 2027 checkpoint.** The 1.5.0 Stable Python core and fixed-synthetic Research Capsule are published on GitHub, TestPyPI and PyPI; the verified GitHub-only [RC1 pre-release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0rc1) remains intact. Main documentation reflects evidence collected after the immutable release. Historical 1.1.1 artifacts and findings remain unchanged.
 
-| Target | Existing evidence | Candidate gate |
+| Target | Verified evidence | Remaining gate |
 | --- | --- | --- |
-| PyPI | [Stable Python core 1.1.1](https://pypi.org/project/surveyreplay/1.1.1/) and [immutable GitHub v1.1.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1). | 1.5.0 requires regression, reviewed CI, exact stable tag and separate TestPyPI then production approval. Verify-only is default; publication requires exact tag/commit, protected environment and owner SHA gates. Immutable RC remains verification-only. |
-| CRAN | [R SDK 0.3.0 Beta pre-release](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) and local/cross-OS R checks; no CRAN submission. | R-devel source checks, supported-platform evidence, owner-approved monitored maintainer email, external-engine eligibility editorial review, nontrivial offline R functionality and separate submission approval. R Beta explicitly supports released Python 1.1.1, not 1.5.0. |
+| PyPI | [Stable 1.5.0](https://pypi.org/project/surveyreplay/1.5.0/) and [GitHub v1.5.0](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0). [TestPyPI run #37](https://github.com/wauprianto/SurveyReplay/actions/runs/53266792498) and [production run #38](https://github.com/wauprianto/SurveyReplay/actions/runs/53270736030) successfully published via Trusted Publishing; independently verified hashes, cryptographic attestations and clean installation. | GO existing release. Future releases need new reviewed exact tag, owner approvals and protected environments; current docs cannot overwrite existing PyPI metadata. |
+| CRAN | [R SDK 0.3.0 Beta pre-release](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) and local/cross-OS R checks; no CRAN submission. | R-devel source checks, supported-platform evidence, owner-approved monitored maintainer email, external-engine eligibility editorial review, nontrivial offline R functionality and separate submission approval. Released R Beta 0.3.0 remains scoped to Python 1.1.1; local 0.4.0 candidate extends compatibility with independently tested exact 1.5.0. Cross-platform CI and separate R release approval remain necessary. |
 | conda-forge | [Staged recipes PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480), submitted exact 1.1.1; local Linux noarch build/install. | Eight staged-recipes checks passed on the reviewed PR, but human maintainer review, accepted feedstock, actual channel artifact and independent install remain pending; no change to upstream in this work. |
 | Docker Hub | [PR #11](https://github.com/wauprianto/SurveyReplay/pull/11) remains open. [Native AMD64/ARM64 run](https://github.com/wauprianto/SurveyReplay/actions/runs/53250890634) built and passed restricted runtime, exact inventory and zero secrets; strict full-image gate failed for stale database and 54 high, 23 unknown per architecture (0 critical, 107 medium, 71 low). | NO-GO publication. Fresh vulnerability feed and resolution of high/unknown, exact new image evidence, no ignores/degraded checks; no modification to PR #11 or publishing. |
-| Homebrew | [Project-maintained public 1.1.1 tap](https://github.com/wauprianto/homebrew-surveyreplay), [actual public native Linux/macOS CI](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53254799956) 2/2 source install, dependency verification, test, audit/style/livecheck. | GO existing third-party tap only. Not Core or bottle. Candidate not in tap; new exact PyPI source, resources and approval required for future upgrade. |
-| Zenodo | Public exact historical [version DOI 10.5281/zenodo.25887478](https://doi.org/10.5281/zenodo.25887478), [concept DOI 10.5281/zenodo.25887477](https://doi.org/10.5281/zenodo.25887477) and verified source provenance, version 1.1.1. | New approved exact tagged archive and metadata validation. Do not attach historical DOI to the candidate or invent a new DOI. |
+| Homebrew | [Project-maintained public 1.5.0 tap](https://github.com/wauprianto/homebrew-surveyreplay), [actual native Linux/macOS CI](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53274182774) 2/2 source install, exact dependencies, capsule/test, strict audit/style/livecheck. Commit `fc29d809ace83a3d218d56bf3058b235b641ac72`, verified exact PyPI source. | GO third-party tap only. Not Core or bottle; new releases require refreshed resources and separate verification. |
+| Zenodo | Public [version DOI 10.5281/zenodo.25892851](https://doi.org/10.5281/zenodo.25892851), [concept DOI 10.5281/zenodo.25887477](https://doi.org/10.5281/zenodo.25887477) and immutable prior [version DOI 10.5281/zenodo.25887478](https://doi.org/10.5281/zenodo.25887478). [Archive verification](expansion/zenodo-1.5.0-publication.md). | GO exact version archive only. DOI registration does not establish peer-reviewed research, full methodology validation or adoption. |
 | JOSS | [Local outline](expansion/joss-outline.md), synthetic research dossier and manuscript draft; no actual peer review/submission. | NO-GO. Public project created 31 Dec 2026; current JOSS requires >6 months actual iterative public development plus research use, not merely elapsed time or synthetic benchmarks. Earliest age-only threshold around July 2027, not automatic eligibility. Real research use with permission, verified external engagement, independent methodology review, genuine authors/affiliations/AI disclosure, positive review and tagged archive. |
 
 The 1.5 release introduces a deterministic synthetic research capsule. It is
@@ -24,6 +24,30 @@ and bounded benchmark in `research/`, and current [JOSS criteria](https://joss.r
 [paper guide](https://joss.readthedocs.io/en/latest/paper.html) and
 [review criteria](https://joss.readthedocs.io/en/latest/review_criteria.html).
 The package is not a substitute for scientific peer review.
+
+## Stable 1.5.0 publication evidence
+
+Exact immutable release commit `1bc4920c6d01bb10e2431bff8079fe023a629402`,
+tree `47e0bff08eb66e972ad22cc4690c136a9b189151`. Main CI passed
+17/17 jobs; 110 Python tests across the eight-platform/version test matrix.
+The test-only pypdf advisory was fixed; core/test resolved dependency audit
+reported zero known vulnerabilities, while the optional Pillow advisory remains
+open. This is not a security guarantee. Verify-only [run #36](https://github.com/wauprianto/SurveyReplay/actions/runs/53265965800) passed without publishing.
+
+Production PyPI sdist SHA-256
+`e8167b4ac59aa0f13acf4d90269884e31eebb0d035515ed4adedec4a6f94f6b8`,
+wheel SHA-256
+`1ed9ee4b90c73576b47048b486701231e36bb1903aca594b2d5954ffe2694f16`.
+TestPyPI and GitHub build archive digests differ, but the 25 package files
+matched byte-for-byte; each uploaded artifact matched its own CI manifest.
+Official attestations were independently cryptographically verified against the
+expected repository/workflow and environment, and clean core installs generated
+and verified the fictional capsule. Both protected publication environments
+retained the exact v1.5.0 tag and owner review, without temporary authorization
+variables or secrets after cleanup.
+
+The following RC evidence remains historical and is not a claim that every
+previous experiment was re-run for this documentation-only sync.
 
 ## Historical RC1 local engineering evidence
 
@@ -82,3 +106,28 @@ Prior actual three-platform ordinary checks are historical evidence; no
 external checks or submissions were requested. The R bridge stays at 0.3.0 Beta and requires a
 declared supported Python version. This candidate's CI rechecks the exact
 official Python 1.1.1 wheel rather than falsely adding 1.5.0 to its allowlist.
+
+## Local R SDK 0.4.0 compatibility candidate
+
+The separately versioned R package candidate extends the reviewed Python
+bridge to exact released Python 1.5.0, retains historical compatibility and
+does not duplicate the Python statistical engine. The existing GitHub R
+0.3.0 Beta archive remains immutable. In actual isolated R-devel tests,
+all four scripts passed independently against both official Python wheels
+(1.1.1 and 1.5.0; eight runs total). The tests cover synthetic CLI output,
+logic diagnostics, experimental design/poststratification, malformed or
+mismatched versions, group/privacy boundaries, timeouts and offline behavior.
+The independent base-R design reference again gives mean 4.5, variance 2.0.
+Full R-devel source package build (including vignette) and
+`R CMD check --as-cran --no-manual` also passed for each independently
+installed official engine, with 0 errors, 0 warnings and 0 notes in both
+runs. Remote incoming checks were disabled; the PDF manual and actual
+CRAN incoming review were not performed. Installed-package examples,
+vignette installation/rebuild and all four test files passed in both runs.
+The checked local R source tarball was 35,454 bytes, SHA-256
+`5f631137df304a968c75ef64892bf223ea282857b3dfb98627d0b2a52d0f0d7a`.
+This is local R-devel evidence only, not a public R artifact or CRAN approval.
+The R workflow retains the same three OS check names and verifies both exact
+wheel checksums, but new hosted CI and a separate R release require approval.
+No CRAN submission, automatic installation by the R package, or new public
+maintainer contact is authorized.
