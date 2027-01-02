@@ -41,6 +41,18 @@ Use the Python interpreter available on your machine. Registry availability and 
 
 For the core CLI on macOS or Linux, follow the [project Homebrew tap instructions](https://github.com/wauprianto/homebrew-surveyreplay#install). The tap installs CLI 1.1.1 without Studio or PDF. Run `surveyreplay demo --format json` to check the result.
 
+## Development candidate: 1.5.0rc1
+
+The installed public Stable release remains 1.1.1 until a separately approved release. This source candidate adds an offline research capsule for a fixed fictional study: independent exact reference values, source inputs, bilingual HTML, JSON, and a checksum manifest in a deterministic bounded ZIP. It does not accept real survey responses. Verify exact regeneration without opening or extracting untrusted ZIPs.
+
+```sh
+python -m pip install .
+surveyreplay research-bundle -o out/research.zip
+surveyreplay research-verify out/research.zip
+```
+
+The future registry command is `python -m pip install surveyreplay==1.5.0rc1` **only if that exact version is published**. For this candidate, the reviewed source checkout is the installation path. Candidate [research guide](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/docs/research-capsule.md) and [seven-target release checklist](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/docs/research-1.5-status.md) resolve after the matching tag; locally see `docs/`.
+
 ## Quickstart
 
 Run a synthetic example or compare exported forms with a historical dataset.

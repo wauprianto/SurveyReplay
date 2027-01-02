@@ -39,9 +39,10 @@ jobs:
           use-public-rspm: false
           install-macos-utils: false
           cran: https://cloud.r-project.org
-      - name: Install reviewed Python checkout in an isolated environment
+      - name: Install published 1.1.1 Python core for released R Beta compatibility
         run: |
           python - <<'PY'
+          import hashlib
           import os
           import pathlib
           import subprocess
@@ -51,8 +52,19 @@ jobs:
           subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
           python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
           subprocess.run(
+              [str(python), "-m", "pip", "--isolated", "download", "--no-deps",
+               "--only-binary=:all:", "--disable-pip-version-check",
+               "--index-url", "https://pypi.org/simple", "--dest", str(venv),
+               "surveyreplay==1.1.1"],
+              check=True,
+          )
+          wheel = venv / "surveyreplay-1.1.1-py3-none-any.whl"
+          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == (
+              "38c2ed90f7c7ad158204a72e6560794a3e63326ba98c23380430aa8693c765bc"
+          )
+          subprocess.run(
               [str(python), "-m", "pip", "--isolated", "install",
-               "--disable-pip-version-check", "--index-url", "https://pypi.org/simple", "."],
+               "--disable-pip-version-check", "--index-url", "https://pypi.org/simple", str(wheel)],
               check=True,
           )
           subprocess.run([str(python), "-m", "pip", "check"], check=True)

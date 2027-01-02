@@ -18,6 +18,8 @@ python -m build
 
 For rules, add a minimal fixture, a missing-input case and an independent expected value. Include both translations for UI or method changes. Test `surveyreplay demo --lang id` and `surveyreplay demo --lang en`. Keep server calls mocked and ensure the core runs offline. Include a note if a change can affect existing analyses.
 
+For research claims, include a synthetic capsule or small reproducible fixture, independent reference calculations, exact software versions and limitations. Run `surveyreplay research-bundle -o capsule.zip` and `surveyreplay research-verify capsule.zip` in the reviewed candidate environment. Never upload real respondent data, credentials, confidential forms, or merely invented adoption/impact claims. Report benchmarks with actual machine/runtime, sizes and repetitions.
+
 Submit a pull request to `main` with checks run and known limitations. All contributions use the MIT license. Be respectful, focus on reproducible evidence and welcome first-time contributors.
 
 ## Bahasa Indonesia
@@ -27,5 +29,7 @@ Buka [isu GitHub](https://github.com/wauprianto/SurveyReplay/issues) dengan cont
 Buat fork dan branch khusus. Jalankan perintah pada bagian English di lingkungan Python 3.11 atau lebih baru. Di Windows, gunakan GitHub Actions untuk pemeriksaan paket yang memerlukan Bash.
 
 Untuk aturan baru, sertakan contoh minimal, kasus data hilang, dan nilai acuan yang dihitung secara terpisah. Perbarui kedua bahasa jika antarmuka atau metode berubah. Uji `surveyreplay demo --lang id` dan `surveyreplay demo --lang en`. Gunakan respons tiruan untuk konektor dan pertahankan fungsi luring. Jelaskan bila perubahan dapat memengaruhi analisis terdahulu.
+
+Untuk klaim penelitian, sertakan kapsul sintetis atau contoh kecil yang dapat diulang, perhitungan acuan independen, versi perangkat lunak dan batasan. Jangan unggah data pribadi, kredensial, kuesioner rahasia atau klaim adopsi/dampak fiktif. Lapor benchmark dengan lingkungan, ukuran dan pengulangan yang sebenarnya.
 
 Kirim pull request ke `main` dengan daftar pengujian dan batasan. Kontribusi menggunakan lisensi MIT. Utamakan diskusi yang saling menghargai, bukti yang bisa diperiksa, dan dukungan bagi kontributor baru.

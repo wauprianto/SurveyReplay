@@ -120,6 +120,15 @@ def parser():
     q.add_argument("input", type=Path)
     q.add_argument("--format", choices=("json", "html"), default="json")
     q.add_argument("-o", "--output", type=Path)
+    q = tasks.add_parser(
+        "research-bundle", help="Create a fixed, fictional reproducible research ZIP"
+    )
+    q.add_argument("-o", "--output", type=Path, required=True, help="New ZIP file")
+    q = tasks.add_parser(
+        "research-verify",
+        help="Verify exact synthetic ZIP regeneration without extraction",
+    )
+    q.add_argument("input", type=Path)
     return p
 
 
@@ -252,6 +261,20 @@ def _innovation(args):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command in {"research-bundle", "research-verify"}:
+            from .research import research_capsule, verify_research_capsule
+
+            if args.command == "research-bundle":
+                _write_payload(research_capsule(), args.output)
+            else:
+                print(
+                    json.dumps(
+                        verify_research_capsule(args.input),
+                        sort_keys=True,
+                        allow_nan=False,
+                    )
+                )
+            return 0
         if args.command in {
             "validate-logic",
             "compare-versions",

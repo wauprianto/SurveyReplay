@@ -75,6 +75,11 @@ jobs:
           "$RUNNER_TEMP/research-env/bin/python" research/reproduce_innovation.py "$RUNNER_TEMP/innovation-second"
           diff -qr "$RUNNER_TEMP/innovation-first" "$RUNNER_TEMP/innovation-second"
           echo "Independent experimental design and review references reproduced byte-identically"
+          "$RUNNER_TEMP/research-env/bin/surveyreplay" research-bundle -o "$RUNNER_TEMP/capsule-first.zip"
+          "$RUNNER_TEMP/research-env/bin/surveyreplay" research-bundle -o "$RUNNER_TEMP/capsule-second.zip"
+          cmp "$RUNNER_TEMP/capsule-first.zip" "$RUNNER_TEMP/capsule-second.zip"
+          "$RUNNER_TEMP/research-env/bin/surveyreplay" research-verify "$RUNNER_TEMP/capsule-first.zip"
+
       - name: Smoke-test both package formats
         run: |
           for pkg in dist/*.whl dist/*.tar.gz; do

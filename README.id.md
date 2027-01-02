@@ -41,6 +41,18 @@ Sesuaikan interpreter yang tersedia. Cek versi di [PyPI](https://pypi.org/projec
 
 Untuk CLI inti di macOS atau Linux, ikuti [panduan tap Homebrew proyek](https://github.com/wauprianto/homebrew-surveyreplay#install). Tap ini memasang CLI 1.1.1 tanpa Studio dan PDF. Jalankan `surveyreplay demo --format json` untuk memeriksa hasilnya.
 
+## Kandidat pengembangan: 1.5.0rc1
+
+Rilis Stable publik tetap 1.1.1 sampai rilis lain disetujui. Kandidat sumber ini menambah kapsul penelitian luring untuk studi fiktif tetap: acuan eksak independen, masukan sintetis, HTML dwibahasa, JSON dan manifest checksum dalam ZIP deterministik berbatas ukuran. Tidak menerima data responden nyata. Verifikasi mengulang pembuatan secara eksak tanpa membuka atau mengekstrak ZIP tak tepercaya.
+
+```sh
+python -m pip install .
+surveyreplay research-bundle -o out/research.zip
+surveyreplay research-verify out/research.zip
+```
+
+Perintah registry `python -m pip install surveyreplay==1.5.0rc1` hanya berlaku **jika versi persis tersebut telah dipublikasikan**. Saat ini gunakan checkout sumber yang ditinjau. [Panduan kapsul](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/docs/research-capsule.md) dan [checklist tujuh target](https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/docs/research-1.5-status.md) dapat dibuka setelah tag terkait terbit; secara lokal tersedia di `docs/`.
+
 ## Mulai cepat
 
 ```sh

@@ -42,6 +42,8 @@ jobs:
         run: |
           set -euo pipefail
           commit="$(git rev-parse HEAD)"
+          # This RC is verification-only; published releases keep their historical tagged workflows.
+          [[ "$MODE" == verify ]]
           if [[ "$MODE" != verify ]]; then
             [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REPOSITORY" == wauprianto/SurveyReplay ]]
             [[ "$GITHUB_REF" == refs/tags/v1.1.1 ]]
@@ -67,7 +69,7 @@ jobs:
             check="$RUNNER_TEMP/release-check/bin"
             "$check/python" -m pip install "$artifact"
             "$check/python" -m pip check
-            "$check/python" -c 'from importlib.metadata import version; import surveyreplay; assert version("surveyreplay") == surveyreplay.__version__ == "1.1.1"'
+            "$check/python" -c 'from importlib.metadata import version; import surveyreplay; assert version("surveyreplay") == surveyreplay.__version__ == "1.5.0rc1"'
             "$check/surveyreplay" demo --format html > "$RUNNER_TEMP/preview.html"
             grep -q '45%' "$RUNNER_TEMP/preview.html"
           done

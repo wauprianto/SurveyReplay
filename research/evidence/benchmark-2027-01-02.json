@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "version": "1.5.0rc1",
+  "environment": {
+    "python": "3.12.16",
+    "machine": "x86_64",
+    "system": "Linux",
+    "processor": ""
+  },
+  "method": "single process, 1 warmup, perf_counter timing without tracemalloc and independent memory run; excludes network/render; Python allocations, not RSS",
+  "results": [
+    {
+      "n": 1000,
+      "input_bytes": 8469,
+      "repeats": 3,
+      "seconds": [
+        0.1998206530000175,
+        0.23595016500001975,
+        0.15903409800000645
+      ],
+      "median_seconds": 0.1998206530000175,
+      "peak_python_traced_bytes": 342142,
+      "verified": {
+        "before": 45,
+        "after": 50,
+        "delta": 5,
+        "left": 200
+      }
+    },
+    {
+      "n": 10000,
+      "input_bytes": 84519,
+      "repeats": 3,
+      "seconds": [
+        2.2777792269999964,
+        1.9624444440000275,
+        2.5487424780000083
+      ],
+      "median_seconds": 2.2777792269999964,
+      "peak_python_traced_bytes": 3232461,
+      "verified": {
+        "before": 45,
+        "after": 50,
+        "delta": 5,
+        "left": 2000
+      }
+    },
+    {
+      "n": 50000,
+      "input_bytes": 422519,
+      "repeats": 3,
+      "seconds": [
+        10.786130039,
+        9.789335780999977,
+        10.722216799999956
+      ],
+      "median_seconds": 10.722216799999956,
+      "peak_python_traced_bytes": 16098943,
+      "verified": {
+        "before": 45,
+        "after": 50,
+        "delta": 5,
+        "left": 10000
+      }
+    }
+  ]
+}
