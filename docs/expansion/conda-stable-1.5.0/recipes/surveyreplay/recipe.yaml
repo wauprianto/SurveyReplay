@@ -8,8 +8,8 @@ package:
   version: ${{ version }}
 
 source:
-  url: https://files.pythonhosted.org/packages/source/s/surveyreplay/surveyreplay-${{ version }}.tar.gz
-  sha256: "299cedaf23e96d7b7b0bf72cb4dedc7a547b5bd9700d4169e778e05d8e82de97"
+  url: https://files.pythonhosted.org/packages/9c/68/e9f0ecfb82a6d8999317492ae62d118549431f2790cdbcfe2f13badf4a3a/surveyreplay-1.5.0.tar.gz
+  sha256: "e8167b4ac59aa0f13acf4d90269884e31eebb0d035515ed4adedec4a6f94f6b8"
 
 build:
   number: 0

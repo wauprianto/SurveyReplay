@@ -1,6 +1,6 @@
 # SurveyReplay 1.5.0 · conda build check
 
-The current [conda-forge review #36480](https://github.com/conda-forge/staged-recipes/pull/36480) targets **1.1.1**. This directory tests the newer **1.5.0** Python core independently. The [source release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0) and PyPI source archive must match the SHA-256 pinned in the [recipe](recipes/surveyreplay/recipe.yaml). The R SDK, optional Studio and PDF packages are outside the recipe.
+The current [conda-forge review #36480](https://github.com/conda-forge/staged-recipes/pull/36480) targets **1.1.1**. This directory tests the newer **1.5.0** Python core independently. The [recipe](recipes/surveyreplay/recipe.yaml) pins the production PyPI source archive and its SHA-256. The [release evidence](../../research-1.5-status.md) records a distinct archive digest for each build. Use the production PyPI checksum for this URL. The R SDK, optional Studio and PDF packages are outside the recipe.
 
 Run from the repository root with Rattler Build 0.82.0, a clean output directory and access to the conda-forge index.
 
