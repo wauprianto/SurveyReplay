@@ -27,14 +27,15 @@ DATA = (
 )
 
 
-def raw_response(body, header):
+def raw_response(body, header, *, begin=True):
     """Use the real HTTP parser without a network connection."""
     sock = Mock()
     sock.makefile.return_value = io.BytesIO(
         b"HTTP/1.1 200 OK\r\n" + header + b"\r\n\r\n" + body
     )
     result = HTTPResponse(sock)
-    result.begin()
+    if begin:
+        result.begin()
     return result
 
 
@@ -158,8 +159,19 @@ class ConnectorReplayTests(unittest.TestCase):
                     lambda: connectors.kobo(HOST, "asset", "export"),
                     lambda: connectors.odk(HOST, "123", "youth_work"),
                 ):
-                    raw = raw_response(body, header)
-                    conn.getresponse.return_value = raw
+                    raw = raw_response(body, header, begin=False)
+
+                    def begin_response(raw=raw):
+                        # Match HTTPConnection.getresponse: the real parser
+                        # runs inside the download and closes on parse error.
+                        try:
+                            raw.begin()
+                        except Exception:
+                            raw.close()
+                            raise
+                        return raw
+
+                    conn.getresponse.side_effect = begin_response
                     with self.assertRaises(ReplayError) as caught:
                         download()
                     self.assertNotIn("fixture-", str(caught.exception))
@@ -205,3 +217,13 @@ class ConnectorReplayTests(unittest.TestCase):
                         connectors.odk(HOST, "123", "youth_work")
                     self.assertTrue(raw.isclosed())
         self.assertEqual(conn.close.call_count, 4)
+
+    def test_header_parser_valueerror_is_private_and_connection_closed(self, https):
+        conn = https.return_value
+        conn.getresponse.side_effect = ValueError("private-framing-secret")
+        with self.assertRaisesRegex(
+            ReplayError, "Invalid HTTP response framing"
+        ) as err:
+            connectors.odk(HOST, "123", "youth_work")
+        self.assertNotIn("private-framing-secret", str(err.exception))
+        self.assertEqual(conn.close.call_count, 1)

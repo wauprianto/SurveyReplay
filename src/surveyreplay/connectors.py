@@ -89,7 +89,12 @@ def download(host, path, variable, scheme):
     response = None
     try:
         connection.request("GET", path, headers={"Authorization": f"{scheme} {token}"})
-        response = connection.getresponse()
+        try:
+            response = connection.getresponse()
+        except ValueError:
+            # Some Python versions raise during header parsing itself (e.g.
+            # an oversized Content-Length numeral); never expose raw details.
+            raise ReplayError("Invalid HTTP response framing") from None
         if response.status != 200:
             raise ReplayError(
                 f"Download returned HTTP {response.status}. Redirects are disabled"
