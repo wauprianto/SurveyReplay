@@ -8,7 +8,7 @@
 [![CI](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)](https://pypi.org/project/surveyreplay/)
 [![MIT](https://img.shields.io/badge/license-MIT-087962)](https://github.com/wauprianto/SurveyReplay/blob/v1.5.1/LICENSE)
-[![DOI: 10.5281/zenodo.25892851](https://zenodo.org/badge/DOI/10.5281/zenodo.25892851.svg)](https://doi.org/10.5281/zenodo.25892851)
+[![DOI: 10.5281/zenodo.25901873](https://zenodo.org/badge/DOI/10.5281/zenodo.25901873.svg)](https://doi.org/10.5281/zenodo.25901873)
 
 SurveyReplay is an offline-first Python toolkit for evaluating how revisions to XLSForms affect estimates using the **same historical records**. It helps researchers distinguish a changed eligibility rule or questionnaire from a changed answer, making revisions easier to audit and reproduce.
 
@@ -20,7 +20,7 @@ A synthetic youth employment survey raises the minimum age from 15 to 18. The el
 
 Use Python 3.11 or later in a virtual environment. The offline core does not need a server, account, or network at runtime.
 
-This source and package documentation describe **1.5.1**, a connector-integrity patch for the Stable core and Research Capsule. Check [PyPI version history](https://pypi.org/project/surveyreplay/#history) and [GitHub Releases](https://github.com/wauprianto/SurveyReplay/releases) for availability. The immutable [1.5.0 release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0) remains available. Installation commands below target 1.5.1 when the matching release is available; otherwise install the matching reviewed source checkout.
+This source and package documentation describe **1.5.1**, a connector-integrity patch for the Stable core and Research Capsule. The exact [1.5.1 release](https://pypi.org/project/surveyreplay/1.5.1/) is published; the immutable [1.5.0 release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0) remains available.
 
 **macOS / Linux**
 
@@ -41,7 +41,7 @@ py -3.12 -m venv .venv
 
 Use the Python interpreter available on your machine. Registry availability and earlier versions are listed on [PyPI](https://pypi.org/project/surveyreplay/#history). For source installation, choose the corresponding GitHub [v1.5.1 release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.1), extract its source archive, and run `python -m pip install .` in the extracted directory.
 
-For the core CLI on macOS or Linux, follow the [project Homebrew tap instructions](https://github.com/wauprianto/homebrew-surveyreplay#install). The third-party tap installs CLI 1.5.0 and Research Capsule without Studio or PDF; it is not Homebrew Core. Run `surveyreplay demo --format json` to check the result.
+For the core CLI on macOS or Linux, follow the [project Homebrew tap instructions](https://github.com/wauprianto/homebrew-surveyreplay#install). The third-party tap installs CLI 1.5.1 and Research Capsule without Studio or PDF; it is not Homebrew Core. Run `surveyreplay demo --format json` to check the result.
 
 ## Research capsule (1.5.1)
 
@@ -52,7 +52,7 @@ surveyreplay research-bundle -o out/research.zip
 surveyreplay research-verify out/research.zip
 ```
 
-Install the matching version and resolved Python/dependency environment to verify a historical capsule: 1.5.1 deliberately rejects 1.5.0 and 1.5.0rc1 capsules even when scientific results agree. Use the [matching 1.5.0 release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0) for 1.5.0 archives. Use the [RC pre-release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0rc1) for RC archives. See the [capsule guide](https://github.com/wauprianto/SurveyReplay/blob/v1.5.1/docs/research-capsule.md) and [seven-target checklist](https://github.com/wauprianto/SurveyReplay/blob/main/docs/research-1.5-status.md). Homebrew now provides 1.5.0. The [R SDK 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) supports the exact published Python 1.5.0 and 1.1.1 releases; 1.5.1 compatibility has not been approved. The pending conda-forge recipe still targets 1.1.1; the separate local conda recipe targets the published 1.5.0 source.
+Install the matching version and resolved Python/dependency environment to verify a historical capsule: 1.5.1 deliberately rejects 1.5.0 and 1.5.0rc1 capsules even when scientific results agree. Use the [matching 1.5.0 release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0) for 1.5.0 archives. Use the [RC pre-release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0rc1) for RC archives. See the [capsule guide](https://github.com/wauprianto/SurveyReplay/blob/v1.5.1/docs/research-capsule.md) and [seven-target checklist](https://github.com/wauprianto/SurveyReplay/blob/main/docs/research-1.5-status.md). Homebrew now provides 1.5.1. The [R SDK 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) supports the exact published Python 1.5.0 and 1.1.1 releases; The separately versioned 0.4.1 Beta source candidate adds 1.5.1; it is not yet a published R release. The pending conda-forge recipe still targets 1.1.1; the separate local conda recipe targets the published 1.5.0 source.
 
 ## Quickstart
 
@@ -95,7 +95,7 @@ print(render(report, "text", "en").decode())
 | Experimental survey design | Explicit stratified/clustered with-replacement ultimate PSU estimator and joint-cell poststratification; no FPC, general raking or post-calibration variance claims |
 | Experimental review | Minimized aggregate snapshots, local hash-linked timeline and sectioned reports; not authenticated collaboration |
 | Experimental Studio / PDF | Local bilingual interface, light/dark themes, synthetic individual replay and aggregate-only uploaded studies |
-| R SDK | [surveyreplayr 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) is available on GitHub. Its bridge was tested with Python 1.5.0 and 1.1.1 on Linux, Windows and macOS. Python 1.5.1 is not on this release’s allowlist. CRAN submission remains pending. |
+| R SDK | [surveyreplayr 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) is available on GitHub. Its bridge was tested with Python 1.5.0 and 1.1.1 on Linux, Windows and macOS. Python 1.5.1 is not on this release’s allowlist. The 0.4.1 Beta source candidate adds exact 1.5.1 support; CRAN submission remains pending. |
 
 The core accepts XLSForm/XLSX or JSON forms, and UTF-8 CSV/TSV or XLSX historical records. Optional explicit read-only KoboToolbox and ODK Central download commands require your own authorized service access; live connector compatibility is not claimed.
 
@@ -129,27 +129,31 @@ The [1.1.0 GitHub release](https://github.com/wauprianto/SurveyReplay/releases/t
 
 | Channel | Status |
 | --- | --- |
+| [PyPI 1.5.1](https://pypi.org/project/surveyreplay/1.5.1/) | Published Stable core and Research Capsule; [TestPyPI](https://test.pypi.org/project/surveyreplay/1.5.1/) also verified |
+| [GitHub v1.5.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.1) | Immutable source and release artifacts |
 | [PyPI 1.5.0](https://pypi.org/project/surveyreplay/1.5.0/) | Published Stable core and Research Capsule; [TestPyPI verification](https://github.com/wauprianto/SurveyReplay/actions/runs/53266792498) and [production verification](https://github.com/wauprianto/SurveyReplay/actions/runs/53270736030) passed |
 | [GitHub v1.5.0](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0) | Immutable source and verified release artifacts |
 | [PyPI 1.1.1](https://pypi.org/project/surveyreplay/1.1.1/) | Stable Python core |
 | [GitHub v1.1.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1) | Immutable source release |
+| [Zenodo 1.5.1](https://zenodo.org/records/25901873) | Public MIT-licensed exact source archive; [verification evidence](https://github.com/wauprianto/SurveyReplay/blob/main/docs/expansion/zenodo-1.5.1-publication.md) |
 | [Zenodo 1.5.0](https://zenodo.org/records/25892851) | Public MIT-licensed exact source archive; [verification evidence](https://github.com/wauprianto/SurveyReplay/blob/main/docs/expansion/zenodo-1.5.0-publication.md) |
 | [Zenodo 1.1.1](https://zenodo.org/records/25887478) | Public MIT-licensed source archive |
-| [Homebrew](https://github.com/wauprianto/homebrew-surveyreplay) | Project tap for the core CLI and Research Capsule 1.5.0. [Linux and macOS CI](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53274182774) passed. |
+| [Homebrew](https://github.com/wauprianto/homebrew-surveyreplay) | Project tap for the core CLI and Research Capsule 1.5.1. [Linux and macOS CI](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53319604428) passed. |
 | [R SDK 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) | [Installation and archive checks](https://github.com/wauprianto/SurveyReplay/blob/main/packages/r/README.md). Configure a separate Python engine for analysis. |
 | [R SDK 0.3.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) | Download the R archive from GitHub. Analysis functions require a separately configured Python engine. |
 | [conda-forge PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480) | [Linux, macOS and Windows builds](https://github.com/conda-forge/staged-recipes/pull/36480/checks) passed for 1.1.1. The [separate 1.5.0 package check](https://github.com/wauprianto/SurveyReplay/tree/main/docs/expansion/conda-stable-1.5.0) is independent of the pending channel review. |
 
 If you use SurveyReplay in research, cite **the exact version used**:
 
-> Wau, P. S. (2027). *SurveyReplay: Survey Auditing and Reproducibility Toolkit* (Version 1.5.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25892851
+> Wau, P. S. (2027). *SurveyReplay: Survey Auditing and Reproducibility Toolkit* (Version 1.5.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25901873
 
+- **Version 1.5.1 DOI:** [10.5281/zenodo.25901873](https://doi.org/10.5281/zenodo.25901873) identifies the exact archived release (2 January 2027 UTC).
 - **Version 1.5.0 DOI:** [10.5281/zenodo.25892851](https://doi.org/10.5281/zenodo.25892851) identifies the exact archived release (2 January 2027 UTC).
 - **Version 1.1.1 DOI:** [10.5281/zenodo.25887478](https://doi.org/10.5281/zenodo.25887478) identifies the exact archived release (first published 1 January 2027 UTC).
 - **All-versions concept DOI:** [10.5281/zenodo.25887477](https://doi.org/10.5281/zenodo.25887477) identifies the evolving archive series, not a substitute for the version DOI in reproducible research.
-- [CITATION.cff](https://github.com/wauprianto/SurveyReplay/blob/main/CITATION.cff) provides machine-readable citation metadata. [Archive verification evidence](https://github.com/wauprianto/SurveyReplay/blob/main/docs/expansion/zenodo-1.5.0-publication.md) records DataCite registration and the source checksum.
+- [CITATION.cff](https://github.com/wauprianto/SurveyReplay/blob/main/CITATION.cff) provides machine-readable citation metadata. [Archive verification evidence](https://github.com/wauprianto/SurveyReplay/blob/main/docs/expansion/zenodo-1.5.1-publication.md) records DataCite registration and the source checksum.
 
-The Zenodo archive contains source and synthetic examples, not actual respondents' records. A DOI identifies an archived artifact; it does not certify methodology or research outcomes. The DOI for 1.5.0 identifies its immutable tag, not later documentation or R SDK changes on main. The previously published PyPI description cannot be overwritten; the 1.5.1 package description is separate from the immutable 1.5.0 metadata.
+The Zenodo archive contains source and synthetic examples, not actual respondents' records. A DOI identifies an archived artifact; it does not certify methodology or research outcomes. The DOI for 1.5.1 identifies its immutable tag, not later documentation or R SDK changes on main. Published PyPI descriptions and release archives cannot be overwritten. These later main documentation and R SDK source changes do not change the released 1.5.1 artifacts.
 
 ## Documentation and project
 

@@ -76,6 +76,14 @@ expect_error(run(), "invalid logic report schema|unexpected logic report schema"
 stopifnot(!dir.exists(log$dir))
 valid$version <- "1.5.0"
 probe_version <- "1.5.1"
+expect_error(run(), "invalid logic report schema|unexpected logic report schema")
+stopifnot(!dir.exists(log$dir))
+valid$version <- "1.5.1"
+stopifnot(run()$version == "1.5.1", !dir.exists(log$dir))
+probe_version <- "1.5.0"
+expect_error(run(), "invalid logic report schema|unexpected logic report schema")
+stopifnot(!dir.exists(log$dir))
+probe_version <- "1.5.2"
 expect_error(run(), "Logic validation requires")
 stopifnot(!dir.exists(log$dir))
 probe_version <- "1.1.1"
@@ -103,7 +111,7 @@ cat("Offline R diagnostics and aggregate overview passed.\n")
 
 python <- Sys.getenv("SURVEYREPLAY_TEST_PYTHON", unset = "")
 version <- Sys.getenv("SURVEYREPLAY_TEST_ENGINE_VERSION", unset = "1.1.1")
-if (nzchar(python) && version %in% c("1.1.0", "1.1.1", "1.5.0")) {
+if (nzchar(python) && version %in% c("1.1.0", "1.1.1", "1.5.0", "1.5.1")) {
     actual <- replay_validate(fixture("before.json"), python = python)
     stopifnot(actual$status == "supported_subset", actual$field_count == 2,
               identical(actual$version, version), identical(actual$full_xpath, FALSE),

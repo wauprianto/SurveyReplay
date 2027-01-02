@@ -1,6 +1,6 @@
 library(surveyreplayr)
 ns <- asNamespace("surveyreplayr")
-stopifnot(identical(ns$.design_engines, c("1.1.0", "1.1.1", "1.5.0")))
+stopifnot(identical(ns$.design_engines, c("1.1.0", "1.1.1", "1.5.0", "1.5.1")))
 fails <- function(expr) inherits(try(force(expr), silent = TRUE), "try-error")
 y <- c(1,3,5,7,2,4,6,8)
 w <- c(1,2,1,2,2,1,2,1)
@@ -87,7 +87,14 @@ candidate_15 <- function(python, args, wd, timeout, probe = FALSE) {
 }
 mocked <- ns$.design_invoke("estimate", request, fake, 2, candidate_15)
 stopifnot(mocked$version == "1.5.0", !dir.exists(record_dir))
-for (pair in list(c("1.5.0", "1.1.1"), c("1.1.1", "1.5.0"))) {
+candidate_151 <- function(python, args, wd, timeout, probe = FALSE) {
+    runner(python, args, wd, timeout, probe, version = "1.5.1")
+}
+mocked <- ns$.design_invoke("estimate", request, fake, 2, candidate_151)
+stopifnot(mocked$version == "1.5.1", !dir.exists(record_dir))
+for (pair in list(c("1.5.0", "1.1.1"), c("1.1.1", "1.5.0"),
+                  c("1.5.0", "1.5.1"), c("1.5.1", "1.5.0"),
+                  c("1.1.1", "1.5.1"), c("1.5.1", "1.1.1"))) {
     cross <- local({
         v <- pair[[1]]; report_v <- pair[[2]]
         function(python, args, wd, timeout, probe = FALSE) {
@@ -107,7 +114,7 @@ stopifnot(fails(ns$.design_invoke("estimate", request, fake, 2, wrong)),
 future <- function(python, args, wd, timeout, probe = FALSE) {
     record_dir <<- wd
     stopifnot(probe)
-    list(timeout = FALSE, status = 0L, stdout = "surveyreplay 1.5.1")
+    list(timeout = FALSE, status = 0L, stdout = "surveyreplay 1.5.2")
 }
 stopifnot(fails(ns$.design_invoke("estimate", request, fake, 2, future)),
           !dir.exists(record_dir))
@@ -115,7 +122,7 @@ cat("Offline design input, result, version and temporary cleanup checks passed.\
 
 python <- Sys.getenv("SURVEYREPLAY_TEST_PYTHON", unset = "")
 expected_engine <- Sys.getenv("SURVEYREPLAY_TEST_ENGINE_VERSION", unset = "")
-if (nzchar(python) && expected_engine %in% c("1.1.0", "1.1.1", "1.5.0")) {
+if (nzchar(python) && expected_engine %in% c("1.1.0", "1.1.1", "1.5.0", "1.5.1")) {
     r <- replay_estimate(y, w, h, p, u, d, python = python)
     # Independent analytic reference; R survey 4.4.2 also validates these
     # synthetic values when run outside the package dependency set.

@@ -8,7 +8,7 @@
 [![CI](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/SurveyReplay/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-4054bf)](https://pypi.org/project/surveyreplay/)
 [![MIT](https://img.shields.io/badge/lisensi-MIT-087962)](https://github.com/wauprianto/SurveyReplay/blob/v1.5.1/LICENSE)
-[![DOI: 10.5281/zenodo.25892851](https://zenodo.org/badge/DOI/10.5281/zenodo.25892851.svg)](https://doi.org/10.5281/zenodo.25892851)
+[![DOI: 10.5281/zenodo.25901873](https://zenodo.org/badge/DOI/10.5281/zenodo.25901873.svg)](https://doi.org/10.5281/zenodo.25901873)
 
 SurveyReplay adalah toolkit Python offline-first untuk mengukur dampak revisi XLSForm terhadap indikator menggunakan **data historis yang sama**. Peneliti dapat membedakan perubahan aturan kelayakan dan kuesioner dari perubahan jawaban serta mereproduksi pemeriksaan.
 
@@ -20,7 +20,7 @@ Dalam contoh sintetis ketenagakerjaan pemuda, batas usia naik dari 15 menjadi 18
 
 Gunakan Python 3.11 ke atas dalam lingkungan virtual. Core luring tidak membutuhkan server, akun, atau internet saat berjalan.
 
-Kode dan dokumentasi paket ini menjelaskan **1.5.1**, patch integritas konektor untuk core Stable dan Kapsul Penelitian. Periksa [riwayat versi PyPI](https://pypi.org/project/surveyreplay/#history) dan [GitHub Releases](https://github.com/wauprianto/SurveyReplay/releases) untuk ketersediaannya. [Rilis 1.5.0](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0) tetap utuh. Perintah instalasi berikut menargetkan 1.5.1 saat rilis yang sesuai tersedia; jika belum tersedia, instal dari checkout sumber yang telah ditinjau.
+Kode dan dokumentasi paket ini menjelaskan **1.5.1**, patch integritas konektor untuk core Stable dan Kapsul Penelitian. [Rilis 1.5.1](https://pypi.org/project/surveyreplay/1.5.1/) telah terbit; [rilis 1.5.0](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0) tetap utuh.
 
 **macOS / Linux**
 
@@ -41,7 +41,7 @@ py -3.12 -m venv .venv
 
 Sesuaikan interpreter yang tersedia. Cek versi di [PyPI](https://pypi.org/project/surveyreplay/#history). Untuk instalasi dari kode sumber, pilih arsip rilis GitHub [v1.5.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.1), ekstrak, lalu jalankan `python -m pip install .` pada folder hasil ekstraksi.
 
-Untuk CLI inti di macOS atau Linux, ikuti [panduan tap Homebrew proyek](https://github.com/wauprianto/homebrew-surveyreplay#install). Tap pihak ketiga ini memasang CLI 1.5.0 dan Kapsul Penelitian tanpa Studio dan PDF; bukan Homebrew Core. Jalankan `surveyreplay demo --format json` untuk memeriksa hasilnya.
+Untuk CLI inti di macOS atau Linux, ikuti [panduan tap Homebrew proyek](https://github.com/wauprianto/homebrew-surveyreplay#install). Tap pihak ketiga ini memasang CLI 1.5.1 dan Kapsul Penelitian tanpa Studio dan PDF; bukan Homebrew Core. Jalankan `surveyreplay demo --format json` untuk memeriksa hasilnya.
 
 ## Kapsul penelitian (1.5.1)
 
@@ -52,7 +52,7 @@ surveyreplay research-bundle -o out/research.zip
 surveyreplay research-verify out/research.zip
 ```
 
-Gunakan versi dan lingkungan Python/dependensi yang sama untuk verifikasi kapsul historis: 1.5.1 sengaja menolak kapsul 1.5.0 dan 1.5.0rc1 meskipun hasil ilmiah sama. Gunakan [rilis 1.5.0 yang sesuai](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0) untuk arsip 1.5.0. Gunakan [pre-release RC](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0rc1) untuk arsip RC. Lihat [panduan kapsul](https://github.com/wauprianto/SurveyReplay/blob/v1.5.1/docs/research-capsule.md) dan [checklist tujuh target](https://github.com/wauprianto/SurveyReplay/blob/main/docs/research-1.5-status.md). Homebrew menyediakan 1.5.0. [SDK R 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) mendukung rilis Python 1.5.0 dan 1.1.1 yang tepat; kompatibilitas 1.5.1 belum disetujui. Pengajuan conda-forge masih menggunakan 1.1.1; resep conda lokal terpisah menargetkan sumber rilis 1.5.0.
+Gunakan versi dan lingkungan Python/dependensi yang sama untuk verifikasi kapsul historis: 1.5.1 sengaja menolak kapsul 1.5.0 dan 1.5.0rc1 meskipun hasil ilmiah sama. Gunakan [rilis 1.5.0 yang sesuai](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0) untuk arsip 1.5.0. Gunakan [pre-release RC](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0rc1) untuk arsip RC. Lihat [panduan kapsul](https://github.com/wauprianto/SurveyReplay/blob/v1.5.1/docs/research-capsule.md) dan [checklist tujuh target](https://github.com/wauprianto/SurveyReplay/blob/main/docs/research-1.5-status.md). Homebrew menyediakan 1.5.1. [SDK R 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) mendukung rilis Python 1.5.0 dan 1.1.1 yang tepat. Kandidat sumber 0.4.1 Beta yang berversi terpisah menambahkan 1.5.1; SDK R tersebut belum dirilis. Pengajuan conda-forge masih menggunakan 1.1.1; resep conda lokal terpisah menargetkan sumber rilis 1.5.0.
 
 ## Mulai cepat
 
@@ -93,7 +93,7 @@ print(render(laporan, "text", "id").decode())
 | Desain survei eksperimental | Estimator stratifikasi/klaster dengan asumsi ultimate PSU with-replacement dan poststratifikasi sel gabungan; bukan FPC, raking umum atau varians pascakalibrasi |
 | Review eksperimental | Snapshot agregat, timeline hash lokal dan laporan berbagian; bukan kolaborasi terautentikasi |
 | Studio / PDF eksperimental | UI lokal dwibahasa, tema terang/gelap, replay individu sintetis, hasil unggahan agregat saja |
-| SDK R | [surveyreplayr 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) tersedia di GitHub. Dukungan Python 1.5.0 dan 1.1.1 telah diuji di Linux, Windows, dan macOS. Python 1.5.1 tidak ada dalam daftar versi yang didukung rilis R ini. SDK R belum terbit di CRAN. |
+| SDK R | [surveyreplayr 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) tersedia di GitHub. Dukungan Python 1.5.0 dan 1.1.1 telah diuji di Linux, Windows, dan macOS. Python 1.5.1 tidak ada dalam daftar versi yang didukung rilis R ini. Kandidat sumber 0.4.1 Beta menambahkan dukungan tepat 1.5.1. SDK R belum terbit di CRAN. |
 
 Core menerima formulir XLSForm/XLSX atau JSON dan data historis CSV/TSV UTF-8 atau XLSX. Konektor baca-saja KoboToolbox dan ODK Central opsional membutuhkan akses layanan yang diizinkan. Kompatibilitas live belum diklaim.
 
@@ -127,27 +127,31 @@ Pemrosesan berlangsung di perangkat sendiri kecuali unduhan konektor eksplisit. 
 
 | Kanal | Status |
 | --- | --- |
+| [PyPI 1.5.1](https://pypi.org/project/surveyreplay/1.5.1/) | Core Stable dan Kapsul Penelitian telah terbit; [TestPyPI](https://test.pypi.org/project/surveyreplay/1.5.1/) juga terverifikasi |
+| [GitHub v1.5.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.1) | Sumber versi tetap dan artefak rilis |
 | [PyPI 1.5.0](https://pypi.org/project/surveyreplay/1.5.0/) | Core Stable dan Kapsul Penelitian telah terbit; [verifikasi TestPyPI](https://github.com/wauprianto/SurveyReplay/actions/runs/53266792498) dan [produksi](https://github.com/wauprianto/SurveyReplay/actions/runs/53270736030) lulus |
 | [GitHub v1.5.0](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0) | Sumber versi tetap dan artefak rilis terverifikasi |
 | [PyPI 1.1.1](https://pypi.org/project/surveyreplay/1.1.1/) | Core Python Stable |
 | [GitHub v1.1.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1) | Rilis sumber versi tetap |
+| [Zenodo 1.5.1](https://zenodo.org/records/25901873) | Arsip kode sumber tepat, lisensi MIT; [bukti verifikasi](https://github.com/wauprianto/SurveyReplay/blob/main/docs/expansion/zenodo-1.5.1-publication.md) |
 | [Zenodo 1.5.0](https://zenodo.org/records/25892851) | Arsip kode sumber tepat, lisensi MIT; [bukti verifikasi](https://github.com/wauprianto/SurveyReplay/blob/main/docs/expansion/zenodo-1.5.0-publication.md) |
 | [Zenodo 1.1.1](https://zenodo.org/records/25887478) | Arsip kode sumber publik, lisensi MIT |
-| [Homebrew](https://github.com/wauprianto/homebrew-surveyreplay) | Tap proyek untuk CLI inti dan Kapsul Penelitian 1.5.0. [CI Linux dan macOS](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53274182774) lulus. |
+| [Homebrew](https://github.com/wauprianto/homebrew-surveyreplay) | Tap proyek untuk CLI inti dan Kapsul Penelitian 1.5.1. [CI Linux dan macOS](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53319604428) lulus. |
 | [SDK R 0.4.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.4.0-beta) | [Panduan instalasi](https://github.com/wauprianto/SurveyReplay/blob/main/packages/r/README.md) dan verifikasi arsip. Siapkan Python secara terpisah untuk analisis. |
 | [SDK R 0.3.0 Beta](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) | Unduh arsip R dari GitHub. Fungsi analisis memerlukan Python yang dikonfigurasi terpisah. |
 | [conda-forge PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480) | [Build Linux, macOS, dan Windows](https://github.com/conda-forge/staged-recipes/pull/36480/checks) lulus untuk 1.1.1. [Uji paket 1.5.0](https://github.com/wauprianto/SurveyReplay/tree/main/docs/expansion/conda-stable-1.5.0) dilakukan terpisah. Paket masih menunggu peninjauan kanal. |
 
 Jika menggunakan SurveyReplay dalam penelitian, sitasi **versi yang digunakan**:
 
-> Wau, P. S. (2027). *SurveyReplay: Survey Auditing and Reproducibility Toolkit* (Versi 1.5.0) [Perangkat lunak komputer]. Zenodo. https://doi.org/10.5281/zenodo.25892851
+> Wau, P. S. (2027). *SurveyReplay: Survey Auditing and Reproducibility Toolkit* (Versi 1.5.1) [Perangkat lunak komputer]. Zenodo. https://doi.org/10.5281/zenodo.25901873
 
+- **DOI versi 1.5.1:** [10.5281/zenodo.25901873](https://doi.org/10.5281/zenodo.25901873), menunjuk arsip rilis yang tepat (2 Januari 2027 UTC).
 - **DOI versi 1.5.0:** [10.5281/zenodo.25892851](https://doi.org/10.5281/zenodo.25892851), menunjuk arsip rilis yang tepat (2 Januari 2027 UTC).
 - **DOI versi 1.1.1:** [10.5281/zenodo.25887478](https://doi.org/10.5281/zenodo.25887478), menunjuk arsip rilis yang tepat (tanggal publikasi pertama: 1 Januari 2027 UTC).
 - **DOI seluruh versi:** [10.5281/zenodo.25887477](https://doi.org/10.5281/zenodo.25887477), menunjuk seri arsip yang dapat bertambah dan bukan pengganti DOI versi dalam penelitian reproducible.
-- [CITATION.cff](https://github.com/wauprianto/SurveyReplay/blob/main/CITATION.cff) menyediakan metadata sitasi yang dapat dibaca mesin. [Bukti verifikasi arsip](https://github.com/wauprianto/SurveyReplay/blob/main/docs/expansion/zenodo-1.5.0-publication.md) mencatat DOI terdaftar di DataCite dan checksum sumber.
+- [CITATION.cff](https://github.com/wauprianto/SurveyReplay/blob/main/CITATION.cff) menyediakan metadata sitasi yang dapat dibaca mesin. [Bukti verifikasi arsip](https://github.com/wauprianto/SurveyReplay/blob/main/docs/expansion/zenodo-1.5.1-publication.md) mencatat DOI terdaftar di DataCite dan checksum sumber.
 
-Arsip Zenodo memuat kode dan contoh sintetis, bukan data responden asli. DOI mengidentifikasi artefak yang diarsipkan; bukan sertifikasi metode atau hasil penelitian. DOI 1.5.0 hanya menunjuk tag rilis tetap, bukan pembaruan dokumentasi atau SDK R berikutnya pada main. Deskripsi PyPI yang telah terbit tidak bisa ditimpa; deskripsi paket 1.5.1 terpisah dari metadata 1.5.0 yang tetap utuh.
+Arsip Zenodo memuat kode dan contoh sintetis, bukan data responden asli. DOI mengidentifikasi artefak yang diarsipkan; bukan sertifikasi metode atau hasil penelitian. DOI 1.5.1 hanya menunjuk tag rilis tetap, bukan pembaruan dokumentasi atau SDK R berikutnya pada main. Deskripsi PyPI dan arsip rilis yang telah terbit tidak bisa ditimpa; perubahan dokumentasi dan SDK R pada main tidak mengubah artefak 1.5.1 yang sudah dirilis.
 
 ## Dokumentasi dan proyek
 
