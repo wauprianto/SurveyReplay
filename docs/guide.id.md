@@ -1,6 +1,6 @@
 # Panduan penggunaan
 
-[English](guide.en.md) · [Instalasi](../README.id.md#coba-di-komputer-sendiri) · [Metode](methods.id.md)
+[English](guide.en.md) · [Instalasi](../README.id.md#instalasi) · [Metode](methods.id.md)
 
 ## Siapkan perbandingan
 
