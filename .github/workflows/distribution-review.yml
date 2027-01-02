@@ -126,7 +126,30 @@ jobs:
           set -euo pipefail
           brew test "$FORMULA"
           prefix=$(brew --prefix "$FORMULA")
-          "$prefix/libexec/bin/python" -m pip check
+          # Homebrew's virtualenv helper removes pip after installation. Verify
+          # the installed runtime itself, not a nonexistent installer command.
+          "$prefix/libexec/bin/python" - <<'PY'
+          from importlib import import_module, metadata, util
+          from packaging.requirements import Requirement
+          from packaging.utils import canonicalize_name
+          expected = {"surveyreplay": "1.1.1", "defusedxml": "0.7.1", "et-xmlfile": "2.0.0",
+                      "openpyxl": "3.1.5", "markupsafe": "3.0.4", "jinja2": "3.1.6"}
+          build_tools = {"packaging": "26.4", "setuptools": "84.2.1", "wheel": "0.48.0", "flit-core": "3.12.0"}
+          actual = {canonicalize_name(d.metadata["Name"]): d.version for d in metadata.distributions()}
+          assert all(actual.get(n) == v for n, v in expected.items()), actual
+          assert all((expected | build_tools).get(n) == v for n, v in actual.items()), actual
+          for n in expected:
+              for raw in metadata.requires(n) or []:
+                  req = Requirement(raw)
+                  if req.marker is None or req.marker.evaluate({"extra": ""}):
+                      v = actual.get(canonicalize_name(req.name))
+                      assert v is not None and req.specifier.contains(v, prereleases=True), (n, raw, v)
+          for module in ("surveyreplay", "defusedxml", "et_xmlfile", "openpyxl", "markupsafe", "jinja2"):
+              import_module(module)
+          for module in ("pip", "PIL", "fastapi"):
+              assert util.find_spec(module) is None, module
+          print("Verified installed core metadata, dependencies, imports and no pip/Pillow/FastAPI:", actual)
+          PY
           test "$("$prefix/bin/surveyreplay" --version)" = "surveyreplay 1.1.1"
       # Run the separate policy checks even if an earlier installation failed;
       # their own non-zero status remains a red verification gate.
