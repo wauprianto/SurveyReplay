@@ -1,20 +1,18 @@
-# SurveyReplay 1.5.0rc1 — seven-target research integration checkpoint
+# SurveyReplay 1.5.0 — seven-target research integration checkpoint
 
-**2 January 2027.** Local candidate only; no new registry upload, GitHub tag, public
-submission or DOI is authorized by this preparation. Current released Python
-core remains 1.1.1. Existing release and scientific claims are not overwritten.
+**2 January 2027 checkpoint.** The 1.5.0 Stable candidate follows the verified GitHub-only [RC1 pre-release](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0rc1). Registry publication, new archive and ecosystem upgrades require separate approval. Historical 1.1.1 artifacts and findings remain unchanged.
 
 | Target | Existing evidence | Candidate gate |
 | --- | --- | --- |
-| PyPI | [Stable Python core 1.1.1](https://pypi.org/project/surveyreplay/1.1.1/) and [immutable GitHub v1.1.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1). | 1.5.0rc1 local only. Full regression, source and clean-install checks; separate approval for PR, RC tag and TestPyPI/production. Candidate workflow verification-only; publication cannot occur from it. |
-| CRAN | [R SDK 0.3.0 Beta pre-release](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) and local/cross-OS R checks; no CRAN submission. | R-devel source checks, supported-platform evidence, owner-approved monitored maintainer email, external-engine eligibility editorial review, nontrivial offline R functionality and separate submission approval. R Beta explicitly supports released Python 1.1.1, not candidate 1.5.0rc1. |
+| PyPI | [Stable Python core 1.1.1](https://pypi.org/project/surveyreplay/1.1.1/) and [immutable GitHub v1.1.1](https://github.com/wauprianto/SurveyReplay/releases/tag/v1.1.1). | 1.5.0 requires regression, reviewed CI, exact stable tag and separate TestPyPI then production approval. Verify-only is default; publication requires exact tag/commit, protected environment and owner SHA gates. Immutable RC remains verification-only. |
+| CRAN | [R SDK 0.3.0 Beta pre-release](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) and local/cross-OS R checks; no CRAN submission. | R-devel source checks, supported-platform evidence, owner-approved monitored maintainer email, external-engine eligibility editorial review, nontrivial offline R functionality and separate submission approval. R Beta explicitly supports released Python 1.1.1, not 1.5.0. |
 | conda-forge | [Staged recipes PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480), submitted exact 1.1.1; local Linux noarch build/install. | Eight staged-recipes checks passed on the reviewed PR, but human maintainer review, accepted feedstock, actual channel artifact and independent install remain pending; no change to upstream in this work. |
 | Docker Hub | [PR #11](https://github.com/wauprianto/SurveyReplay/pull/11) remains open. [Native AMD64/ARM64 run](https://github.com/wauprianto/SurveyReplay/actions/runs/53250890634) built and passed restricted runtime, exact inventory and zero secrets; strict full-image gate failed for stale database and 54 high, 23 unknown per architecture (0 critical, 107 medium, 71 low). | NO-GO publication. Fresh vulnerability feed and resolution of high/unknown, exact new image evidence, no ignores/degraded checks; no modification to PR #11 or publishing. |
 | Homebrew | [Project-maintained public 1.1.1 tap](https://github.com/wauprianto/homebrew-surveyreplay), [actual public native Linux/macOS CI](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53254799956) 2/2 source install, dependency verification, test, audit/style/livecheck. | GO existing third-party tap only. Not Core or bottle. Candidate not in tap; new exact PyPI source, resources and approval required for future upgrade. |
 | Zenodo | Public exact historical [version DOI 10.5281/zenodo.25887478](https://doi.org/10.5281/zenodo.25887478), [concept DOI 10.5281/zenodo.25887477](https://doi.org/10.5281/zenodo.25887477) and verified source provenance, version 1.1.1. | New approved exact tagged archive and metadata validation. Do not attach historical DOI to the candidate or invent a new DOI. |
 | JOSS | [Local outline](expansion/joss-outline.md), synthetic research dossier and manuscript draft; no actual peer review/submission. | NO-GO. Public project created 31 Dec 2026; current JOSS requires >6 months actual iterative public development plus research use, not merely elapsed time or synthetic benchmarks. Earliest age-only threshold around July 2027, not automatic eligibility. Real research use with permission, verified external engagement, independent methodology review, genuine authors/affiliations/AI disclosure, positive review and tagged archive. |
 
-The candidate introduces a deterministic synthetic research capsule. It is
+The 1.5 release introduces a deterministic synthetic research capsule. It is
 an additive API, not a new inferential estimator or a claim of complete XLSForm
 semantics. The established core report schema and previous public versions
 remain intact. Current advanced complex-design and review APIs, Studio and PDF
@@ -27,7 +25,7 @@ and bounded benchmark in `research/`, and current [JOSS criteria](https://joss.r
 [review criteria](https://joss.readthedocs.io/en/latest/review_criteria.html).
 The package is not a substitute for scientific peer review.
 
-## Local engineering evidence
+## Historical RC1 local engineering evidence
 
 The source regression suite has 109/109 passing tests, including three
 new capsule regressions. Capsule generator produced 80,438 bytes with
@@ -83,4 +81,4 @@ manual tools, monitored owner-approved maintainer email and policy review.
 Prior actual three-platform ordinary checks are historical evidence; no
 external checks or submissions were requested. The R bridge stays at 0.3.0 Beta and requires a
 declared supported Python version. This candidate's CI rechecks the exact
-official Python 1.1.1 wheel rather than falsely adding 1.5.0rc1 to its allowlist.
+official Python 1.1.1 wheel rather than falsely adding 1.5.0 to its allowlist.

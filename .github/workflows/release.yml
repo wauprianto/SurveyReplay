@@ -42,11 +42,10 @@ jobs:
         run: |
           set -euo pipefail
           commit="$(git rev-parse HEAD)"
-          # This RC is verification-only; published releases keep their historical tagged workflows.
-          [[ "$MODE" == verify ]]
+          [[ "$MODE" == verify || "$MODE" == testpypi || "$MODE" == pypi ]]
           if [[ "$MODE" != verify ]]; then
             [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REPOSITORY" == wauprianto/SurveyReplay ]]
-            [[ "$GITHUB_REF" == refs/tags/v1.1.1 ]]
+            [[ "$GITHUB_REF" == refs/tags/v1.5.0 ]]
             [[ "$APPROVED_SHA" =~ ^[0-9a-f]{40}$ && "$APPROVED_SHA" == "$commit" && "$GITHUB_SHA" == "$commit" ]]
             git merge-base --is-ancestor "$commit" origin/main
           fi
@@ -69,9 +68,12 @@ jobs:
             check="$RUNNER_TEMP/release-check/bin"
             "$check/python" -m pip install "$artifact"
             "$check/python" -m pip check
-            "$check/python" -c 'from importlib.metadata import version; import surveyreplay; assert version("surveyreplay") == surveyreplay.__version__ == "1.5.0rc1"'
+            "$check/python" -c 'from importlib.metadata import version; import surveyreplay; assert version("surveyreplay") == surveyreplay.__version__ == "1.5.0"'
             "$check/surveyreplay" demo --format html > "$RUNNER_TEMP/preview.html"
             grep -q '45%' "$RUNNER_TEMP/preview.html"
+            rm -f "$RUNNER_TEMP/release-capsule.zip"
+            "$check/surveyreplay" research-bundle -o "$RUNNER_TEMP/release-capsule.zip"
+            "$check/surveyreplay" research-verify "$RUNNER_TEMP/release-capsule.zip"
           done
       - name: Check optional Studio and report delivery from wheel
         run: |
@@ -101,7 +103,7 @@ jobs:
     needs: validate-release
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.mode == 'testpypi' &&
-      github.repository == 'wauprianto/SurveyReplay' && github.ref == 'refs/tags/v1.1.1'
+      github.repository == 'wauprianto/SurveyReplay' && github.ref == 'refs/tags/v1.5.0'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -130,8 +132,8 @@ jobs:
           cd transfer
           [[ "$(cat COMMIT.txt)" == "$GITHUB_SHA" ]]
           [[ "$(find dist -maxdepth 1 -type f | wc -l)" == 2 ]]
-          test -f dist/surveyreplay-1.1.1-py3-none-any.whl
-          test -f dist/surveyreplay-1.1.1.tar.gz
+          test -f dist/surveyreplay-1.5.0-py3-none-any.whl
+          test -f dist/surveyreplay-1.5.0.tar.gz
           sha256sum -c SHA256SUMS.txt
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
@@ -143,7 +145,7 @@ jobs:
     needs: validate-release
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.mode == 'pypi' &&
-      github.repository == 'wauprianto/SurveyReplay' && github.ref == 'refs/tags/v1.1.1'
+      github.repository == 'wauprianto/SurveyReplay' && github.ref == 'refs/tags/v1.5.0'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -173,8 +175,8 @@ jobs:
           cd transfer
           [[ "$(cat COMMIT.txt)" == "$GITHUB_SHA" ]]
           [[ "$(find dist -maxdepth 1 -type f | wc -l)" == 2 ]]
-          test -f dist/surveyreplay-1.1.1-py3-none-any.whl
-          test -f dist/surveyreplay-1.1.1.tar.gz
+          test -f dist/surveyreplay-1.5.0-py3-none-any.whl
+          test -f dist/surveyreplay-1.5.0.tar.gz
           sha256sum -c SHA256SUMS.txt
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:

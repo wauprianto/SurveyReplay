@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "surveyreplay"
-version = "1.5.0rc1"
+version = "1.5.0"
 description = "Offline XLSForm replay, survey eligibility and indicator audits, and reproducible reports."
 readme = "README.md"
 license = "MIT"
@@ -14,7 +14,7 @@ requires-python = ">=3.11"
 dependencies = ["openpyxl>=3.1.5,<4", "defusedxml>=0.7.1,<1", "jinja2>=3.1.6,<4"]
 keywords = ["xlsform", "odk", "kobotoolbox", "survey", "statistics", "survey-methodology", "reproducibility"]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",
   "Natural Language :: English",
   "Natural Language :: Indonesian",
@@ -29,15 +29,15 @@ classifiers = [
 [project.optional-dependencies]
 pdf = ["reportlab>=4.2,<5"]
 studio = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "python-multipart>=0.0.20,<1", "reportlab>=4.2,<5"]
-test = ["httpx>=0.27,<1", "pypdf>=5,<7"]
+test = ["httpx>=0.27,<1", "pypdf>=7.2,<8"]
 
 [project.urls]
 Repository = "https://github.com/wauprianto/SurveyReplay"
 Homepage = "https://github.com/wauprianto/SurveyReplay"
-Documentation = "https://github.com/wauprianto/SurveyReplay/tree/v1.5.0rc1/docs"
-Changelog = "https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/CHANGELOG.md"
-Security = "https://github.com/wauprianto/SurveyReplay/blob/v1.5.0rc1/SECURITY.md"
-Releases = "https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0rc1"
+Documentation = "https://github.com/wauprianto/SurveyReplay/tree/v1.5.0/docs"
+Changelog = "https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/CHANGELOG.md"
+Security = "https://github.com/wauprianto/SurveyReplay/blob/v1.5.0/SECURITY.md"
+Releases = "https://github.com/wauprianto/SurveyReplay/releases/tag/v1.5.0"
 Issues = "https://github.com/wauprianto/SurveyReplay/issues"
 Funding = "https://github.com/sponsors/wauprianto"
 

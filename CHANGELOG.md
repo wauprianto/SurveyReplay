@@ -1,6 +1,14 @@
 # Change log / Riwayat perubahan
 
-## 1.5.0rc1 — local research candidate
+## 1.5.0 — Stable core and fixed-synthetic Research Capsule
+
+- Promote the reviewed RC's offline core and fixed-synthetic capsule, preserving report schema 1, APIs, and numerical algorithms.
+- Verification is version- and environment-scoped: RC archives must be regenerated using the RC release. Stable and RC numerical results may agree while byte digests differ.
+- Keep advanced methods, Studio/PDF and their scoped optional advisory experimental; no R SDK version or compatibility expansion.
+- Require pypdf 7.2 or later within major version 7 in the test extra to address CVE-2026-150312; audit that extra separately. No new core runtime dependency.
+- Default release workflow remains verify-only; publication requires a separately authorized exact stable tag, protected environment, exact owner SHA, and verified TestPyPI before production.
+
+## 1.5.0rc1 — GitHub research pre-release
 
 - Add bounded deterministic fixed-synthetic research capsules and exact offline verification.
 - Strengthen independent methodology validation and add measured synthetic benchmark entry point.

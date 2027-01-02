@@ -62,3 +62,11 @@ surrogates before report rendering; valid Unicode and quoted line breaks
 are preserved. This does not make arbitrary data or reports safe to share.
 
 New experimental multi-version/group and review modules reduce disclosure via bounded processing, aggregate-only exports, and complementary suppression. These are not formal anonymization, differential privacy, signatures or verified author identity. Do not share outputs without disclosure review. Explicit poststratification returns per-unit adjusted weights; treat that output as private.
+
+## 1.5.0 test-dependency review
+
+The test-only `pypdf` extra is restricted to patched 7.x releases (>=7.2),
+addressing [CVE-2026-150312](https://github.com/advisories/GHSA-vxwm-8m4v-3m2w).
+CI audits the test dependency graph separately from core and Studio. It is
+not installed by the core or Studio extras. The scoped optional Pillow
+advisory remains open and experimental PDF/Studio are not promoted.
