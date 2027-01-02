@@ -2,7 +2,7 @@ library(surveyreplayr)
 python <- Sys.getenv("SURVEYREPLAY_TEST_PYTHON", unset = "")
 if (nzchar(python)) {
     expected_engine <- Sys.getenv("SURVEYREPLAY_TEST_ENGINE_VERSION", unset = "1.1.1")
-    stopifnot(expected_engine %in% c("0.2.0b1", "0.2.0rc1", "1.0.0", "1.1.0", "1.1.1"))
+    stopifnot(expected_engine %in% c("0.2.0b1", "0.2.0rc1", "1.0.0", "1.1.0", "1.1.1", "1.5.0"))
     fixture <- function(name) system.file("extdata", name, package = "surveyreplayr",
                                           mustWork = TRUE)
     before <- fixture("before.json")

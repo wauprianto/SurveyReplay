@@ -1,3 +1,15 @@
+# surveyreplayr 0.4.0 (local Beta candidate)
+
+- Extend only the reviewed engine-version allowlists to exact Python 1.5.0
+  for replay, logic diagnostics and experimental design bridges.
+- Retain all prior supported versions and schema-1 contracts. Reject engine
+  and report version mismatches in both directions; no additional engine
+  versions are implied or automatically installed.
+- Recheck both public Python 1.1.1 and 1.5.0 wheel identities with frozen
+  reports, synthetic design reference, privacy and malformed-output tests.
+- Research Capsule remains available from the Python SDK/CLI, not a new
+  R API. Published R 0.3.0 Beta remains immutable. No CRAN submission.
+
 # surveyreplayr 0.3.0 (local Beta candidate)
 
 - Add static supported-subset logic diagnostics through the reviewed Python

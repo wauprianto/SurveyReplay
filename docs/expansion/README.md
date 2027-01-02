@@ -1,7 +1,7 @@
 # Multi-ecosystem expansion — readiness and evidence
 
-The public Python core is [1.1.1 on PyPI](https://pypi.org/project/surveyreplay/1.1.1/).
-The [Zenodo archive and DOI](zenodo-1.1.1-publication.md) are published and
+The public Python core and Research Capsule are [1.5.0 on PyPI](https://pypi.org/project/surveyreplay/1.5.0/).
+The [Zenodo 1.5.0 archive and DOI](zenodo-1.5.0-publication.md) are published and
 verified. [conda-forge staged-recipes PR #36480](https://github.com/conda-forge/staged-recipes/pull/36480)
 is submitted, awaiting review; the channel package is not published. Earlier
 Alpha/1.0.0 drafts below are retained as historical evidence.
@@ -31,7 +31,9 @@ Alpha/1.0.0 drafts below are retained as historical evidence.
 
 ## Zenodo citation / archival
 
-- **Published 1.1.1:** [version DOI](https://doi.org/10.5281/zenodo.25887478)
+- **Published 1.5.0:** [version DOI](https://doi.org/10.5281/zenodo.25892851),
+  [verification evidence](zenodo-1.5.0-publication.md). Public [Homebrew tap 1.5.0](https://github.com/wauprianto/homebrew-surveyreplay) native Linux/macOS verification passed.
+- **Published 1.1.1 (historical):** [version DOI](https://doi.org/10.5281/zenodo.25887478)
   and [all-versions concept DOI](https://doi.org/10.5281/zenodo.25887477).
   [Verification evidence](zenodo-1.1.1-publication.md) and root
   [CITATION.cff](../../CITATION.cff). The earlier [1.1.1 preflight](zenodo-1.1.1-deposit.md)
@@ -51,6 +53,9 @@ Alpha/1.0.0 drafts below are retained as historical evidence.
 
 ## R SDK on GitHub and CRAN preparation
 
+The separate 0.4.0 Beta source candidate adds exact Python 1.5.0 support with
+actual direct R-devel integration tests against both official Python versions.
+It remains unreleased; cross-platform CI and CRAN readiness are separate gates.
 The [0.3.0 Beta release](https://github.com/wauprianto/SurveyReplay/releases/tag/v-r-0.3.0-beta) adds `replay_validate()` and an R-only `replay_overview()` for saved reports. It keeps a bridge with
 explicit user-configured Python. APIs `replay_diff()` / `replay_audit()` and
 experimental `replay_estimate()` / `replay_poststratify()` accept local inputs;
@@ -73,6 +78,6 @@ Current [review criteria](https://joss.readthedocs.io/en/latest/review_criteria.
 
 ## Decision
 
-GO for the verified existing 1.1.1 PyPI/Zenodo release and review of the submitted
+GO for the verified 1.5.0 PyPI/Zenodo release and third-party Homebrew tap, preserving 1.1.1 archives; review of the submitted
 conda-forge PR. Other channels, future versions, and new submissions still
 require their own readiness criteria and separate owner approval.

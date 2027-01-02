@@ -69,7 +69,7 @@ Review the full report and its input hashes before drawing conclusions.
 The compact output still contains counts that can disclose small samples.
 
 The experimental static logic validator uses the explicit local Python
-1.1.0 or 1.1.1 engine, and has no respondent input.
+1.1.0, 1.1.1 or 1.5.0 engine, and has no respondent input.
 
 ```{r diagnostics, eval=FALSE}
 diagnostics <- replay_validate(before, python = python)

@@ -1,23 +1,23 @@
-# Citation for the exact archived v1.1.1 release, not subsequent main commits.
+# Citation for the exact archived v1.5.0 release, not subsequent main commits.
 cff-version: 1.2.0
-message: "If you use SurveyReplay 1.1.1, cite this archived version. For all versions, use the concept DOI https://doi.org/10.5281/zenodo.25887477."
+message: "If you use SurveyReplay 1.5.0, cite this archived version. For all versions, use the concept DOI https://doi.org/10.5281/zenodo.25887477."
 title: "SurveyReplay: Survey Auditing and Reproducibility Toolkit"
-version: 1.1.1
-doi: 10.5281/zenodo.25887478
-date-released: "2027-01-01"
-commit: d763973d54fe7b47056e743f63e7c8a5062c6844
+version: 1.5.0
+doi: 10.5281/zenodo.25892851
+date-released: "2027-01-02"
+commit: 1bc4920c6d01bb10e2431bff8079fe023a629402
 type: software
 authors:
   - given-names: Prianto Sanema
     family-names: Wau
 repository-code: https://github.com/wauprianto/SurveyReplay
-url: https://doi.org/10.5281/zenodo.25887478
+url: https://doi.org/10.5281/zenodo.25892851
 license: MIT
 abstract: >-
   Offline retrospective questionnaire comparison and descriptive replay of
   supported XLSForm rules on fixed historical survey responses. Stable Python
-  API, CLI, text, JSON and HTML. Advanced methodology, survey-design estimates,
-  local review, Studio and PDF remain experimental; R SDK remains Alpha.
+  API, CLI, text, JSON, HTML and fixed-synthetic Research Capsule. Advanced methodology, survey-design estimates,
+  local review, Studio and PDF remain experimental; the separately released R SDK remains Beta.
   This is not causal inference, forecasting or full XLSForm interpretation.
 keywords:
   - XLSForm

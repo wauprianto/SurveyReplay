@@ -1,6 +1,6 @@
 # Homebrew for SurveyReplay
 
-Install the stable 1.1.1 CLI from the [project-maintained tap](https://github.com/wauprianto/homebrew-surveyreplay#install). The [tap tests](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53254799956) passed on Linux and macOS. The files in this directory document preparation and are retained for comparison.
+Install the stable 1.5.0 CLI and Research Capsule from the [project-maintained tap](https://github.com/wauprianto/homebrew-surveyreplay#install). The [tap tests](https://github.com/wauprianto/homebrew-surveyreplay/actions/runs/53274182774) passed on Linux and macOS. The exact [public formula commit](https://github.com/wauprianto/homebrew-surveyreplay/commit/fc29d809ace83a3d218d56bf3058b235b641ac72) installed the verified PyPI 1.5.0 sdist SHA-256 `e8167b4ac59aa0f13acf4d90269884e31eebb0d035515ed4adedec4a6f94f6b8`. Native Ubuntu 24.04 x86_64 and macOS 15 ARM64 source install, CLI and deterministic capsule tests, strict online audit, style and livecheck passed. The local files below remain historical 1.1.1/1.0.0 preparation; the current formula is maintained at the linked tap. No Homebrew Core or bottles.
 
 **Bahasa Indonesia.** Panduan instalasi CLI inti tersedia di [tap proyek](https://github.com/wauprianto/homebrew-surveyreplay#install). Studio dan PDF tetap opsional melalui Python.
 

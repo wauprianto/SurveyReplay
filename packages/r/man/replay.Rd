@@ -31,7 +31,7 @@ replay_audit(before, after, data, target, positive = NULL,
   \item{min_group_size}{Optional whole number from 2 to 100000. Requires a
   group column and asks the engine to suppress all small subgroup reports.}
   \item{python}{Absolute path to a trusted Python 3.11 or newer interpreter
-  with SurveyReplay 0.2.0b1, 0.2.0rc1, 1.0.0, 1.1.0 or 1.1.1 already installed. The interpreter is never
+  with SurveyReplay 0.2.0b1, 0.2.0rc1, 1.0.0, 1.1.0, 1.1.1 or 1.5.0 already installed. The interpreter is never
   discovered or installed automatically. A virtualenv path may be specified.}
   \item{timeout}{Maximum seconds per external process, between 1 and 600.
   Each call probes the version and separately executes the replay.}

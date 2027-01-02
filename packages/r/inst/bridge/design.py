@@ -8,7 +8,7 @@ from surveyreplay.design import estimate, poststratify
 
 
 def main():
-    if len(sys.argv) != 4 or __version__ not in {"1.1.0", "1.1.1"}:
+    if len(sys.argv) != 4 or __version__ not in {"1.1.0", "1.1.1", "1.5.0"}:
         raise ValueError("Unsupported bridge invocation or engine version")
     operation, input_path, output_path = sys.argv[1:]
     if operation not in {"estimate", "poststratify"}:
