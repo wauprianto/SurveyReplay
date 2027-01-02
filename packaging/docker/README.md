@@ -1,13 +1,12 @@
 # SurveyReplay local containers (local draft only)
 
-**Status:** preparatory packaging for a future stable release. No image has
-been published, no Docker Hub account or service was created. The CLI is the
-offline scientific core; Studio remains a local, opt-in application.
-The original draft was checked on the 0.2.0b1 Beta tree and the RC1 hosted
-core runtime passed on Linux/amd64. The 1.0.0 local Stable-core candidate must
-be rerun in hosted CI; its dependency constraints are unchanged. The build
-reads the selected tree's own version, not a separately hard-coded version.
-No current image is published.
+**Status:** local distribution-security candidate for the published Python
+1.1.1 core, not a published image. Current preparation is based on exact
+reviewed main `65a07e381d293ff263b9c7ef642177d85c4c8a40`; R Beta and
+Python registry artifacts are unaffected. The previous Bookworm core
+image passed hosted amd64 runtime checks. The new Trixie base and runtime
+pip cleanup require fresh actual native builds/scans. Studio remains a
+separate gated opt-in, never a default release target.
 
 ## Prerequisites and trust boundary
 
@@ -17,13 +16,16 @@ daemon or upload private datasets. A later release must test both architectures
 and scan the built image's OS + Python dependencies before publishing any digest.
 Use current Docker Engine and trusted package sources.
 
-The base image uses the official `library/python:3.12-slim-bookworm`
-manifest-list digest observed on 2027-01-01:
-`sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2`.
-The actual response bytes hashed to that digest. Registry entries included
-Linux amd64 (`sha256:139b4d7d7a59d354cc889099e972f4b3e1652b71ee03209024e74c76660d8ac7`)
-and arm64 (`sha256:413bab3bc2e1bc14f71d29c71d145ea22d68feec25963f766508908417faec71`).
-A new digest requires independent verification and security review, not a floating tag.
+The candidate uses the official `library/python:3.12-slim-trixie`
+manifest-list digest independently retrieved and hashed on 2027-01-02:
+`sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76`.
+Its Linux amd64 manifest is
+`sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd`,
+and arm64 is
+`sha256:94f81d83e0b4004eac3b36d9895112740bd9d5524a2981fe6fb7b3e4324f7170`.
+The previous Bookworm pin and scan evidence remain documented below; a new
+digest requires independent verification and security review, not a floating
+tag. Both base variants still have known unresolved findings.
 Python dependency locks use pinned versions and official PyPI wheel SHA-256,
 restricted to CPython 3.12 compatible glibc Linux wheels. These are a draft
 snapshot, not an indefinite guarantee of patch freshness.
@@ -184,7 +186,7 @@ integration is separately reviewed. Prior hosted 1.1.0 amd64 core CI passed.
 The new wrapper's image build and native arm64 execution are **not tested here**:
 there is no Docker daemon on this local development computer.
 
-### Base security review: Docker Hub remains NO-GO
+### Historical base security review: Docker Hub remained NO-GO
 
 Current anonymous official Python 3.12-slim-bookworm manifest digest remains
 `sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2`.
@@ -209,8 +211,7 @@ independent exploitable defects in SurveyReplay.
 Both bookworm and the trixie comparison report no listed fixed versions for
 HIGH or CRITICAL findings. Trixie current official index
 `sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76`
-is promising but still has open findings and is **not adopted**. Do not change
-the reviewed base or run unpinned apt upgrades simply to improve counts.
+was promising but still had open findings and **was not adopted in that snapshot**. This is historical evidence. A later separately reviewed candidate is described below.
 The six findings with listed fixes in each base are in its system pip 25.0.1
 (five MEDIUM and one LOW); a separately reviewed targeted cleanup/upgrade of
 the redundant system pip could improve the final image, but only a rebuilt
@@ -254,9 +255,9 @@ and [build attestations](https://docs.docker.com/build/metadata/attestations/).
 
 ```bash
 # On separately authorized trusted native Linux amd64 AND arm64 hosts:
-packaging/docker/verify-native-core.sh HEAD
+packaging/docker/verify-native-core.sh HEAD /tmp/survey-core-image-id.txt
 packaging/docker/fetch-trivy.sh /tmp/survey-scanner-reviewed
-packaging/docker/scan-local-core.sh /tmp/survey-scanner-reviewed/trivy /tmp/survey-core-review
+packaging/docker/scan-local-core.sh /tmp/survey-scanner-reviewed/trivy /tmp/survey-core-review "$(cat /tmp/survey-core-image-id.txt)"
 ```
 
 Native QA refuses remote Docker contexts or mismatched daemon architecture,
@@ -278,3 +279,102 @@ activated. It is expected to block publication on current unresolved
 findings. Do not automatically enable it as a required merge check or run
 it without owner approval. Existing CI workflows and release settings are
 untouched. **GO for local source/testing preparation, NO-GO Docker Hub.**
+
+## Docker hardening candidate: 2027-01-02
+
+### What was verified, and what remains blocked
+
+Official Docker registry anonymous index and per-architecture response bytes
+were retrieved and individually hash-verified. Both prior Bookworm and
+Trixie manifest lists are unchanged. Actual Trivy 0.77.0 read-only scans of
+the four exact **public base manifests** reproduced the earlier comparison:
+
+| Base | Architecture | Critical | High | Medium | Low | Unknown | Total |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bookworm | amd64 | 2 | 88 | 207 | 121 | 23 | 441 |
+| Bookworm | arm64 | 2 | 88 | 207 | 121 | 23 | 441 |
+| Trixie | amd64 | 0 | 54 | 112 | 72 | 23 | 261 |
+| Trixie | arm64 | 0 | 54 | 112 | 72 | 23 | 261 |
+
+The scanner archive and checksum file match the pinned official release.
+Neither official DB source was current: freshly downloaded GHCR **and**
+the documented AWS ECR alternate both returned DB UpdatedAt
+2026-12-31 07:08:14 UTC and NextUpdate 2027-01-01 07:08:14 UTC.
+The new scans are unsuppressed stale-database measurements, not current
+clean-image assurance. See [Trivy database locations](https://trivy.dev/docs/dev/configuration/db/).
+The exact digests, report hashes and scan counts are in
+`hardening-base-review.json`. Historical reports remain untouched.
+
+Fresh Debian vendor tracking confirms SQLite
+[CVE-2025-7458](https://security-tracker.debian.org/tracker/CVE-2025-7458)
+fixed in Trixie while Bookworm remains listed vulnerable (minor/no DSA).
+The separate [CVE-2023-45853](https://security-tracker.debian.org/tracker/CVE-2023-45853)
+record lists Trixie fixed and notes that the affected MiniZip code is not
+built by the older Bookworm zlib source. These observations support the
+pinned Trixie **candidate**, not a blanket exploitability determination
+or finding suppression. Trixie still has 54 high and 23 unknown matches
+per architecture in this snapshot, none of the high/critical matches
+with listed fixes. No release waiver.
+
+### Runtime hardening and verification
+
+Only the older redundant system pip is uninstalled in the final runtime
+filesystem, after other stages have built the venv; locked pip 26.3 in
+the application venv is retained. This doesn't erase old lower layers
+or prove that bundled ensurepip or OS findings have disappeared. Runtime
+checks require the system interpreter's pip import to be absent, the venv
+pip version to be exact, no Pillow, non-root identity, read-only filesystem,
+no external network interfaces, no capabilities and no-new-privileges.
+
+A fresh native CPython 3.12 installation of the actual published 1.1.1
+wheel (verified SHA256
+`38c2ed90f7c7ad158204a72e6560794a3e63326ba98c23380430aa8693c765bc`)
+with exact hashed core dependencies passed pip check and synthetic CLI
+45% → 50%, no Pillow. All six arm64-compatible core dependency wheels
+were downloaded and hash-verified (not executed). Current exact-version PyPI
+JSON metadata for all seven installed packages, including locked pip 26.3,
+listed no advisories. That metadata is not a comprehensive full-image check.
+This is not the Trixie application container.
+
+Docker daemon/CLI, Podman, Buildah and native arm64 were unavailable in
+the local environment. A complete built application image, new runtime
+pip removal, restricted runtime assertions, full-image OS/Python/secret
+scan and full-image SBOM **were not tested locally**. The earlier hosted
+Bookworm runtime proof is historical, not evidence for Trixie. The
+reviewed multiarch workflow remains an inactive draft for explicit
+approval and trusted native CI runners; no new image was pushed.
+
+The scanner now binds the exact immutable Docker image ID from native
+runtime checks to its saved archive config SHA-256, source tree, base
+pin, version and exact core lock. It rejects mismatched image identity,
+missing OS/Python inventory, extra or outdated Python packages, incomplete
+CycloneDX SBOM, stale DB, secret findings and high/critical/unknown
+advisories. It operates outside the repository with ignore-file loading
+disabled, no ignore-unfixed filter, all severities and explicit offline
+dependency resolution. Reports may contain sensitive scanner excerpts;
+keep them private and never upload them automatically. Local gate unit
+tests exercise synthetic positive/negative evidence; they are not a
+container scan or evidence of exploitability.
+
+**GO:** local review of the pinned Trixie security candidate and separately
+approved native amd64/arm64 CI to actually build, run and scan it.
+**NO-GO:** Docker Hub or other registry publication pending actual dual-arch
+complete-image scans with a current database, unresolved finding review,
+supply-chain identity/SBOM verification and separate owner approval.
+The Studio/PDF Pillow advisory is unchanged; no optional Studio image was
+built or published.
+
+## Authorized verification-only PR workflow
+
+The separately authorized `.github/workflows/distribution-review.yml`
+is restricted to the selected same-repository PR branch
+`codex/surveyreplay-docker-homebrew`. It uses standard public GitHub Actions
+Linux amd64 and arm64 runners, not paid or remote Docker infrastructure.
+Native build/runtime and strict full-image scan are separate steps: a
+red scan caused by stale data, unresolved findings, missing inventory or
+scanner failure is a real **NO-GO**, not a passing security check. The
+workflow never uploads an image or logs in to a registry. Its small,
+short-retention Actions artifacts include only exact identity, DB metadata,
+sanitized advisory/count summary and vulnerability-only CycloneDX SBOM
+(not raw secret scan excerpts). This addition is verification-only;
+no release or merge is authorized by its result.

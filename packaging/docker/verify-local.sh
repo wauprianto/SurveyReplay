@@ -5,10 +5,14 @@ command -v docker >/dev/null || { echo "Docker Engine unavailable; run on truste
 [[ -z "${DOCKER_HOST:-}" && -z "${DOCKER_CONTEXT:-}" ]] || { echo "Select a trusted local Docker context." >&2; exit 1; }
 [[ "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" == unix://* ]] || exit 1
 common=(--read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 512m --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777)
-core=(docker run --pull=never --rm --network none "${common[@]}" surveyreplay-local:core)
+core_id=${SURVEYREPLAY_CORE_IMAGE_ID:-$(docker image inspect surveyreplay-local:core --format '{{.Id}}')}
+[[ "$core_id" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo "Invalid local core image ID." >&2; exit 2; }
+[[ "$(docker image inspect "$core_id" --format '{{.Id}}')" == "$core_id" ]]
+core=(docker run --pull=never --rm --network none "${common[@]}" "$core_id")
 "${core[@]}" --version
 "${core[@]}" demo --format json | python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["synthetic"] and r["result"]["before"]["estimate"] == 45 and r["result"]["after"]["estimate"] == 50'
-docker run --pull=never --rm --network none "${common[@]}" --entrypoint /opt/surveyreplay/bin/python surveyreplay-local:core -c 'import os, importlib.util; assert os.getuid()!=0; assert importlib.util.find_spec("PIL") is None'
+docker run --pull=never --rm --network none "${common[@]}" --entrypoint /opt/surveyreplay/bin/python "$core_id" -c 'import os, importlib.metadata, importlib.util; assert os.getuid()!=0; assert importlib.util.find_spec("PIL") is None; assert importlib.metadata.version("pip") == "26.3"'
+docker run --pull=never --rm --network none "${common[@]}" --entrypoint /usr/local/bin/python "$core_id" -c 'import importlib.util; assert importlib.util.find_spec("pip") is None'
 echo "CLI core synthetic smoke passed."
 if [[ "${1:-}" != "--studio-local" ]]; then
     echo "Studio not tested (opt in separately after reviewing the advisory)."

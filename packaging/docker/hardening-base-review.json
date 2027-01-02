@@ -1,0 +1,192 @@
+{
+  "databases": {
+    "ghcr.io/aquasecurity/trivy-db:2": {
+      "fresh": false,
+      "metadata": {
+        "DownloadedAt": "2027-01-02T04:28:55.100829171Z",
+        "NextUpdate": "2027-01-01T07:08:14.1435781Z",
+        "UpdatedAt": "2026-12-31T07:08:14.143578721Z",
+        "Version": 2
+      },
+      "sha256": "8fc6aee6ac06632189d18e6b1a30ded7aec23b5baca0c7223c8a9976ed11a135"
+    },
+    "public.ecr.aws/aquasecurity/trivy-db:2": {
+      "fresh": false,
+      "metadata": {
+        "DownloadedAt": "2027-01-02T04:30:13.047947327Z",
+        "NextUpdate": "2027-01-01T07:08:14.1435781Z",
+        "UpdatedAt": "2026-12-31T07:08:14.143578721Z",
+        "Version": 2
+      },
+      "sha256": "8fc6aee6ac06632189d18e6b1a30ded7aec23b5baca0c7223c8a9976ed11a135"
+    }
+  },
+  "docker_hub": "NO-GO",
+  "full_image_build_run_scan_sbom": "not performed: no local Docker Engine/CLI or supported rootless container engine; no alternate privileged runtime used",
+  "native_rehearsal": {
+    "arm64_lock_downloaded_hashes": {
+      "defusedxml-0.7.1-py2.py3-none-any.whl": "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61",
+      "et_xmlfile-2.0.0-py3-none-any.whl": "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa",
+      "jinja2-3.1.6-py3-none-any.whl": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+      "markupsafe-3.0.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "6a45c3d514f2436064db00d7fc8778d888f0236ebfed649b53d13a59e69ad51b",
+      "openpyxl-3.1.5-py2.py3-none-any.whl": "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2",
+      "pip-26.3-py3-none-any.whl": "f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13"
+    },
+    "arm64_runtime": "not run",
+    "dependency_lock": "exact hash-pinned core.lock",
+    "package": "surveyreplay==1.1.1",
+    "pillow_present": false,
+    "pip_check": "pass",
+    "public_wheel_sha256": "38c2ed90f7c7ad158204a72e6560794a3e63326ba98c23380430aa8693c765bc",
+    "pypi_version_advisories": {
+      "defusedxml": {
+        "advisories": [],
+        "version": "0.7.1"
+      },
+      "et-xmlfile": {
+        "advisories": [],
+        "version": "2.0.0"
+      },
+      "jinja2": {
+        "advisories": [],
+        "version": "3.1.6"
+      },
+      "markupsafe": {
+        "advisories": [],
+        "version": "3.0.4"
+      },
+      "openpyxl": {
+        "advisories": [],
+        "version": "3.1.5"
+      },
+      "pip": {
+        "advisories": [],
+        "version": "26.3"
+      },
+      "surveyreplay": {
+        "advisories": [],
+        "version": "1.1.1"
+      }
+    },
+    "pypi_version_advisories_checked": "2027-01-02",
+    "python": "3.12",
+    "scope": "native Linux amd64, not container",
+    "synthetic_after": 50,
+    "synthetic_before": 45
+  },
+  "prior_csv_finding_multiset_identical": true,
+  "reviewed_main": "65a07e381d293ff263b9c7ef642177d85c4c8a40",
+  "scanner": {
+    "archive_sha256": "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6",
+    "checksum_manifest_sha256": "8bae635124385ea8e63dfbf5308ea30df8de6326a01be38368360b67de65977a",
+    "version": "0.77.0"
+  },
+  "scope": "actual anonymous official Python base image scans, not an application image build/run/scan; database stale",
+  "source_tree": "dba03bf5fb925fac4ddf298a86cdb5924cd3a473",
+  "variants": {
+    "bookworm": {
+      "architectures": {
+        "amd64": {
+          "image_config": "sha256:979e616872f487315bfcbf0363702aec93e81d3caa74ffd134082fa0e0631c68",
+          "listed_fixed_version_all": 6,
+          "listed_fixed_version_high_critical": 0,
+          "manifest": "sha256:139b4d7d7a59d354cc889099e972f4b3e1652b71ee03209024e74c76660d8ac7",
+          "os": {
+            "Family": "debian",
+            "Name": "12.15"
+          },
+          "package_advisories": {
+            "CRITICAL": 2,
+            "HIGH": 88,
+            "LOW": 121,
+            "MEDIUM": 207,
+            "UNKNOWN": 23
+          },
+          "report_sha256": "86740e58a2a5e5bc103a051fa240719afb40bf0bfaf2dfdeab6102f8429f2300",
+          "scan_at": "2027-01-02T11:29:58.011861702+07:00",
+          "total": 441,
+          "unique_vulnerability_ids": 238
+        },
+        "arm64": {
+          "image_config": "sha256:ce9027ecba6686c048691ec9dca6437a583cd101f000aa71d1720b4c190cf81d",
+          "listed_fixed_version_all": 6,
+          "listed_fixed_version_high_critical": 0,
+          "manifest": "sha256:413bab3bc2e1bc14f71d29c71d145ea22d68feec25963f766508908417faec71",
+          "os": {
+            "Family": "debian",
+            "Name": "12.15"
+          },
+          "package_advisories": {
+            "CRITICAL": 2,
+            "HIGH": 88,
+            "LOW": 121,
+            "MEDIUM": 207,
+            "UNKNOWN": 23
+          },
+          "report_sha256": "57c754dc564b7fec385b0642d18ad83df1b5921bfad44783945850ae4cc1e019",
+          "scan_at": "2027-01-02T11:30:34.627870239+07:00",
+          "total": 441,
+          "unique_vulnerability_ids": 238
+        }
+      },
+      "index": "sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2"
+    },
+    "trixie": {
+      "architectures": {
+        "amd64": {
+          "base_sbom_components": 89,
+          "base_sbom_sha256": "0b448deb94742298aa02f44faeb0f24657b7cc71ba8a5cdb3d286745ea2700e7",
+          "image_config": "sha256:723f5e668f1236dad0dddf33cafd94cf6761ae91d42885cc04213133fb41d6d9",
+          "listed_fixed_version_all": 6,
+          "listed_fixed_version_high_critical": 0,
+          "manifest": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+          "os": {
+            "Family": "debian",
+            "Name": "13.8"
+          },
+          "package_advisories": {
+            "HIGH": 54,
+            "LOW": 72,
+            "MEDIUM": 112,
+            "UNKNOWN": 23
+          },
+          "report_sha256": "26447c3e4ec2d63979f934051b23a368a8ea8e24116bc802d5fd50424edce9e0",
+          "scan_at": "2027-01-02T11:31:16.876338234+07:00",
+          "total": 261,
+          "unique_vulnerability_ids": 152
+        },
+        "arm64": {
+          "base_sbom_components": 89,
+          "base_sbom_sha256": "a41ffa8488e9f8ec0476214437a7a62c964d3ee68b553239252090174b6f03a8",
+          "image_config": "sha256:cdb18f199a08339bec8793e16f9c38251d7b91fd1dcf76461279f78aaf069cad",
+          "listed_fixed_version_all": 6,
+          "listed_fixed_version_high_critical": 0,
+          "manifest": "sha256:94f81d83e0b4004eac3b36d9895112740bd9d5524a2981fe6fb7b3e4324f7170",
+          "os": {
+            "Family": "debian",
+            "Name": "13.8"
+          },
+          "package_advisories": {
+            "HIGH": 54,
+            "LOW": 72,
+            "MEDIUM": 112,
+            "UNKNOWN": 23
+          },
+          "report_sha256": "97bec4af3e77c11a228b22478985b9aa0ff0a8bd857c81abf309174468aeefb9",
+          "scan_at": "2027-01-02T11:31:42.438606813+07:00",
+          "total": 261,
+          "unique_vulnerability_ids": 152
+        }
+      },
+      "index": "sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+    }
+  },
+  "vendor_review": {
+    "checked": "2027-01-02",
+    "note": "Vendor statuses support selected candidate, no suppression or exploitability certification.",
+    "sqlite3": "https://security-tracker.debian.org/tracker/CVE-2025-7458",
+    "trixie_sqlite3": "3.46.1-7+deb13u2",
+    "trixie_zlib": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+    "zlib": "https://security-tracker.debian.org/tracker/CVE-2023-45853"
+  }
+}

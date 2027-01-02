@@ -1,0 +1,142 @@
+name: Native distribution verification only
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - packaging/docker/**
+      - packaging/homebrew/**
+      - .github/workflows/distribution-review.yml
+permissions:
+  contents: read
+
+jobs:
+  native-docker:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/surveyreplay-docker-homebrew'
+    name: Docker native verification (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      CHECKED_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check exact source and release-gate unit tests
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CHECKED_SHA"
+          python3 packaging/docker/test-scan-evidence.py
+          for script in packaging/docker/*.sh; do bash -n "$script"; done
+      - name: Build and run native restricted local core
+        id: runtime
+        run: packaging/docker/verify-native-core.sh "$CHECKED_SHA" "$RUNNER_TEMP/core-image-id.txt"
+      - name: Fetch checksum-pinned scanner
+        run: packaging/docker/fetch-trivy.sh "$RUNNER_TEMP/scanner"
+      - name: Strict full-image vulnerability and secret gate (no suppression)
+        id: scan
+        run: packaging/docker/scan-local-core.sh "$RUNNER_TEMP/scanner/trivy" "$RUNNER_TEMP/scan" "$(cat "$RUNNER_TEMP/core-image-id.txt")"
+      # Raw findings can contain secret excerpts. Only these specific sanitized
+      # identity/summary/SBOM files are permitted in public Actions artifacts.
+      - name: Retain safe verification evidence, including on failed security gate
+        if: always() && steps.runtime.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docker-native-review-${{ matrix.arch }}
+          path: |
+            ${{ runner.temp }}/core-image-id.txt
+            ${{ runner.temp }}/scan/image-evidence.json
+            ${{ runner.temp }}/scan/db-metadata.json
+            ${{ runner.temp }}/scan/scan-summary.json
+            ${{ runner.temp }}/scan/sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 3
+
+  native-homebrew:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/surveyreplay-docker-homebrew'
+    name: Homebrew local formula (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            prefix: /home/linuxbrew/.linuxbrew
+          - runner: macos-15
+            prefix: /opt/homebrew
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    env:
+      CHECKED_SHA: ${{ github.event.pull_request.head.sha }}
+      BREW_PREFIX_EXPECTED: ${{ matrix.prefix }}
+      FORMULA: ci-local/surveyreplay-review/surveyreplay
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_ENV_HINTS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Prepare actual Homebrew supported-prefix local-only tap
+        id: prepare
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CHECKED_SHA"
+          test -x "$BREW_PREFIX_EXPECTED/bin/brew"
+          eval "$("$BREW_PREFIX_EXPECTED/bin/brew" shellenv)"
+          echo "$BREW_PREFIX_EXPECTED/bin" >> "$GITHUB_PATH"
+          echo "$BREW_PREFIX_EXPECTED/sbin" >> "$GITHUB_PATH"
+          test "$(brew --prefix)" = "$BREW_PREFIX_EXPECTED"
+          brew --version
+          brew tap-new --no-git ci-local/surveyreplay-review
+          tap_path=$(brew --repo ci-local/surveyreplay-review)
+          mkdir -p "$tap_path/Formula"
+          cp packaging/homebrew/stable-1.1.1/Formula/surveyreplay.rb "$tap_path/Formula/surveyreplay.rb"
+          cmp packaging/homebrew/stable-1.1.1/Formula/surveyreplay.rb "$tap_path/Formula/surveyreplay.rb"
+          ruby -c "$tap_path/Formula/surveyreplay.rb"
+          brew info --json=v2 --formula "$FORMULA" > "$RUNNER_TEMP/brew-info.json"
+          python3 - <<'PY'
+          import json, os
+          f = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "brew-info.json")))["formulae"][0]
+          assert f["versions"]["stable"] == "1.1.1"
+          assert f["urls"]["stable"]["checksum"] == "eb200fff46b590027f90aa816e952f398a77ea0e85247b379446aaff21671630"
+          PY
+      - name: Actual Homebrew source install (no bottle or publication)
+        id: install
+        timeout-minutes: 15
+        run: brew install --formula --build-from-source "$FORMULA"
+      - name: Actual installed formula test and exact version
+        if: steps.install.outcome == 'success'
+        id: test
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          brew test "$FORMULA"
+          prefix=$(brew --prefix "$FORMULA")
+          "$prefix/libexec/bin/python" -m pip check
+          test "$("$prefix/bin/surveyreplay" --version)" = "surveyreplay 1.1.1"
+      # Run the separate policy checks even if an earlier installation failed;
+      # their own non-zero status remains a red verification gate.
+      - name: Homebrew formula audit (strict and online)
+        if: always() && steps.prepare.outcome == 'success'
+        timeout-minutes: 5
+        run: brew audit --strict --online --formula "$FORMULA"
+      - name: Homebrew formula style
+        if: always() && steps.prepare.outcome == 'success'
+        timeout-minutes: 4
+        run: brew style --formula "$FORMULA"
+      - name: Homebrew livecheck
+        if: always() && steps.prepare.outcome == 'success'
+        timeout-minutes: 3
+        run: brew livecheck --formula "$FORMULA"

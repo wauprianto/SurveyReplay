@@ -1,4 +1,4 @@
-# Draft lock: CPython 3.12 / Debian 12 linux/amd64 and linux/arm64.
+# Draft lock: CPython 3.12 / glibc linux/amd64 and linux/arm64.
 # Official PyPI per-file SHA256 observed 2027-01-01; wheel-only.
 defusedxml==0.7.1 --hash=sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61
 et-xmlfile==2.0.0 --hash=sha256:7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa
