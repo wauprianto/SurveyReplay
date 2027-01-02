@@ -44,7 +44,7 @@ Misalkan E adalah baris yang diketahui memenuhi syarat dan V adalah anggota E de
 | Variabel | `integer`, `decimal`, `text`, `select_one list`, `select_multiple list`, `calculate`, grup bertingkat `begin_group` / `end_group` dan versi dengan spasi. `hidden`, `date`, `time`, `dateTime`, `start`, dan `end` dibaca sebagai teks. |
 | Referensi | `${age}`, `.` untuk nilai saat ini dalam validasi, teks dalam tanda petik, desimal, dan tanda kurung. Nama diawali huruf Latin ASCII atau garis bawah, dilanjutkan karakter kata, titik, atau tanda hubung. |
 | Operator | `and or = != < <= > >= + - * div mod`. Urutan evaluasi mulai dari aritmetika, perbandingan, AND, lalu OR. Bandingkan kode teks dengan teks dalam tanda petik. |
-| Fungsi | `selected(list, code)`, `count-selected(list)`, `string-length(x)`, `number(x)`, `not(x)`, `if(test, yes, no)`, `coalesce(a, b)`, `true()`, dan `false()`. Aturan tunggal bisa berupa `yes`, `no`, `true`, atau `false`. |
+| Fungsi | `selected(list, code)`, `count-selected(list)`, `string-length(x)`, `number(x)`, `not(x)`, `if(test, yes, no)`, `coalesce(a, b)`, `abs(x)`, `floor(x)`, `ceiling(x)`, `true()`, dan `false()`. Aturan tunggal bisa berupa `yes`, `no`, `true`, atau `false`. |
 
 Contoh aturan adalah `${age} >= 18 and selected(${services}, 'school')`. Setiap ekspresi dibatasi 160 token dan 2.048 karakter. Ekspresi diuraikan dengan tata bahasa terbatas dan tidak dijalankan sebagai kode Python.
 

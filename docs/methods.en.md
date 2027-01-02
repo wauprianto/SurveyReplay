@@ -44,7 +44,7 @@ Let E be the known eligible rows and V the eligible rows with valid outcomes. Us
 | Fields | `integer`, `decimal`, `text`, `select_one list`, `select_multiple list`, `calculate`, nested `begin_group` / `end_group` and space variants. `hidden`, `date`, `time`, `dateTime`, `start` and `end` are opaque strings. |
 | References | `${age}`, `.` for a constraint's current value, quoted strings, decimal literals (including exponent notation), parentheses. Names start with an ASCII letter or underscore, then word characters, dots or hyphens. |
 | Operators | `and or = != < <= > >= + - * div mod` with arithmetic before comparisons, then AND, then OR. Compare stored string codes using quoted strings. |
-| Functions | `selected(list, code)`, `count-selected(list)`, `string-length(x)`, `number(x)`, `not(x)`, `if(test, yes, no)`, `coalesce(a, b)`, `true()` and `false()`. A whole rule may be `yes`, `no`, `true` or `false`. |
+| Functions | `selected(list, code)`, `count-selected(list)`, `string-length(x)`, `number(x)`, `not(x)`, `if(test, yes, no)`, `coalesce(a, b)`, `abs(x)`, `floor(x)`, `ceiling(x)`, `true()` and `false()`. A whole rule may be `yes`, `no`, `true` or `false`. |
 
 Example rule — `${age} >= 18 and selected(${services}, 'school')`. Each expression allows up to 160 tokens and 2,048 characters. Expressions are parsed into a fixed grammar. The engine never runs expression text as Python.
 

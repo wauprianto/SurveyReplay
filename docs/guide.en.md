@@ -1,6 +1,6 @@
 # Field guide
 
-[Bahasa Indonesia](guide.id.md) · [Installation](../README.md#try-it-locally) · [Methods](methods.en.md)
+[Bahasa Indonesia](guide.id.md) · [Installation](../README.md#installation) · [Methods](methods.en.md)
 
 ## Prepare a comparison
 
